@@ -1,0 +1,3 @@
+obj-y := ubicom32_boards.o 
+
+obj-y := $(addprefix ../,$(obj-y))

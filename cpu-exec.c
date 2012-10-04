@@ -226,6 +226,7 @@ int cpu_exec(CPUArchState *env)
 #elif defined(TARGET_SH4)
 #elif defined(TARGET_CRIS)
 #elif defined(TARGET_S390X)
+#elif defined(TARGET_UBICOM32)
 #elif defined(TARGET_XTENSA)
     /* XXXXX */
 #else
@@ -661,6 +662,7 @@ int cpu_exec(CPUArchState *env)
 #elif defined(TARGET_ALPHA)
 #elif defined(TARGET_CRIS)
 #elif defined(TARGET_S390X)
+#elif defined(TARGET_UBICOM32)
 #elif defined(TARGET_XTENSA)
     /* XXXXX */
 #else

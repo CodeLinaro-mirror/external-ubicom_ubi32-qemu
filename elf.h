@@ -110,6 +110,8 @@ typedef int64_t  Elf64_Sxword;
 
 #define EM_UNICORE32    110     /* UniCore32 */
 
+#define EM_UBICOM32     0xde3d  /* Ubicom32 */
+
 /*
  * This is an interim value that we will use until the committee comes
  * up with a final number.
