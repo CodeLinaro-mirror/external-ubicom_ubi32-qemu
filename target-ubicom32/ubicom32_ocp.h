@@ -21,7 +21,7 @@
 #include "qemu-common.h"
 
 struct ocp_info {
-    const struct ubicom32_def_t *def;
+    const struct ubicom32_board_t *def;
     struct QEMUTimer *mptval_timer;
     struct QEMUTimer *sysval_timer;
     uint32_t sysval_frequency;

@@ -34,82 +34,89 @@ static void init_globals(uint32_t *ptr, uint32_t init_val, uint32_t num_regs)
 static void ubicom32_cpu_reset (CPUState *s) 
 {
     UBICOM32CPU *cpu = UBICOM32_CPU(s);
+    CPUUBICOM32State *env = &cpu->env;
+
     if (qemu_loglevel_mask(CPU_LOG_RESET)) {
-	qemu_log("CPU Reset (CPU %d)\n", cpu->env.cpu_index);
-	log_cpu_state(&cpu->env, 0);
+	qemu_log("CPU Reset (CPU %d)\n", env->cpu_index);
+	log_cpu_state(env, 0);
     }
     
-    memset(&cpu->env, 0, offsetof(CPUUBICOM32State, breakpoints));
+    memset(env, 0, offsetof(CPUUBICOM32State, breakpoints));
     
-    tlb_flush(&cpu->env, 1);
+    tlb_flush(env, 1);
     
     /*
      * Set rosr from cpu->env.cpu_index
      */
-    cpu->env.thread_regs[0x2e] = cpu->env.cpu_index << 2;
+    env->thread_regs[0x2e] = env->cpu_index << 2;
     
+#if 0
+/* FIXME */
     /*
      * Set pc to flash_base
      */
-    cpu->env.thread_regs[0x34] = cpu->env.def->flash_base;
+    env->thread_regs[0x34] = env->def->flash_base;
     
     /*
      * Setup chip_id from cpu->env.dev
      */
-    cpu->env.global_regs[0x40 - 0x40] = cpu->env.def->chip_id;
+    env->global_regs[0x40 - 0x40] = env->def->chip_id;
     
     /*
      * Setup cc_sr_index;
      */
-    if (cpu->env.def->chip_id == 0x00030002) {
+    if (env->def->chip_id == 0x00030002) {
 	/*
 	 * 7k. CSR is the cc reg.
 	 */
-	cpu->env.cc_sr_index = 0x2d;
+	env->cc_sr_index = 0x2d;
     } else {
 	/*
 	 * 7k. CSR is the cc reg.
 	 */
-	cpu->env.cc_sr_index = 0x39;
+	env->cc_sr_index = 0x39;
     }
+#else
+    printf ("Ubicom32 CPU not completely reset\n");
+#endif
     
     /*
      * Set up mt_en, mt_active, mt_hpri, mt_dbg_active
      */
-    cpu->env.global_regs[0x4e - 0x40] = 0x1;
-    cpu->env.global_regs[0x53 - 0x40] = 0x1;
-    cpu->env.global_regs[0x54 - 0x40] = 0x1;
-    cpu->env.global_regs[0x51 - 0x40] = 0x1;
+    env->global_regs[0x4e - 0x40] = 0x1;
+    env->global_regs[0x53 - 0x40] = 0x1;
+    env->global_regs[0x54 - 0x40] = 0x1;
+    env->global_regs[0x51 - 0x40] = 0x1;
     
     /*
      * Reset i_rangeX_hi registers to 0xfffffffc
      */
-    init_globals(&cpu->env.global_regs[0x80 - 0x40], 0xfffffffc, 4);
+    init_globals(&env->global_regs[0x80 - 0x40], 0xfffffffc, 4);
     
     /*
      * Reset i_rangeX_en to 0xfff
      */
-    init_globals(&cpu->env.global_regs[0x90 - 0x40], 0xfff, 4);
+    init_globals(&env->global_regs[0x90 - 0x40], 0xfff, 4);
     
     /*
      * Reset d_rangeX_hi registers to 0xfffffffc
      */
-    init_globals(&cpu->env.global_regs[0x98 - 0x40], 0xfffffffc, 6);
+    init_globals(&env->global_regs[0x98 - 0x40], 0xfffffffc, 6);
     
     /*
      * Reset d_rangeX_en to 0xfff
      */
-    init_globals(&cpu->env.global_regs[0xa8 - 0x40], 0xfff, 6);
+    init_globals(&env->global_regs[0xa8 - 0x40], 0xfff, 6);
     
     /*
      * Reset i_rangeX_user_en to 0xfff
      */
-    init_globals(&cpu->env.global_regs[0xb0 - 0x40], 0xfff, 4);
+    init_globals(&env->global_regs[0xb0 - 0x40], 0xfff, 4);
     
     /*
      * Reset d_rangeX_user_en to 0xfff
      */
-    init_globals(&cpu->env.global_regs[0xb8 - 0x40], 0xfff, 6);
+    init_globals(&env->global_regs[0xb8 - 0x40], 0xfff, 6);
 }
 
 #if 0
@@ -157,13 +164,6 @@ static void ubicom32v5_initfn(Object *obj)
     /* set_feature(cpu, UBICOM32_FEATURE_XXXX); */
 }
 
-static void ubicom32_any_initfn(Object *obj)
-{
-    UBICOM32CPU *cpu = UBICOM32_CPU(obj);
-
-    /* set_feature(cpu, UBICOM32_FEATURE_XXXX); */
-}
-
 typedef struct UBICOM32CPUInfo {
     const char *name;
     void (*initfn)(Object *obj);
@@ -171,7 +171,6 @@ typedef struct UBICOM32CPUInfo {
 
 static const UBICOM32CPUInfo ubicom32_cpus[] = {
     { .name = "ubicom32v5",  .initfn = ubicom32v5_initfn },
-    { .name = "any",         .initfn = ubicom32_any_initfn },
 };
 
 static void ubicom32_cpu_class_init(ObjectClass *oc, void *data)
@@ -236,10 +235,10 @@ UBICOM32CPU *cpu_ubicom32_init(const char *cpu_model)
 CPUUBICOM32State *cpu_ubicom32_init (const char *cpu_model)
 {
     CPUUBICOM32State *env;
-    const struct ubicom32_def_t *def;
+    const struct ubicom32_board_t *def;
     static int tcg_inited = 0;
     
-    def = cpu_ubicom32_find_by_name(cpu_model);
+    def = ubicom32_find_board_by_name(cpu_model);
     if (!def)
         return NULL;
     env = qemu_mallocz(sizeof(CPUUBICOM32State));

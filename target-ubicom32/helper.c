@@ -31,7 +31,7 @@
 
 #define SIGNBIT (1u << 31)
 
-struct ubicom32_def_t ubicom32_hwdefs[] = {
+struct ubicom32_board_t ubicom32_hwdefs[] = {
   /* IP 7K */
   {
     .name		= "ip7k",
@@ -83,12 +83,12 @@ struct ubicom32_def_t ubicom32_hwdefs[] = {
   },
 };
 
-const struct ubicom32_def_t *cpu_ubicom32_find_by_name(const char *cpu_model)
+const struct ubicom32_board_t *ubicom32_find_board_by_name(const char *name)
 {
   unsigned int i;
   
   for (i = 0; ARRAY_SIZE(ubicom32_hwdefs); i++) {
-    if(strcmp(ubicom32_hwdefs[i].name, cpu_model) == 0){
+    if(strcmp(ubicom32_hwdefs[i].name, name) == 0){
       return &ubicom32_hwdefs[i];
     }
   }
@@ -255,7 +255,7 @@ void HELPER(mac_set_flags)(CPUState *env, uint32_t acc)
 
 void HELPER(flush_flags)(CPUState *env, uint32_t cc_op)
 {
-    cpu_m68k_flush_flags(env, cc_op);
+    cpu_ubicom32_flush_flags(env, cc_op);
 }
 
 uint32_t HELPER(get_macf)(CPUState *env, uint64_t val)

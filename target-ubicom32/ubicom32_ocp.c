@@ -1,7 +1,7 @@
 /*
  * QEMU/UBICOM32 OCP block.
  *
- *  Copyright (c) 2009 Uubicom Inc.
+ *  Copyright (c) 2009 Ubicom Inc.
  *  Written by Nat Gurumoorthy
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -45,6 +45,7 @@
 #include "qemu-char.h"
 #include "qemu-log.h"
 #include "cpu.h"
+#include "memory.h"
 #include "ubicom32_ocp.h"
 
 #define USE_NONCACHEABLE_BIT
@@ -1495,21 +1496,26 @@ static void serial_event(void *opaque, int event)
 #endif
 }
 
-void ubicom32_ocp_init (CPUUBICOM32State *env, const struct ubicom32_def_t *def)
+static const MemoryRegionOps ubicom32_opc_ops = {
+    .read = ubicom32_ocp_qemu_read,
+    .write = ubicom32_ocp_qemu_write,
+    .endianness = DEVICE_NATIVE_ENDIAN,
+};
+
+void ubicom32_ocp_init (CPUUBICOM32State *env, const struct ubicom32_board_t *def)
 {
     uint64_t now, next;
+/* FIXME */
+    printf ("Ubicom32 OCP not initialized\n");
+    return;
+
+#if 0 
+/* FIXME -- use memory_region_init_io() -- see mips_malta.c */
     if (!ubicom32_ocp_qemu_iomemtype) {
-#if 0 /* FIXME */
         ubicom32_ocp_qemu_iomemtype = cpu_register_io_memory(ubicom32_ocp_qemu_read,
 							     ubicom32_ocp_qemu_write, &ubicom32_ocp_info);
-#else
-	assert(0);
-#endif
     }
-#if 0 /* FIXME */
     cpu_register_physical_memory(def->ocp_base, def->ocp_size, ubicom32_ocp_qemu_iomemtype);
-#else
-	assert(0);
 #endif
 
     ubicom32_ocp_info.def = def;

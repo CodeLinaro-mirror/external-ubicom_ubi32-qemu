@@ -79,7 +79,7 @@ extern uint32_t ubicom32_global_registers[192];
  * Start addresses of the various blocks of memory OCM/DDR etc.
  * It will contain chip_id, number of thread, number of timers etc.
  */
-struct ubicom32_def_t {
+struct ubicom32_board_t {
     const char *name;
     uint32_t chip_id;
     uint32_t hrt0_base;
@@ -110,9 +110,9 @@ struct ubicom32_def_t {
     uint32_t reset_vector;
 };
 
-extern struct ubicom32_def_t ubicom32_hwdefs[];
+extern struct ubicom32_board_t ubicom32_hwdefs[];
 /* FIXME:  BAD CODE.  */
-#define NUM_HWDEFS (sizeof(ubicom32_hwdefs) / sizeof(struct ubicom32_def_t))
+#define NUM_HWDEFS (sizeof(ubicom32_hwdefs) / sizeof(struct ubicom32_board_t))
 
 #define EM_UBICOM32 	        0xde3d	/* Ubicom32; no ABI */
 #define ELF_MACHINE	EM_UBICOM32
@@ -138,7 +138,7 @@ typedef struct CPUUBICOM32State {
     uint64_t dest_64;		/* 64 bit entries needed for DSP .4 computations. */
     uint32_t cc_sr_index;		/* For jupiter this is 0xe4/4 for Ares this is 0xb4/4 */
     CPU_COMMON
-    const struct ubicom32_def_t *def;	/* Pointer to the structure that contain cpu address layout. */
+    const struct ubicom32_board_t *def;	/* Pointer to the structure that contain cpu address layout. */
     uint32_t global_regs[192];	/* Global registers */
     uint32_t features;
 } CPUUBICOM32State;
@@ -196,8 +196,8 @@ UBICOM32CPU *cpu_ubicom32_init(const char *cpu_model);
 int cpu_ubicom32_exec(CPUUBICOM32State *s);
 void cpu_ubicom32_close(CPUUBICOM32State *s);
 void do_interrupt(CPUUBICOM32State *env);
-const struct ubicom32_def_t *cpu_ubicom32_find_by_name(const char *cpu_model);
-void ubicom32_ocp_init (CPUUBICOM32State *env, const struct ubicom32_def_t *def);
+const struct ubicom32_board_t *cpu_ubicom32_find_by_name(const char *cpu_model);
+void ubicom32_ocp_init (CPUUBICOM32State *env, const struct ubicom32_board_t *def);
 void ubicom32_raise_interrupt(uint32_t int_num);
 void generate_trap(CPUUBICOM32State *env, uint32_t thread_mask, uint32_t trap_cause);
 unsigned int ubicom32_gdb_index_to_address(CPUUBICOM32State *env, int n);
@@ -211,6 +211,7 @@ uint32_t tlb_check(CPUUBICOM32State *env, uint32_t *vpn, uint32_t *asid, uint32_
 		   uint32_t *return_ptec_entry, uint32_t is_read, uint32_t is_ifetch);
 void create_fault(uint32_t tnum, uint32_t vpn, uint32_t asid, uint32_t type, 
 		  uint32_t slot, uint32_t dtlb);
+const struct ubicom32_board_t *ubicom32_find_board_by_name(const char *name);
 
 static inline uint32_t ubicom32_range_check(uint32_t high, uint32_t lo, uint32_t address) 
 {
