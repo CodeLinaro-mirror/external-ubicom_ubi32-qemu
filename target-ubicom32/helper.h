@@ -1,7 +1,7 @@
 /*
  *  ubicom32 helper function defines
  *
- *  Copyright (c) 2009 Uubicom Inc.
+ *  Copyright (c) 2009 Ubicom Inc.
  *  Written by Nat Gurumoorthy
  *
  * This library is free software; you can redistribute it and/or

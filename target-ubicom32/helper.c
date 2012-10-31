@@ -35,6 +35,7 @@ struct ubicom32_board_t ubicom32_hwdefs[] = {
   /* IP 7K */
   {
     .name		= "ip7k",
+    .cpu_name		= "ubicom32v5",
     .chip_id		= 0x00030002,
     .hrt0_base		= 0x00000800,
     .hrt1_base		= 0x00000900,
@@ -60,6 +61,7 @@ struct ubicom32_board_t ubicom32_hwdefs[] = {
   /* IP 8K */
   {
     .name		= "ip8k",
+    .cpu_name		= "ubicom32v5",
     .chip_id		= 0x00040001,
     .hrt0_base		= 0xb8000800,
     .hrt1_base		= 0xb8000900,

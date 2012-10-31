@@ -75,12 +75,14 @@ extern uint32_t ubicom32_global_registers[192];
 #define TRAP_CAUSE_I_DECODE_ERR		0
 
 /*
- * Cpu description structure will contain information describing the cpu.
+ * Board description structure will contain information describing the 
+ * board or processor.  
  * Start addresses of the various blocks of memory OCM/DDR etc.
  * It will contain chip_id, number of thread, number of timers etc.
  */
 struct ubicom32_board_t {
     const char *name;
+    const char *cpu_name;
     uint32_t chip_id;
     uint32_t hrt0_base;
     uint32_t hrt1_base;
@@ -139,6 +141,7 @@ typedef struct CPUUBICOM32State {
     uint32_t cc_sr_index;		/* For jupiter this is 0xe4/4 for Ares this is 0xb4/4 */
     CPU_COMMON
     const struct ubicom32_board_t *def;	/* Pointer to the structure that contain cpu address layout. */
+/* FIXME -- how are global regs shared between CPUs. */
     uint32_t global_regs[192];	/* Global registers */
     uint32_t features;
 } CPUUBICOM32State;
@@ -192,7 +195,7 @@ enum {
 };
 
 void ubicom32_tcg_init(void);
-UBICOM32CPU *cpu_ubicom32_init(const char *cpu_model);
+UBICOM32CPU *cpu_ubicom32_init(const struct ubicom32_board_t *def);
 int cpu_ubicom32_exec(CPUUBICOM32State *s);
 void cpu_ubicom32_close(CPUUBICOM32State *s);
 void do_interrupt(CPUUBICOM32State *env);

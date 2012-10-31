@@ -50,7 +50,7 @@ static void ubicom32_cpu_reset (CPUState *s)
      */
     env->thread_regs[0x2e] = env->cpu_index << 2;
     
-#if 0
+#if 1
 /* FIXME */
     /*
      * Set pc to flash_base
@@ -215,17 +215,24 @@ static void ubicom32_cpu_register_types(void)
     }
 }
 
-UBICOM32CPU *cpu_ubicom32_init(const char *cpu_model)
+UBICOM32CPU *cpu_ubicom32_init(const struct ubicom32_board_t *def)
 {
     UBICOM32CPU *cpu;
+    static int tcg_inited = 0;
 
-    if (!object_class_by_name(cpu_model)) {
+    if (!object_class_by_name(def->cpu_name)) {
         return NULL;
     }
-    cpu = UBICOM32_CPU(object_new(cpu_model));
-    cpu->env.cpu_model_str = cpu_model;
+    cpu = UBICOM32_CPU(object_new(def->cpu_name));
+    cpu->env.cpu_model_str = def->cpu_name;
+    cpu->env.def = def;
 
     ubicom32_cpu_realize(OBJECT(cpu), NULL);
+
+    if (!tcg_inited) {
+	ubicom32_tcg_init();
+	tcg_inited = 1;
+    }
 
     return cpu;
 }
