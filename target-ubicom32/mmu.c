@@ -48,7 +48,8 @@ int cpu_ubicom32_handle_mmu_fault (CPUUBICOM32State *env, target_ulong address,
 
     address &= TARGET_PAGE_MASK;
     prot = PAGE_READ | PAGE_WRITE;
-    tlb_set_page(env, address, address, prot, mmu_idx, is_softmmu);
+    tlb_set_page(env, address, address, prot | PAGE_EXEC, mmu_idx, 
+	         TARGET_PAGE_SIZE);
     return 0;
 }
 #endif
