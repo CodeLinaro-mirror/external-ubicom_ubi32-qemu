@@ -141,8 +141,7 @@ typedef struct CPUUBICOM32State {
     uint32_t cc_sr_index;		/* For jupiter this is 0xe4/4 for Ares this is 0xb4/4 */
     CPU_COMMON
     const struct ubicom32_board_t *def;	/* Pointer to the structure that contain cpu address layout. */
-/* FIXME -- how are global regs shared between CPUs. */
-    uint32_t global_regs[192];	/* Global registers */
+    uint32_t *global_regs;	/* Global registers */
     uint32_t features;
 } CPUUBICOM32State;
 

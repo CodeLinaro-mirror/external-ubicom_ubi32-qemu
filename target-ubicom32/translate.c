@@ -264,10 +264,6 @@ static TCGv_i64 temp_64;
 static TCGv_i64 dest_64;
 #include "gen-icount.h"
 
-CPUUBICOM32State *threads[NUM_CONTEXTS];
-/* FIXME */
-uint32_t ubicom32_global_registers[192];
-
 void ubicom32_translate_init(void)
 {
 }

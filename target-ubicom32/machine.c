@@ -29,7 +29,6 @@ static const VMStateDescription vmstate_cpu = {
         VMSTATE_UINT32(pc, CPUUBICOM32State),
         VMSTATE_UINT32(thread_number, CPUUBICOM32State),
         VMSTATE_UINT32(cc_sr_index, CPUUBICOM32State),
-        VMSTATE_UINT32_ARRAY(global_regs, CPUUBICOM32State, 192),
         VMSTATE_END_OF_LIST()
     }
 };

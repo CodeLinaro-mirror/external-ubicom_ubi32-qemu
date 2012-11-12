@@ -22,6 +22,9 @@
 #include "cpu.h"
 #include "qemu-common.h"
 
+CPUUBICOM32State *threads[NUM_CONTEXTS];
+uint32_t ubicom32_global_registers[192];
+
 static void init_globals(uint32_t *ptr, uint32_t init_val, uint32_t num_regs)
 {
     while(num_regs--) {
@@ -226,6 +229,8 @@ UBICOM32CPU *cpu_ubicom32_init(const struct ubicom32_board_t *def)
     cpu = UBICOM32_CPU(object_new(def->cpu_name));
     cpu->env.cpu_model_str = def->cpu_name;
     cpu->env.def = def;
+    /* Point to global registers. */
+    cpu->env.global_regs = ubicom32_global_registers;
 
     ubicom32_cpu_realize(OBJECT(cpu), NULL);
 
