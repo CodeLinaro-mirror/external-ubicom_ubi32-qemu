@@ -124,7 +124,7 @@ void ubicom32_board_common_init (ram_addr_t ram_size,
 /* FIXME: RAM base address? */
     memory_region_add_subregion(address_space_mem, 0x40000000, ddr_ram);
 /* FIXME: create from board def.  */
-    memory_region_init_ram(flash_ram, "ubicom32.flash_ram", 0x00800000);
+    memory_region_init_ram(flash_ram, "ubicom32.flash_ram", 0x00400000);
     vmstate_register_ram_global(flash_ram);
     memory_region_add_subregion(address_space_mem, 0xb0000000, flash_ram);
 
