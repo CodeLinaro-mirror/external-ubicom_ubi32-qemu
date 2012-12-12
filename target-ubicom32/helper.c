@@ -26,40 +26,14 @@
 #include "exec-all.h"
 #include "qemu-common.h"
 #include "gdbstub.h"
+#include "qemu-config.h"
 
 #include "helper.h"
 
 #define SIGNBIT (1u << 31)
 
-struct ubicom32_board_t ubicom32_hwdefs[] = {
-  /* IP 7K */
-  {
-    .name		= "ip7k",
-    .cpu_name		= "ubicom32v5",
-    .chip_id		= 0x00030002,
-    .hrt0_base		= 0x00000800,
-    .hrt1_base		= 0x00000900,
-    .nrt_base		= 0x00000a00,
-    .flash_base		= 0x60000000,
-    .flash_size 	= 0x00800000,
-    .ocm_base		= 0x3ffc0000,
-    .ocm_size		= 0x00040000,
-    .ddr_base		= 0x40000000,
-    .ddr_size		= 0x04000000,
-    .ocp_base		= 0x01000000,
-    .ocp_size		= 0x00001000,
-    .timer_offset	= 0x00000100,
-    .mailbox_offset	= 0x00000300,
-    .mmu_offset		= 0x00000000,
-    .pll_offset		= 0x00000000,
-    .num_threads	= 12,
-    .num_timers		= 10,
-    .num_interrupts	= 64,
-    .has_mmu 		= 0,
-  },
-
+struct ubicom32_board_t ubicom32_board_config = {
   /* IP 8K */
-  {
     .name		= "ip8k",
     .cpu_name		= "ubicom32v5",
     .chip_id		= 0x00040001,
@@ -82,30 +56,17 @@ struct ubicom32_board_t ubicom32_hwdefs[] = {
     .num_timers		= 12,
     .num_interrupts	= 96,
     .has_mmu 		= 1,
-  },
+    .mapped_base	= 0,
+    .mapped_end		= 0xafffffff,
+    .reset_vector	= 0xb0000000
 };
 
-const struct ubicom32_board_t *ubicom32_find_board_by_name(const char *name)
-{
-  unsigned int i;
-  
-  for (i = 0; ARRAY_SIZE(ubicom32_hwdefs); i++) {
-    if(strcmp(ubicom32_hwdefs[i].name, name) == 0){
-      return &ubicom32_hwdefs[i];
-    }
-  }
-
-  return NULL;
-}
 
 void ubicom32_cpu_list(FILE *f, int (*cpu_fprintf)(FILE *f, const char *fmt, ...))
 {
-    unsigned int i;
-
-    for (i = 0; ARRAY_SIZE(ubicom32_hwdefs); i++) {
-        (*cpu_fprintf)(f, "%s\n", ubicom32_hwdefs[i].name);
-    }
+   (*cpu_fprintf)(f, "%s\n", ubicom32_board_config.name);
 }
+
 
 #if 0
 #include "ubicom32_gdb.c"

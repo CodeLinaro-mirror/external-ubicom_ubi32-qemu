@@ -643,6 +643,100 @@ QemuOptsList qemu_boot_opts = {
     },
 };
 
+/* Ubicom memory map options.  */
+QemuOptsList qemu_mapfile_opts = {
+    .name = "mapfile",
+    .head = QTAILQ_HEAD_INITIALIZER(qemu_mapfile_opts.head),
+    .desc = {
+        {
+            .name = "name",
+            .type = QEMU_OPT_STRING,
+        }, {
+            .name = "chip_id",
+            .type = QEMU_OPT_NUMBER,
+        }, {
+            .name = "hrt0_base",
+            .type = QEMU_OPT_NUMBER,
+        }, {
+            .name = "hrt1_base",
+            .type = QEMU_OPT_NUMBER,
+        }, {
+            .name = "nrt_base",
+            .type = QEMU_OPT_NUMBER,
+        }, {
+            .name = "flash_base",
+            .type = QEMU_OPT_NUMBER,
+        }, {
+            .name = "flash_size",
+            .type = QEMU_OPT_NUMBER,
+        }, {
+            .name = "ocm_base",
+            .type = QEMU_OPT_NUMBER,
+        }, {
+            .name = "ocm_size",
+            .type = QEMU_OPT_NUMBER,
+        }, {
+            .name = "ddr_base",
+            .type = QEMU_OPT_NUMBER,
+        }, {
+            .name = "ddr_size",
+            .type = QEMU_OPT_NUMBER,
+        }, {
+            .name = "ocp_base",
+            .type = QEMU_OPT_NUMBER,
+        }, {
+            .name = "ocp_size",
+            .type = QEMU_OPT_NUMBER,
+        }, {
+            .name = "io_base",
+            .type = QEMU_OPT_NUMBER,
+        }, {
+            .name = "io_size",
+            .type = QEMU_OPT_NUMBER,
+        }, {
+            .name = "ether_base",
+            .type = QEMU_OPT_NUMBER,
+        }, {
+            .name = "ether_size",
+            .type = QEMU_OPT_NUMBER,
+        }, {
+            .name = "timer_offset",
+            .type = QEMU_OPT_NUMBER,
+        }, {
+            .name = "mailbox_offset",
+            .type = QEMU_OPT_NUMBER,
+        }, {
+            .name = "mmu_offset",
+            .type = QEMU_OPT_NUMBER,
+        }, {
+            .name = "pll_offset",
+            .type = QEMU_OPT_NUMBER,
+        }, {
+            .name = "num_threads",
+            .type = QEMU_OPT_NUMBER,
+        }, {
+            .name = "num_timers",
+            .type = QEMU_OPT_NUMBER,
+        }, {
+            .name = "num_interrupts",
+            .type = QEMU_OPT_NUMBER,
+        }, {
+            .name = "has_mmu",
+            .type = QEMU_OPT_NUMBER,
+        }, {
+            .name = "mapped_base",
+            .type = QEMU_OPT_NUMBER,
+        }, {
+            .name = "mapped_size",
+            .type = QEMU_OPT_NUMBER,
+        }, {
+            .name = "reset_vector",
+            .type = QEMU_OPT_NUMBER,
+        },
+        { /*End of list */ }
+    },
+};
+
 static QemuOptsList *vm_config_groups[32] = {
     &qemu_drive_opts,
     &qemu_chardev_opts,
@@ -659,6 +753,7 @@ static QemuOptsList *vm_config_groups[32] = {
     &qemu_boot_opts,
     &qemu_iscsi_opts,
     &qemu_sandbox_opts,
+    &qemu_mapfile_opts,
     NULL,
 };
 

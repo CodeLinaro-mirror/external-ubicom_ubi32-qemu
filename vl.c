@@ -3288,6 +3288,10 @@ int main(int argc, char **argv, char **envp)
                     exit(0);
                 }
                 break;
+            case QEMU_OPTION_mapfile:
+                if (do_parse_mapfile(qemu_find_opts("mapfile"), optarg) == -1) {
+                    exit(1);
+                }
             default:
                 os_parse_cmd_args(popt->index, optarg);
             }

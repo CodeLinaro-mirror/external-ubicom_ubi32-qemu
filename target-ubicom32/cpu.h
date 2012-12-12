@@ -34,6 +34,7 @@
 #include "softfloat.h"
 #include "qemu/cpu.h"
 #include "error.h"
+#include "qemu-option.h"
 
 #define TARGET_HAS_ICE 1
 #define TYPE_UBICOM32_CPU "ubicom32-cpu"
@@ -112,9 +113,7 @@ struct ubicom32_board_t {
     uint32_t reset_vector;
 };
 
-extern struct ubicom32_board_t ubicom32_hwdefs[];
-/* FIXME:  BAD CODE.  */
-#define NUM_HWDEFS (sizeof(ubicom32_hwdefs) / sizeof(struct ubicom32_board_t))
+extern struct ubicom32_board_t ubicom32_board_config;
 
 #define EM_UBICOM32 	        0xde3d	/* Ubicom32; no ABI */
 #define ELF_MACHINE	EM_UBICOM32
@@ -227,6 +226,7 @@ uint32_t ip7k_instruction_range_check(CPUUBICOM32State *env, uint32_t address);
 uint32_t ip8k_hole_check(CPUUBICOM32State *env, uint32_t address);
 uint32_t ip8k_data_range_check(CPUUBICOM32State *env, uint32_t address);
 uint32_t ip8k_instruction_range_check(CPUUBICOM32State *env, uint32_t address);
+int ubicom32_parse_config(QemuOptsList *opts_list, const char *optarg);
 
 extern CPUUBICOM32State *threads[NUM_CONTEXTS];
 

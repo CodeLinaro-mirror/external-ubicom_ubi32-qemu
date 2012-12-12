@@ -3,6 +3,7 @@
  *
  *  Copyright (c) 2009 Ubicom Inc.
  *  Written by Nat Gurumoorthy
+ *  Modified 2012 by Michael Eager.
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -80,11 +81,11 @@ static
 void ubicom32_board_common_init (ram_addr_t ram_size,
 			   	 const char *boot_device,
 				 const char *kernel_filename, const char *kernel_cmdline,
-			   	 const char *initrd_filename, const char *board_name)
+			   	 const char *initrd_filename)
 {
     UBICOM32CPU * cpu = NULL;
     CPUUBICOM32State *env = NULL;
-    const struct ubicom32_board_t *def = ubicom32_find_board_by_name(board_name);
+    const struct ubicom32_board_t *def = &ubicom32_board_config;
 /* FIXME - multiple memory regions? */
     MemoryRegion *address_space_mem = get_system_memory();
     MemoryRegion *ddr_ram = g_new(MemoryRegion, 1);
@@ -157,7 +158,7 @@ void ubicom32_board_common_init (ram_addr_t ram_size,
 }
 
 static
-void ubicom32_board_ip7k_init (ram_addr_t ram_size,
+void ubicom32_board_init (ram_addr_t ram_size,
 			       const char *boot_device,
 			       const char *kernel_filename, const char *kernel_cmdline,
 			       const char *initrd_filename, const char *cpu_model)
@@ -177,7 +178,7 @@ void ubicom32_board_ip7k_init (ram_addr_t ram_size,
     int bios_size;
 
     ubicom32_board_common_init (ram_size, boot_device, kernel_filename, kernel_cmdline, 
-			        initrd_filename, "ip7k");
+			        initrd_filename);
 
     /*
      * Allocate various pieces of memory.
@@ -210,88 +211,20 @@ void ubicom32_board_ip7k_init (ram_addr_t ram_size,
     /* FIXME */
     // memory_region_add_subregion(address_space_mem, 0, ram);
 #endif
-
-}
-
-static
-void ubicom32_board_ip8k_init (ram_addr_t ram_size,
-			       const char *boot_device,
-			       const char *kernel_filename, const char *kernel_cmdline,
-			       const char *initrd_filename, const char *cpu_model)
-{
-    CPUUBICOM32State *env = NULL;
-/* FIXME - multiple memory regions? */
-    MemoryRegion *address_space_mem = get_system_memory();
-    MemoryRegion *ram = g_new(MemoryRegion, 1);
-    uint32_t i;
-    ram_addr_t hrt0_offset;
-    //ram_addr_t hrt1_offset;
-    //ram_addr_t nrt_offset;
-    ram_addr_t flash_offset;
-    ram_addr_t ocm_offset;
-    ram_addr_t ddr_offset;
-    char *filename;
-    int bios_size;
-
-    ubicom32_board_common_init (ram_size, boot_device, kernel_filename, kernel_cmdline, 
-			        initrd_filename, "ip8k");
-    
-    /*
-     * Allocate various pieces of memory.
-     */
-#if 0
-    hrt0_offset = qemu_ram_alloc(64);
-    hrt1_offset = qemu_ram_alloc(64);
-    nrt_offset = qemu_ram_alloc(64);
-    flash_offset = qemu_ram_alloc(def->flash_size);
-    ocm_offset = qemu_ram_alloc(def->ocm_size);
-    ddr_offset = qemu_ram_alloc(def->ddr_size);
-#else
-/* FIXME */
-//    memory_region_init_ram(ram, "hrt0", 64);
-//    memory_region_init_ram(ram, "hrt1", 64);
-//    memory_region_init_ram(ram, "nrt", 64);
-//    memory_region_init_ram(ram, "flash", def->flash_size);
-//    memory_region_init_ram(ram, "ocm", def->ocm_size);
-//    memory_region_init_ram(ram, "ddr", def->ddr_size);
-#endif
-    
-#if 0
-/* FIXME - Translate to current metaphor. */
-    /* Translate to current metaphor. */
-    cpu_register_physical_memory(def->hrt0_base, 64, hrt0_offset | IO_MEM_RAM);
-    cpu_register_physical_memory(def->hrt1_base, 64, hrt1_offset | IO_MEM_RAM);
-    cpu_register_physical_memory(def->nrt_base, 64, nrt_offset | IO_MEM_RAM);
-    cpu_register_physical_memory(def->flash_base, def->flash_size, flash_offset | IO_MEM_RAM);
-    cpu_register_physical_memory(def->ocm_base, def->ocm_size, ocm_offset | IO_MEM_RAM);
-    cpu_register_physical_memory(def->ddr_base, def->ddr_size, ddr_offset | IO_MEM_RAM);
-#else
-    /* FIXME */
-    // memory_region_add_subregion(address_space_mem, 0, ram);
-#endif
-
 }
 
 
-static QEMUMachine ubicom32_ip7k_machine = {
-    .name = "ip7k",
-    .desc = "ubicom32 IP7K platform",
-    .init = ubicom32_board_ip7k_init,
-    .max_cpus = 10,
-};
-
-static QEMUMachine ubicom32_ip8k_machine = {
-    .name = "ip8k",
-    .desc = "ubicom32 IP8K platform",
-    .init = ubicom32_board_ip8k_init,
+static QEMUMachine ubicom32_board_machine = {
+    .name = "ubicom32",
+    .desc = "ubicom32 configurable board platform",
+    .init = ubicom32_board_init,
     .max_cpus = 12,
     .is_default = 1,
 };
 
 static void ubicom32_machine_init(void)
 {
-    qemu_register_machine(&ubicom32_ip7k_machine);
-    qemu_register_machine(&ubicom32_ip8k_machine);
+    qemu_register_machine(&ubicom32_board_machine);
 }
 
 machine_init(ubicom32_machine_init);

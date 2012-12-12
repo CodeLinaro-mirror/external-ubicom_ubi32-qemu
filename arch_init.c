@@ -1044,6 +1044,17 @@ void do_smbios_option(const char *optarg)
 #endif
 }
 
+int do_parse_mapfile(QemuOptsList *opts_list, const char *optarg)
+{
+#ifdef TARGET_UBICOM32
+  if (!qemu_opts_parse(opts_list, optarg, 0)) {
+    return -1;
+  }
+#endif
+  return 0;
+}
+
+
 void cpudef_init(void)
 {
 #if defined(cpudef_setup)
