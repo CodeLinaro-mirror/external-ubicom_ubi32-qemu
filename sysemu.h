@@ -84,6 +84,7 @@ int qemu_savevm_state_iterate(QEMUFile *f);
 int qemu_savevm_state_complete(QEMUFile *f);
 void qemu_savevm_state_cancel(QEMUFile *f);
 int qemu_loadvm_state(QEMUFile *f);
+void qemu_set_rc(int rc);
 
 /* SLIRP */
 void do_info_slirp(Monitor *mon);

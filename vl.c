@@ -233,6 +233,7 @@ int boot_menu;
 uint8_t *boot_splash_filedata;
 int boot_splash_filedata_size;
 uint8_t qemu_extra_params_fw[2];
+int qemu_rc = 0;
 
 typedef struct FWBootEntry FWBootEntry;
 
@@ -2337,6 +2338,11 @@ static void free_and_trace(gpointer mem)
     free(mem);
 }
 
+void qemu_set_rc (int rc)
+{
+    qemu_rc = rc;
+}
+
 int qemu_init_main_loop(void)
 {
     return main_loop_init();
@@ -3762,5 +3768,5 @@ int main(int argc, char **argv, char **envp)
     net_cleanup();
     res_free();
 
-    return 0;
+    return qemu_rc;
 }
