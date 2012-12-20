@@ -25,10 +25,38 @@
 #include "cpu.h"
 #include "dyngen-exec.h"
 #include "helper.h"
+#include "sysemu.h"
 
 // Causes problems with some tests
 //#define FIX_NAN
 
+/* System call numbers, matching libgloss/syscall.h. */
+enum {
+	TARGET_SYS_exit=1,
+	TARGET_SYS_open=2,
+	TARGET_SYS_close=3,
+	TARGET_SYS_read=4,
+	TARGET_SYS_write=5,
+	TARGET_SYS_lseek=6,
+	TARGET_SYS_unlink=7,
+	TARGET_SYS_getpid=8,
+	TARGET_SYS_kill=9,
+	TARGET_SYS_fstat=10,
+	TARGET_SYS_argvlen=12,
+	TARGET_SYS_argv=13,
+	TARGET_SYS_chdir=14,
+	TARGET_SYS_stat=15,
+	TARGET_SYS_chmod=16,
+	TARGET_SYS_utime=17,
+	TARGET_SYS_time=18,
+	TARGET_SYS_gettimeofday=19,
+	TARGET_SYS_times=20,
+	TARGET_SYS_link=21,
+	TARGET_SYS_argc=22,
+	TARGET_SYS_argnlen=23,
+	TARGET_SYS_argn=24,
+	TARGET_SYS_reconfig=25
+};	
 
 #if defined(CONFIG_USER_ONLY)
 
@@ -44,8 +72,6 @@ void do_interrupt(CPUUBICOM32State *env)
 {
     env->exception_index = -1;
 }
-
-extern int semihosting_enabled;
 #endif
 
 
@@ -409,6 +435,12 @@ void generate_trap(CPUUBICOM32State *env, uint32_t thread_mask, uint32_t trap_ca
     env->global_regs[GLOBAL_REG(0x6f)] |= thread_mask;
     
     env->thread_regs[0x35] |= trap_cause;
+
+    if (semihosting_enabled) {
+    /* Force QEMU shutdown on trap rather than emulate it. */
+        qemu_set_rc(1);
+        qemu_system_reset_request();
+    }
     
     if (env->global_regs[GLOBAL_REG(0x6e)] & thread_mask) {
 	/*
@@ -3082,6 +3114,29 @@ void HELPER(syscall)(CPUUBICOM32State *env)
      */
     env->thread_regs[0x34] = env->global_regs[GLOBAL_REG(0x72)];
     return;
+}
+
+void HELPER(simcall)(CPUUBICOM32State *env)
+{
+    int syscall_num = env->thread_regs[REGISTER_D1];
+    int arg1 =  env->thread_regs[REGISTER_D2];
+ 
+    switch (syscall_num) {
+    case TARGET_SYS_exit:
+	qemu_log("simcall exit(%d)\n", arg1);
+	exit (arg1);
+	break;
+
+    case TARGET_SYS_kill:
+	qemu_log("simcall kill\n");
+	exit (255);
+	break;
+
+    default: 
+	qemu_log("%s(%d): syscall not implemented\n", __func__, syscall_num);
+	printf ("%s(%d): syscall not implemented\n", __func__, syscall_num);
+	exit(1);
+   }
 }
 
 void HELPER(direct_register_privilege_check)(CPUUBICOM32State *env, uint32_t reg_index)

@@ -31,6 +31,7 @@
 #include "qemu-common.h"
 #include "qemu-log.h"
 #include "gdbstub.h"
+#include "sysemu.h"
 
 #include "helper.h"
 #define GEN_HELPER 1
@@ -2103,39 +2104,45 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 	}
     case 0x9:
 	{
-	    /*
-	     * SYSCALL: Encoding 5 Major opcode, : 11 d:5 OP extension: 11 0
-	     */
-	    uint32_t return_address = dc->pc + 4;
-	    opsize = 4;
+	    if (!semihosting_enabled) {
+		/*
+		 * SYSCALL: Encoding 5 Major opcode, : 11 d:5 OP extension: 11 0
+		 */
+		uint32_t return_address = dc->pc + 4;
+		opsize = 4;
 
-	    /*
-	     * Set the PC from the SEP register by calling helper. The helper will also
-	     * set the privilege flags properly.
-	     */
-	    gen_helper_syscall(cpu_env);
-	    tcg_gen_movi_i32(ubicom32_regs.thread_regs[0x38], dc->pc);
+		/*
+		 * Set the PC from the SEP register by calling helper. The helper will also
+		 * set the privilege flags properly.
+		 */
+		gen_helper_syscall(cpu_env);
+		tcg_gen_movi_i32(ubicom32_regs.thread_regs[0x38], dc->pc);
 
-	    /*
-	     * Generate the destination address and check it.
-	     */
-	    gen_dest_address(dc, dc->opcode, opsize, &dest_inc);
-	    gen_address_check(dc, opsize);
+		/*
+		 * Generate the destination address and check it.
+		 */
+		gen_dest_address(dc, dc->opcode, opsize, &dest_inc);
+		gen_address_check(dc, opsize);
 	    
-	    /*
-	     * Move return address into dest_data.
-	     */
-	    tcg_gen_movi_i32(dest_data, return_address);
+		/*
+		 * Move return address into dest_data.
+		 */
+		tcg_gen_movi_i32(dest_data, return_address);
 
-	    /*
-	     * Move the dest_data to final destination.
-	     */
-	    gen_dest(dc, dc->opcode, opsize);
+		/*
+		 * Move the dest_data to final destination.
+		 */
+		gen_dest(dc, dc->opcode, opsize);
 
-	    /*
-	     * Generate the post increments.
-	     */
-	    gen_store_auto_inc(dc, &dest_inc);
+		/*
+		 * Generate the post increments.
+		 */
+		gen_store_auto_inc(dc, &dest_inc);
+
+	    } else {
+		/* Semihosting - call simulation routine. */
+		gen_helper_simcall(cpu_env);
+	    }
 
             /*
              * Exit this block.
