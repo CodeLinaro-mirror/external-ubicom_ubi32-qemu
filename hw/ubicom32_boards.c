@@ -48,10 +48,17 @@ static void load_kernel (CPUUBICOM32State *env)
     long kernel_size;
     //long initrd_size;
     //ram_addr_t initrd_offset;
+    int big_endian;
+
+#ifdef TARGET_WORDS_BIGENDIAN
+    big_endian = 1;
+#else
+    big_endian = 0;
+#endif
 
     kernel_size = load_elf(loaderparams.kernel_filename, NULL, NULL,
                            (uint64_t *)&entry, (uint64_t *)&kernel_low,
-                           (uint64_t *)&kernel_high, 1, ELF_MACHINE, 0);
+                           (uint64_t *)&kernel_high, big_endian, ELF_MACHINE, 0);
     if (kernel_size < 0) {
         fprintf(stderr, "qemu: could not load kernel '%s'\n",
                 loaderparams.kernel_filename);
