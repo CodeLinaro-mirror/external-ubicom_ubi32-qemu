@@ -437,10 +437,13 @@ void generate_trap(CPUUBICOM32State *env, uint32_t thread_mask, uint32_t trap_ca
     env->thread_regs[0x35] |= trap_cause;
 
     if (semihosting_enabled) {
-    /* Force QEMU shutdown on trap rather than emulate it. */
+        /* Force QEMU shutdown on trap rather than emulate it. */
         qemu_set_rc(1);
         qemu_system_reset_request();
     }
+    /* MJE */ printf ("generate_trap (thread_mask=0x%8.8x, trap_cause=0x%8.8x)\n",
+	thread_mask, trap_cause);
+	exit (1);
     
     if (env->global_regs[GLOBAL_REG(0x6e)] & thread_mask) {
 	/*
