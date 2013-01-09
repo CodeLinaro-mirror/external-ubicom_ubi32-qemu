@@ -2143,6 +2143,8 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 	    } else {
 		/* Semihosting - call simulation routine. */
 		gen_helper_simcall(cpu_env);
+		tcg_gen_movi_i32(ubicom32_regs.thread_regs[0x34], dc->pc+4);
+		tcg_gen_movi_i32(ubicom32_regs.thread_regs[0x38], dc->pc);
 	    }
 
             /*
@@ -3734,6 +3736,7 @@ gen_intermediate_code_internal(CPUUBICOM32State *env, TranslationBlock *tb,
 	 * Read instruction.
 	 */
 	dc->opcode = cpu_ldl_code(env, dc->pc);
+        if (qemu_debug & DEBUG_TRANSLATE) printf ("translate %8.8x: %8.8x\n", dc->pc, dc->opcode);
 	
 	/*
 	 * Decode instruction.
