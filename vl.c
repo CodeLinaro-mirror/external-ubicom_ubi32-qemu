@@ -234,6 +234,7 @@ uint8_t *boot_splash_filedata;
 int boot_splash_filedata_size;
 uint8_t qemu_extra_params_fw[2];
 int qemu_rc = 0;
+unsigned int qemu_debug = 0;
 
 typedef struct FWBootEntry FWBootEntry;
 
@@ -3298,6 +3299,10 @@ int main(int argc, char **argv, char **envp)
                 if (do_parse_mapfile(qemu_find_opts("mapfile"), optarg) == -1) {
                     exit(1);
                 }
+                break;
+	    case QEMU_OPTION_debug:
+		qemu_debug = strtoul (optarg, NULL, 0);
+		break;
             default:
                 os_parse_cmd_args(popt->index, optarg);
             }

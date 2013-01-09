@@ -37,6 +37,7 @@
 #include "qtest.h"
 #include "main-loop.h"
 #include "bitmap.h"
+#include "qemu-debug.h"
 
 #ifndef _WIN32
 #include "compatfd.h"
@@ -452,6 +453,9 @@ static void do_vm_stop(RunState state)
 
 static int cpu_can_run(CPUArchState *env)
 {
+    if (qemu_debug & DEBUG_CPU_EXEC)
+       printf("cpu_can_run: cpu_index = %d, current_pc = 0x%8.8x, stop = %d, stopped = %d\n",
+	      env->cpu_index, env->current_pc, env->stop, env->stopped);
     if (env->stop) {
         return 0;
     }

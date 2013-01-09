@@ -2823,7 +2823,14 @@ ETEXI
 DEF("mapfile", HAS_ARG, QEMU_OPTION_mapfile,
     "-mapfile <path>  specify memory map\n",
     QEMU_ARCH_UBICOM32)
-
+STEXI
+@item -debug
+@findex -debug
+Set debugging options.
+ETEXI
+DEF("debug", HAS_ARG, QEMU_OPTION_debug,
+    "-debug <value>  specify debug value\n",
+    QEMU_ARCH_ALL)
 HXCOMM This is the last statement. Insert new options before this line!
 STEXI
 @end table

@@ -22,10 +22,11 @@
 #include "tcg.h"
 #include "qemu-barrier.h"
 #include "qtest.h"
+#include "qemu-debug.h"
 
 int tb_invalidated_flag;
 
-//#define CONFIG_DEBUG_EXEC
+//#define CONFIG_DEBUG_EXEC 1
 
 bool qemu_cpu_has_work(CPUArchState *env)
 {
@@ -68,6 +69,7 @@ static void cpu_exec_nocache(CPUArchState *env, int max_cycles,
                      max_cycles);
     env->current_tb = tb;
     /* execute the generated code */
+    if (qemu_debug & DEBUG_CPU_EXEC) printf("cpu_exec_nocache: execute @ %8.8x\n", tb->pc);
     next_tb = tcg_qemu_tb_exec(env, tb->tc_ptr);
     env->current_tb = NULL;
 
@@ -198,6 +200,10 @@ int cpu_exec(CPUArchState *env)
     }
 
     cpu_single_env = env;
+
+    if (qemu_debug & DEBUG_CPU_EXEC) 
+      printf ("cpu_exec: thread_number = %d, cpu_index = %d, current_pc = 0x%8.8x\n",  
+	      env->thread_number, env->cpu_index, env->current_pc);
 
     if (unlikely(exit_request)) {
         env->exit_request = 1;
@@ -599,6 +605,7 @@ int cpu_exec(CPUArchState *env)
                 if (likely(!env->exit_request)) {
                     tc_ptr = tb->tc_ptr;
                     /* execute the generated code */
+		    if (qemu_debug & DEBUG_CPU_EXEC) printf("cpu_exec: execute @ %8.8x\n", tb->pc);
                     next_tb = tcg_qemu_tb_exec(env, tc_ptr);
                     if ((next_tb & 3) == 2) {
                         /* Instruction counter expired.  */

@@ -62,6 +62,8 @@
 #define WANT_EXEC_OBSOLETE
 #include "exec-obsolete.h"
 
+#include "qemu-debug.h"
+
 //#define DEBUG_TB_INVALIDATE
 //#define DEBUG_FLUSH
 //#define DEBUG_UNASSIGNED
@@ -1578,6 +1580,8 @@ void cpu_watchpoint_remove_all(CPUArchState *env, int mask)
 int cpu_breakpoint_insert(CPUArchState *env, target_ulong pc, int flags,
                           CPUBreakpoint **breakpoint)
 {
+
+    if (qemu_debug & DEBUG_CPU_EXEC) printf ("cpu_breakpoint_insert (pc = 0x%8.8x)\n", pc);
 #if defined(TARGET_HAS_ICE)
     CPUBreakpoint *bp;
 
@@ -1649,6 +1653,8 @@ void cpu_breakpoint_remove_all(CPUArchState *env, int mask)
    CPU loop after each instruction */
 void cpu_single_step(CPUArchState *env, int enabled)
 {
+    if (qemu_debug & DEBUG_CPU_EXEC)
+        printf ("cpu_single_step: thread_number = %d\n", env->thread_number);
 #if defined(TARGET_HAS_ICE)
     if (env->singlestep_enabled != enabled) {
         env->singlestep_enabled = enabled;
@@ -1730,6 +1736,7 @@ void cpu_reset_interrupt(CPUArchState *env, int mask)
 
 void cpu_exit(CPUArchState *env)
 {
+    if (qemu_debug & DEBUG_CPU_EXEC) printf("cpu_exit()\n");
     env->exit_request = 1;
     cpu_unlink_tb(env);
 }
