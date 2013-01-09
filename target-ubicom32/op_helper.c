@@ -218,8 +218,9 @@ void HELPER(dest_direct)(CPUUBICOM32State *env, uint32_t register_index)
 	
 	switch(register_index) {
 	case 0x45: /* int_set0 */
-	case 0x46:
-	case 0x47:
+	case 0x46: /* int_set1 */
+	case 0x47: /* int_set2 */
+	case 0x48: /* int_set3 */
 	    env->global_regs[(register_index - 0x45) + GLOBAL_REG(0x41)] |= env->dest_data;
 	    
 	    /*
@@ -248,8 +249,9 @@ void HELPER(dest_direct)(CPUUBICOM32State *env, uint32_t register_index)
 	    }
 	    break;
 	case 0x49: /* int_clr 0 */
-	case 0x4a:
-	case 0x4b:
+	case 0x4a: /* int_clr 1 */
+	case 0x4b: /* int_clr 2 */
+	case 0x4c: /* int_clr 3 */
 	    env->global_regs[(register_index - 0x49) + GLOBAL_REG(0x41)] &= ~env->dest_data;
 	    break;
 	case 0x4f: /* mt_active_set */
@@ -1548,7 +1550,7 @@ void HELPER(suspend)(CPUUBICOM32State *env)
     uint32_t num_ints = env->def->num_interrupts/32;
     uint32_t i;
     /*
-     * int_state = (int_stat0 & int_mask0) | (int_stat1 & int_mask1) | (int_stat2 & int_mask2)
+     * int_state = (int_stat0 & int_mask0) | (int_stat1 & int_mask1) | ...
      */
     for (i=0; i< num_ints; i++) {
 	int_state |= (ubicom32_global_registers[GLOBAL_REG(0x41) + i] & env->thread_regs[0x30 + i]);
