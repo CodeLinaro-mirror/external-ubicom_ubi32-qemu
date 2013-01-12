@@ -652,6 +652,9 @@ QemuOptsList qemu_mapfile_opts = {
             .name = "name",
             .type = QEMU_OPT_STRING,
         }, {
+            .name = "cpu_name",
+            .type = QEMU_OPT_STRING,
+        }, {
             .name = "chip_id",
             .type = QEMU_OPT_NUMBER,
         }, {

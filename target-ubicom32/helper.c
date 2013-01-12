@@ -62,6 +62,82 @@ struct ubicom32_board_t ubicom32_board_config = {
 };
 
 
+int ubicom32_parse_mapfile_option (const char *name, const char *value, void *opaque)
+{
+    unsigned int larg = strtoul (value, NULL, 0);
+
+    printf("  %s = \"%s\"\n", name, value);
+
+    if (strcmp (name, "name") == 0) 
+      ubicom32_board_config.name = g_strdup(value);
+    else if (strcmp (name, "cpu_name") == 0) 
+      ubicom32_board_config.cpu_name = g_strdup(value);
+    else if (strcmp (name, "chip_id") == 0) 
+      ubicom32_board_config.chip_id = larg;
+    else if (strcmp (name, "hrt0_base") == 0)
+      ubicom32_board_config.hrt0_base = larg;
+    else if (strcmp (name, "hrt1_base") == 0)
+      ubicom32_board_config.hrt1_base = larg;
+    else if (strcmp (name, "nrt_base") == 0)
+      ubicom32_board_config.nrt_base = larg;
+    else if (strcmp (name, "flash_base") == 0)
+      ubicom32_board_config.flash_base = larg;
+    else if (strcmp (name, "flash_size") == 0)
+      ubicom32_board_config.flash_size = larg;
+    else if (strcmp (name, "ocm_base") == 0)
+      ubicom32_board_config.ocm_base = larg;
+    else if (strcmp (name, "ocm_size") == 0)
+      ubicom32_board_config.ocm_size = larg;
+    else if (strcmp (name, "ddr_base") == 0)
+      ubicom32_board_config.ddr_base = larg;
+    else if (strcmp (name, "ddr_size") == 0)
+      ubicom32_board_config.ddr_size = larg;
+    else if (strcmp (name, "ocp_base") == 0)
+      ubicom32_board_config.ocp_base = larg;
+    else if (strcmp (name, "ocp_size") == 0)
+      ubicom32_board_config.ocp_size = larg;
+    else if (strcmp (name, "io_base") == 0)
+      ubicom32_board_config.io_base = larg;
+    else if (strcmp (name, "io_size") == 0)
+      ubicom32_board_config.io_size = larg;
+    else if (strcmp (name, "ether_base") == 0)
+      ubicom32_board_config.ether_base = larg;
+    else if (strcmp (name, "ether_size") == 0)
+      ubicom32_board_config.ether_size = larg;
+    else if (strcmp (name, "timer_offset") == 0)
+      ubicom32_board_config.timer_offset = larg;
+    else if (strcmp (name, "mailbox_offset") == 0)
+      ubicom32_board_config.mailbox_offset = larg;
+    else if (strcmp (name, "mmu_offset") == 0)
+      ubicom32_board_config.mmu_offset = larg;
+    else if (strcmp (name, "pll_offset") == 0)
+      ubicom32_board_config.pll_offset = larg;
+    else if (strcmp (name, "num_threads") == 0)
+      ubicom32_board_config.num_threads = larg;
+    else if (strcmp (name, "num_timers") == 0)
+      ubicom32_board_config.num_timers = larg;
+    else if (strcmp (name, "num_interrupts") == 0)
+      ubicom32_board_config.num_interrupts = larg;
+    else if (strcmp (name, "has_mmu") == 0)
+      ubicom32_board_config.has_mmu = larg;
+    else if (strcmp (name, "mapped_base") == 0)
+      ubicom32_board_config.mapped_base = larg;
+/* FIXME -- replace mapped_end with mapped_size.  */
+    else if (strcmp (name, "mapped_end") == 0)
+      ubicom32_board_config.mapped_end = larg;
+    else if (strcmp (name, "has_mmu") == 0)
+      ubicom32_board_config.has_mmu = larg;
+    else if (strcmp (name, "reset_vector") == 0)
+      ubicom32_board_config.reset_vector = larg;
+    else 
+    { 
+      printf ("Error:  unrecognized Ubicom32 configuration option: %s\n", name);
+      return 1;
+    }
+
+    return 0;
+}
+
 void ubicom32_cpu_list(FILE *f, int (*cpu_fprintf)(FILE *f, const char *fmt, ...))
 {
    (*cpu_fprintf)(f, "%s\n", ubicom32_board_config.name);
