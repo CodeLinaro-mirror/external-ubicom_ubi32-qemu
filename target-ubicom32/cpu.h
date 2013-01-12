@@ -193,7 +193,7 @@ enum {
 };
 
 void ubicom32_tcg_init(void);
-UBICOM32CPU *cpu_ubicom32_init(const struct ubicom32_board_t *def);
+UBICOM32CPU *cpu_ubicom32_init(const char *cpu_name);
 int cpu_ubicom32_exec(CPUUBICOM32State *s);
 void cpu_ubicom32_close(CPUUBICOM32State *s);
 void do_interrupt(CPUUBICOM32State *env);
@@ -227,6 +227,7 @@ uint32_t ip8k_hole_check(CPUUBICOM32State *env, uint32_t address);
 uint32_t ip8k_data_range_check(CPUUBICOM32State *env, uint32_t address);
 uint32_t ip8k_instruction_range_check(CPUUBICOM32State *env, uint32_t address);
 int ubicom32_parse_config(QemuOptsList *opts_list, const char *optarg);
+int ubicom32_parse_mapfile_option (const char *name, const char *value, void *opaque);
 
 extern CPUUBICOM32State *threads[NUM_CONTEXTS];
 

@@ -98,20 +98,20 @@ void ubicom32_board_common_init (ram_addr_t ram_size,
     MemoryRegion *ddr_ram = g_new(MemoryRegion, 1);
     MemoryRegion *flash_ram = g_new(MemoryRegion, 1);
     uint32_t i;
-    ram_addr_t hrt0_offset;
+    // ram_addr_t hrt0_offset;
     //ram_addr_t hrt1_offset;
     //ram_addr_t nrt_offset;
-    ram_addr_t flash_offset;
-    ram_addr_t ocm_offset;
-    ram_addr_t ddr_offset;
+    // ram_addr_t flash_offset;
+    // ram_addr_t ocm_offset;
+    // ram_addr_t ddr_offset;
     char *filename;
     int bios_size;
 
     for (i=0; i < def->num_threads; i++) {
-	cpu = cpu_ubicom32_init(def);
+	cpu = cpu_ubicom32_init(def->cpu_name);
 
 	if (!cpu) {
-	    fprintf(stderr, "qemu: Unable to find Unicom32 CPU %s definition\n", def->cpu_name);
+	    fprintf(stderr, "qemu: Unable to find Ubicom32 CPU %s definition\n", def->cpu_name);
 	    exit(1);
 	}
 
@@ -170,19 +170,19 @@ void ubicom32_board_init (ram_addr_t ram_size,
 			       const char *kernel_filename, const char *kernel_cmdline,
 			       const char *initrd_filename, const char *cpu_model)
 {
-    CPUUBICOM32State *env = NULL;
+    // CPUUBICOM32State *env = NULL;
 /* FIXME - multiple memory regions? */
-    MemoryRegion *address_space_mem = get_system_memory();
-    MemoryRegion *ram = g_new(MemoryRegion, 1);
-    uint32_t i;
-    ram_addr_t hrt0_offset;
+    // MemoryRegion *address_space_mem = get_system_memory();
+    // MemoryRegion *ram = g_new(MemoryRegion, 1);
+    // uint32_t i;
+    // ram_addr_t hrt0_offset;
     //ram_addr_t hrt1_offset;
     //ram_addr_t nrt_offset;
-    ram_addr_t flash_offset;
-    ram_addr_t ocm_offset;
-    ram_addr_t ddr_offset;
-    char *filename;
-    int bios_size;
+    // ram_addr_t flash_offset;
+    // ram_addr_t ocm_offset;
+    // ram_addr_t ddr_offset;
+    // char *filename;
+    // int bios_size;
 
     ubicom32_board_common_init (ram_size, boot_device, kernel_filename, kernel_cmdline, 
 			        initrd_filename);

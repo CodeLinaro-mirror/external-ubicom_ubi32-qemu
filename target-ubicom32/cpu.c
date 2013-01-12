@@ -162,7 +162,7 @@ static void ubicom32_cpu_initfn(Object *obj)
 /* CPU models */
 static void ubicom32v5_initfn(Object *obj)
 {
-    UBICOM32CPU *cpu = UBICOM32_CPU(obj);
+    //UBICOM32CPU *cpu = UBICOM32_CPU(obj);
 
     /* set_feature(cpu, UBICOM32_FEATURE_XXXX); */
 }
@@ -218,17 +218,17 @@ static void ubicom32_cpu_register_types(void)
     }
 }
 
-UBICOM32CPU *cpu_ubicom32_init(const struct ubicom32_board_t *def)
+UBICOM32CPU *cpu_ubicom32_init(const char *cpu_name)
 {
     UBICOM32CPU *cpu;
     static int tcg_inited = 0;
 
-    if (!object_class_by_name(def->cpu_name)) {
+    if (!object_class_by_name(cpu_name)) {
         return NULL;
     }
-    cpu = UBICOM32_CPU(object_new(def->cpu_name));
-    cpu->env.cpu_model_str = def->cpu_name;
-    cpu->env.def = def;
+    cpu = UBICOM32_CPU(object_new(cpu_name));
+    cpu->env.cpu_model_str = cpu_name;
+    cpu->env.def = &ubicom32_board_config;
     /* Point to global registers. */
     cpu->env.global_regs = ubicom32_global_registers;
 
