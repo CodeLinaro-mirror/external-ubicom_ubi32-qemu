@@ -97,13 +97,8 @@ void ubicom32_board_common_init (ram_addr_t ram_size,
     MemoryRegion *address_space_mem = get_system_memory();
     MemoryRegion *ddr_ram = g_new(MemoryRegion, 1);
     MemoryRegion *flash_ram = g_new(MemoryRegion, 1);
+    MemoryRegion *ocm_ram = g_new(MemoryRegion, 1);
     uint32_t i;
-    // ram_addr_t hrt0_offset;
-    //ram_addr_t hrt1_offset;
-    //ram_addr_t nrt_offset;
-    // ram_addr_t flash_offset;
-    // ram_addr_t ocm_offset;
-    // ram_addr_t ddr_offset;
     char *filename;
     int bios_size;
 
@@ -127,14 +122,17 @@ void ubicom32_board_common_init (ram_addr_t ram_size,
 	}
     }
 
-    memory_region_init_ram(ddr_ram, "ubicom32.ddr_ram", ram_size);
+    memory_region_init_ram(ddr_ram, "ubicom32.ddr_ram", def->ddr_size);
     vmstate_register_ram_global(ddr_ram);
-/* FIXME: RAM base address? */
-    memory_region_add_subregion(address_space_mem, 0x40000000, ddr_ram);
-/* FIXME: create from board def.  */
-    memory_region_init_ram(flash_ram, "ubicom32.flash_ram", 0x00400000);
+    memory_region_add_subregion(address_space_mem, def->ddr_base, ddr_ram);
+
+    memory_region_init_ram(flash_ram, "ubicom32.flash_ram", def->flash_size);
     vmstate_register_ram_global(flash_ram);
-    memory_region_add_subregion(address_space_mem, 0xb0000000, flash_ram);
+    memory_region_add_subregion(address_space_mem, def->flash_base, flash_ram);
+
+    memory_region_init_ram(ocm_ram, "ubicom32.ocm_ram", def->ocm_size);
+    vmstate_register_ram_global(ocm_ram);
+    memory_region_add_subregion(address_space_mem, def->ocm_base, ocm_ram);
 
     /*
      * Get the off chip peripherals allocated and initialized.

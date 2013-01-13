@@ -33,32 +33,32 @@
 #define SIGNBIT (1u << 31)
 
 struct ubicom32_board_t ubicom32_board_config = {
-  /* IP 8K */
-    .name		= "ip8k",
+  /* IP 7K */
+    .name		= "ip7k",
     .cpu_name		= "ubicom32v5",
-    .chip_id		= 0x00040001,
-    .hrt0_base		= 0xb8000800,
-    .hrt1_base		= 0xb8000900,
-    .nrt_base		= 0xb8000a00,
-    .flash_base		= 0xb0000000,
-    .flash_size 	= 0x00400000,
-    .ocm_base		= 0xbffc0000,
+    .chip_id		= 0x0003ffff,
+    .hrt0_base		= 0x00000800,
+    .hrt1_base		= 0x00000900,
+    .nrt_base		= 0x00000a00,
+    .flash_base		= 0x60000000,
+    .flash_size 	= 0x00800000,
+    .ocm_base		= 0x3ffc0000,
     .ocm_size		= 0x00040000,
     .ddr_base		= 0x40000000,
-    .ddr_size		= 0x00100000,
-    .ocp_base		= 0xb9000000,
+    .ddr_size		= 0x10000000,
+    .ocp_base		= 0x01000000,
     .ocp_size		= 0x00001000,
     .timer_offset	= 0x00000100,
     .mailbox_offset	= 0x00000300,
     .mmu_offset		= 0x00000000,
-    .pll_offset		= 0x00000e00,
+    .pll_offset		= 0x00000000,
     .num_threads	= 1,
     .num_timers		= 12,
-    .num_interrupts	= 128,
+    .num_interrupts	= 64,
     .has_mmu 		= 0,
     .mapped_base	= 0,
     .mapped_end		= 0xafffffff,
-    .reset_vector	= 0xb0000000
+    .reset_vector	= 0x60000000,
     .valid_insn		= NULL
 };
 

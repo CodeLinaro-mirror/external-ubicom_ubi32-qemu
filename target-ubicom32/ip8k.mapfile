@@ -2,13 +2,13 @@
 
 [mapfile]
   name            = "ip8k"		Name of processor
-  cpu_name	  = "ubicom32v5"
+  cpu_name	  = "ubicom32v6"
   chip_id         = "0x0004FFFF"	Chip ID
   hrt0_base       = "0xb8000800"	Start of HRT0
   hrt1_base       = "0xb8000900"
   nrt_base        = "0xb8000a00"
   flash_base      = "0xb0000000"
-  flash_size      = "0x00ffffff"
+  flash_size      = "0x01000000"
   ocm_base        = "0xbffc0000"
   ocm_size        = "0x00040000"
   ddr_base        = "0xc0000000"
@@ -25,7 +25,7 @@
   pll_offset      = "0x00000000"
   num_threads     = "12"
   num_timers      = "12"
-  num_interrupts  = "96"
+  num_interrupts  = "128"
   has_mmu         = "1"
   mapped_base     = "0"
   mapped_size     = "0xb0000000"
