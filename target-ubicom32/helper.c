@@ -59,8 +59,65 @@ struct ubicom32_board_t ubicom32_board_config = {
     .mapped_base	= 0,
     .mapped_end		= 0xafffffff,
     .reset_vector	= 0xb0000000
+    .valid_insn		= NULL
 };
 
+
+/* Validate opcode for architecture version.  */
+int ubicom32_validate_instruction (CPUUBICOM32State *env, unsigned int opcode)
+{
+    uint32_t *vtable = env->def->valid_insn;
+    uint32_t major_opcode = (opcode >> 27) & 0x1f;
+    uint32_t opcode_extension;
+
+    switch (major_opcode) {
+      case 0x00:	/* Format 1 */
+      case 0x01:	/*    "     */
+      case 0x1e:	/* Format 9 */
+      case 0x1f:	/*    "     */
+		opcode_extension = (opcode >> 11) & 0x1f;
+		break;
+
+      case 0x02:	/* Format 4 */
+      case 0x06:	/* Format 10 */
+      case 0x03:	/* Format 11  & 12 */
+		opcode_extension = (opcode >> 21) & 0x1f;
+		break;
+
+      case 0x04: 	/* Format 2 */
+      case 0x05:	/*    "     */
+      case 0x07:	/*    "     */
+      case 0x08:	/* Format 3 */
+      case 0x09:	/*    "     */
+      case 0x0a:	/*    "     */
+      case 0x0b:	/*    "     */
+      case 0x0c:	/*    "     */
+      case 0x0d:	/*    "     */
+      case 0x0e:	/*    "     */
+      case 0x0f:	/*    "     */
+      case 0x10:	/*    "     */
+      case 0x11:	/*    "     */
+      case 0x12:	/*    "     */
+      case 0x13:	/*    "     */
+      case 0x14:	/*    "     */
+      case 0x15:	/*    "     */
+      case 0x16:	/*    "     */
+      case 0x17:	/*    "     */
+      case 0x18:	/* Format 5 */
+      case 0x19:	/* Format 6 */
+      case 0x1a:	/* Format 7 */
+      case 0x1b:	/* Format 8 */
+      case 0x1c:	/*    "     */
+      case 0x1d:	/*    "     */
+		opcode_extension = 0;
+		break;
+
+      default:
+		return 0;
+    }
+
+    return vtable[major_opcode] & (1 << opcode_extension);
+}
 
 int ubicom32_parse_mapfile_option (const char *name, const char *value, void *opaque)
 {
@@ -68,11 +125,11 @@ int ubicom32_parse_mapfile_option (const char *name, const char *value, void *op
 
     printf("  %s = \"%s\"\n", name, value);
 
-    if (strcmp (name, "name") == 0) 
+    if (strcmp (name, "name") == 0)
       ubicom32_board_config.name = g_strdup(value);
-    else if (strcmp (name, "cpu_name") == 0) 
+    else if (strcmp (name, "cpu_name") == 0)
       ubicom32_board_config.cpu_name = g_strdup(value);
-    else if (strcmp (name, "chip_id") == 0) 
+    else if (strcmp (name, "chip_id") == 0)
       ubicom32_board_config.chip_id = larg;
     else if (strcmp (name, "hrt0_base") == 0)
       ubicom32_board_config.hrt0_base = larg;
@@ -129,8 +186,8 @@ int ubicom32_parse_mapfile_option (const char *name, const char *value, void *op
       ubicom32_board_config.has_mmu = larg;
     else if (strcmp (name, "reset_vector") == 0)
       ubicom32_board_config.reset_vector = larg;
-    else 
-    { 
+    else
+    {
       printf ("Error:  unrecognized Ubicom32 configuration option: %s\n", name);
       return 1;
     }

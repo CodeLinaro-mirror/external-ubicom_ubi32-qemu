@@ -266,6 +266,84 @@ static TCGv_i64 temp_64;
 static TCGv_i64 dest_64;
 #include "gen-icount.h"
 
+/* Arch specific valid is 32-bit value with 1 bit for each valid op.  
+   Ext bits number from LSB.  */
+static uint32_t ubicom32v1_valid_insns[32] = {
+   /* mop  0 */  0xf0a4bc92, /* mop  1 */  0x00000000, /* mop  2 */  0xd57f0140, /* mop  3 */  0x00000000,
+   /* mop  4 */  0xffffffff, /* mop  5 */  0xffffffff, /* mop  6 */  0x00000000, /* mop  7 */  0xffffffff,
+   /* mop  8 */  0xffffffff, /* mop  9 */  0xffffffff, /* mop  a */  0xffffffff, /* mop  b */  0xffffffff,
+   /* mop  c */  0xffffffff, /* mop  d */  0xffffffff, /* mop  d */  0xffffffff, /* mop  f */  0xffffffff,
+   /* mop 10 */  0xffffffff, /* mop 11 */  0xffffffff, /* mop 12 */  0xffffffff, /* mop 13 */  0xffffffff,
+   /* mop 14 */  0x00000000, /* mop 15 */  0x00000000, /* mop 16 */  0x00000000, /* mop 17 */  0x00000000,
+   /* mop 18 */  0xffffffff, /* mop 19 */  0xffffffff, /* mop 1a */  0xffffffff, /* mop 1b */  0xffffffff,
+   /* mop 1c */  0xffffffff, /* mop 1d */  0x00000000, /* mop 1e */  0x00000001, /* mop 1f */  0x00000000
+};
+  
+static uint32_t ubicom32v2_valid_insns[32] = {
+   /* mop  0 */  0xf0a5bcd2, /* mop  1 */  0x00000000, /* mop  2 */  0xd57f036a, /* mop  3 */  0x00000000,
+   /* mop  4 */  0xffffffff, /* mop  5 */  0xffffffff, /* mop  6 */  0x00000000, /* mop  7 */  0xffffffff,
+   /* mop  8 */  0xffffffff, /* mop  9 */  0xffffffff, /* mop  a */  0xffffffff, /* mop  b */  0xffffffff,
+   /* mop  c */  0xffffffff, /* mop  d */  0xffffffff, /* mop  d */  0xffffffff, /* mop  f */  0xffffffff,
+   /* mop 10 */  0xffffffff, /* mop 11 */  0xffffffff, /* mop 12 */  0xffffffff, /* mop 13 */  0xffffffff,
+   /* mop 14 */  0x00000000, /* mop 15 */  0x00000000, /* mop 16 */  0x00000000, /* mop 17 */  0x00000000,
+   /* mop 18 */  0xffffffff, /* mop 19 */  0xffffffff, /* mop 1a */  0xffffffff, /* mop 1b */  0xffffffff,
+   /* mop 1c */  0xffffffff, /* mop 1d */  0x00000000, /* mop 1e */  0x00000001, /* mop 1f */  0x00000000
+};
+  
+static uint32_t ubicom32v3_valid_insns[32] = {
+   /* mop  0 */  0xf0a5fcd2, /* mop  1 */  0x00000000, /* mop  2 */  0xd57f036a, /* mop  3 */  0x00000000,
+   /* mop  4 */  0xffffffff, /* mop  5 */  0xffffffff, /* mop  6 */  0x000f02bf, /* mop  7 */  0xffffffff,
+   /* mop  8 */  0xffffffff, /* mop  9 */  0xffffffff, /* mop  a */  0xffffffff, /* mop  b */  0xffffffff,
+   /* mop  c */  0xffffffff, /* mop  d */  0xffffffff, /* mop  d */  0xffffffff, /* mop  f */  0xffffffff,
+   /* mop 10 */  0xffffffff, /* mop 11 */  0xffffffff, /* mop 12 */  0xffffffff, /* mop 13 */  0xffffffff,
+   /* mop 14 */  0x00000000, /* mop 15 */  0x00000000, /* mop 16 */  0x00000000, /* mop 17 */  0x00000000,
+   /* mop 18 */  0xffffffff, /* mop 19 */  0xffffffff, /* mop 1a */  0xffffffff, /* mop 1b */  0xffffffff,
+   /* mop 1c */  0xffffffff, /* mop 1d */  0x00000000, /* mop 1e */  0x00000001, /* mop 1f */  0x00000000
+};
+  
+static uint32_t ubicom32v4_valid_insns[32] = {
+   /* mop  0 */  0xffa5fc92, /* mop  1 */  0x00000000, /* mop  2 */  0xd57f1f6f, /* mop  3 */  0x00000000,
+   /* mop  4 */  0xffffffff, /* mop  5 */  0xffffffff, /* mop  6 */  0x000f0fbf, /* mop  7 */  0xffffffff,
+   /* mop  8 */  0xffffffff, /* mop  9 */  0xffffffff, /* mop  a */  0xffffffff, /* mop  b */  0xffffffff,
+   /* mop  c */  0xffffffff, /* mop  d */  0xffffffff, /* mop  d */  0xffffffff, /* mop  f */  0xffffffff,
+   /* mop 10 */  0xffffffff, /* mop 11 */  0xffffffff, /* mop 12 */  0xffffffff, /* mop 13 */  0xffffffff,
+   /* mop 14 */  0xffffffff, /* mop 15 */  0xffffffff, /* mop 16 */  0xffffffff, /* mop 17 */  0x00000000,
+   /* mop 18 */  0xffffffff, /* mop 19 */  0xffffffff, /* mop 1a */  0xffffffff, /* mop 1b */  0xffffffff,
+   /* mop 1c */  0xffffffff, /* mop 1d */  0x00000000, /* mop 1e */  0x00000001, /* mop 1f */  0x00000000
+};
+  
+static uint32_t ubicom32v5_valid_insns[32] = {
+   /* mop  0 */  0xffbdfffe, /* mop  1 */  0x00000000, /* mop  2 */  0xd57f1f6f, /* mop  3 */  0x1fff1fff,
+   /* mop  4 */  0xffffffff, /* mop  5 */  0xffffffff, /* mop  6 */  0x000f0fbf, /* mop  7 */  0xffffffff,
+   /* mop  8 */  0xffffffff, /* mop  9 */  0xffffffff, /* mop  a */  0xffffffff, /* mop  b */  0xffffffff,
+   /* mop  c */  0xffffffff, /* mop  d */  0xffffffff, /* mop  d */  0xffffffff, /* mop  f */  0xffffffff,
+   /* mop 10 */  0xffffffff, /* mop 11 */  0xffffffff, /* mop 12 */  0xffffffff, /* mop 13 */  0xffffffff,
+   /* mop 14 */  0xffffffff, /* mop 15 */  0xffffffff, /* mop 16 */  0xffffffff, /* mop 17 */  0x00000000,
+   /* mop 18 */  0xffffffff, /* mop 19 */  0xffffffff, /* mop 1a */  0xffffffff, /* mop 1b */  0xffffffff,
+   /* mop 1c */  0xffffffff, /* mop 1d */  0xffffffff, /* mop 1e */  0x00000007, /* mop 1f */  0x00000000
+};
+  
+static uint32_t ubicom32v6_valid_insns[32] = {
+   /* mop  0 */  0xf3bdfffe, /* mop  1 */  0x00000003, /* mop  2 */  0xd57f1c40, /* mop  3 */  0x1fff1fff,
+   /* mop  4 */  0xffffffff, /* mop  5 */  0xffffffff, /* mop  6 */  0x000f0fbf, /* mop  7 */  0xffffffff,
+   /* mop  8 */  0xffffffff, /* mop  9 */  0xffffffff, /* mop  a */  0xffffffff, /* mop  b */  0xffffffff,
+   /* mop  c */  0xffffffff, /* mop  d */  0xffffffff, /* mop  d */  0xffffffff, /* mop  f */  0xffffffff,
+   /* mop 10 */  0xffffffff, /* mop 11 */  0xffffffff, /* mop 12 */  0xffffffff, /* mop 13 */  0xffffffff,
+   /* mop 14 */  0x00000000, /* mop 15 */  0x00000000, /* mop 16 */  0x00000000, /* mop 17 */  0x00000000,
+   /* mop 18 */  0xffffffff, /* mop 19 */  0xffffffff, /* mop 1a */  0xffffffff, /* mop 1b */  0xffffffff,
+   /* mop 1c */  0xffffffff, /* mop 1d */  0xffffffff, /* mop 1e */  0x00000007, /* mop 1f */  0x00000000
+};
+
+struct ubicom32_valid_insn_t ubicom32_valid_insn[] = {
+    { "ubicom32v1", ubicom32v1_valid_insns}, 
+    { "ubicom32v2", ubicom32v2_valid_insns}, 
+    { "ubicom32v3", ubicom32v3_valid_insns}, 
+    { "ubicom32v4", ubicom32v4_valid_insns}, 
+    { "ubicom32v5", ubicom32v5_valid_insns}, 
+    { "ubicom32v6", ubicom32v6_valid_insns}, 
+    { 0, 0 } 
+};
+
 void ubicom32_translate_init(void)
 {
 }
@@ -2954,6 +3032,17 @@ static void decode_insn (CPUUBICOM32State *env, DisasContext *dc)
      * Set this for every instruction.
      */
     tcg_gen_movi_i32(current_pc, (dc->pc));
+
+    if (!ubicom32_validate_instruction (env, dc->opcode)) {
+	/*
+	 * This an illegal instruction. Generate the illegal instruction trap.
+	 */
+        printf ("Illegal instruction at 0x%8.8x: 0x%8.8x\n", dc->pc, dc->opcode);
+	assert (0);
+	generate_trap(env, 1 << dc->env->cpu_index, 1 << TRAP_CAUSE_ILLEGAL_INST);
+	dc->is_jmp = DISAS_UPDATE;
+	return;
+    }
 
     switch(major_opcode) {
     case 0x8:

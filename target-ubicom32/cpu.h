@@ -111,6 +111,7 @@ struct ubicom32_board_t {
     uint32_t mapped_base;
     uint32_t mapped_end;
     uint32_t reset_vector;
+    uint32_t *valid_insn;
 };
 
 extern struct ubicom32_board_t ubicom32_board_config;
@@ -143,6 +144,11 @@ typedef struct CPUUBICOM32State {
     uint32_t *global_regs;	/* Global registers */
     uint32_t features;
 } CPUUBICOM32State;
+
+struct ubicom32_valid_insn_t {
+    char *name;
+    uint32_t *valid_insn;
+};
 
 /**
  * UBICOM32CPU:
@@ -228,8 +234,10 @@ uint32_t ip8k_data_range_check(CPUUBICOM32State *env, uint32_t address);
 uint32_t ip8k_instruction_range_check(CPUUBICOM32State *env, uint32_t address);
 int ubicom32_parse_config(QemuOptsList *opts_list, const char *optarg);
 int ubicom32_parse_mapfile_option (const char *name, const char *value, void *opaque);
+int ubicom32_validate_instruction (CPUUBICOM32State *env, unsigned int opcode);
 
 extern CPUUBICOM32State *threads[NUM_CONTEXTS];
+extern struct ubicom32_valid_insn_t ubicom32_valid_insn[];
 
 #ifdef CONFIG_USER_ONLY
 /* Linux uses 8k pages.  */

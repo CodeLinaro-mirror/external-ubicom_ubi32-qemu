@@ -21,6 +21,7 @@
 
 #include "cpu.h"
 #include "qemu-common.h"
+#include "qemu-config.h"
 
 CPUUBICOM32State *threads[NUM_CONTEXTS];
 uint32_t ubicom32_global_registers[192];
@@ -34,7 +35,7 @@ static void init_globals(uint32_t *ptr, uint32_t init_val, uint32_t num_regs)
 
 /* CPUClass::reset() */
 
-static void ubicom32_cpu_reset (CPUState *s) 
+static void ubicom32_cpu_reset (CPUState *s)
 {
     UBICOM32CPU *cpu = UBICOM32_CPU(s);
     CPUUBICOM32State *env = &cpu->env;
@@ -43,28 +44,28 @@ static void ubicom32_cpu_reset (CPUState *s)
 	qemu_log("CPU Reset (CPU %d)\n", env->cpu_index);
 	log_cpu_state(env, 0);
     }
-    
+
     memset(env, 0, offsetof(CPUUBICOM32State, breakpoints));
-    
+
     tlb_flush(env, 1);
-    
+
     /*
      * Set rosr from cpu->env.cpu_index
      */
     env->thread_regs[0x2e] = env->cpu_index << 2;
-    
+
 #if 1
 /* FIXME */
     /*
      * Set pc to flash_base
      */
     env->thread_regs[0x34] = env->def->flash_base;
-    
+
     /*
      * Setup chip_id from cpu->env.dev
      */
     env->global_regs[0x40 - 0x40] = env->def->chip_id;
-    
+
     /*
      * Setup cc_sr_index;
      */
@@ -82,7 +83,7 @@ static void ubicom32_cpu_reset (CPUState *s)
 #else
     printf ("Ubicom32 CPU not completely reset\n");
 #endif
-    
+
     /*
      * Set up mt_en, mt_active, mt_hpri, mt_dbg_active
      */
@@ -90,32 +91,32 @@ static void ubicom32_cpu_reset (CPUState *s)
     env->global_regs[0x53 - 0x40] = 0x1;
     env->global_regs[0x54 - 0x40] = 0x1;
     env->global_regs[0x51 - 0x40] = 0x1;
-    
+
     /*
      * Reset i_rangeX_hi registers to 0xfffffffc
      */
     init_globals(&env->global_regs[0x80 - 0x40], 0xfffffffc, 4);
-    
+
     /*
      * Reset i_rangeX_en to 0xfff
      */
     init_globals(&env->global_regs[0x90 - 0x40], 0xfff, 4);
-    
+
     /*
      * Reset d_rangeX_hi registers to 0xfffffffc
      */
     init_globals(&env->global_regs[0x98 - 0x40], 0xfffffffc, 6);
-    
+
     /*
      * Reset d_rangeX_en to 0xfff
      */
     init_globals(&env->global_regs[0xa8 - 0x40], 0xfff, 6);
-    
+
     /*
      * Reset i_rangeX_user_en to 0xfff
      */
     init_globals(&env->global_regs[0xb0 - 0x40], 0xfff, 4);
-    
+
     /*
      * Reset d_rangeX_user_en to 0xfff
      */
@@ -218,6 +219,17 @@ static void ubicom32_cpu_register_types(void)
     }
 }
 
+static uint32_t *find_valid_insn (const char *cpu_name)
+{
+    struct ubicom32_valid_insn_t *valid;
+
+    for (valid = ubicom32_valid_insn; valid->name; valid++) {
+        if (strcmp (cpu_name, valid->name) == 0)
+	    return valid->valid_insn;
+        }
+    return NULL;
+}
+
 UBICOM32CPU *cpu_ubicom32_init(const char *cpu_name)
 {
     UBICOM32CPU *cpu;
@@ -228,6 +240,11 @@ UBICOM32CPU *cpu_ubicom32_init(const char *cpu_name)
     }
     cpu = UBICOM32_CPU(object_new(cpu_name));
     cpu->env.cpu_model_str = cpu_name;
+    ubicom32_board_config.valid_insn = find_valid_insn (cpu_name);
+    if (!ubicom32_board_config.valid_insn) {
+        printf ("Invalid Ubicom32 processor version %s\n", cpu_name);
+        exit(1);
+    }
     cpu->env.def = &ubicom32_board_config;
     /* Point to global registers. */
     cpu->env.global_regs = ubicom32_global_registers;
@@ -249,7 +266,7 @@ CPUUBICOM32State *cpu_ubicom32_init (const char *cpu_model)
     CPUUBICOM32State *env;
     const struct ubicom32_board_t *def;
     static int tcg_inited = 0;
-    
+
     def = ubicom32_find_board_by_name(cpu_model);
     if (!def)
         return NULL;
@@ -258,7 +275,7 @@ CPUUBICOM32State *cpu_ubicom32_init (const char *cpu_model)
     cpu->env.global_regs = ubicom32_global_registers;
     cpu_exec_init(env);
     env->cpu_model_str = cpu_model;
-    
+
     if (!tcg_inited) {
 	ubicom32_tcg_init();
 	tcg_inited = 1;
