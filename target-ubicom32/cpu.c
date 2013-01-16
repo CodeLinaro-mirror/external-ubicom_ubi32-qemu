@@ -308,7 +308,7 @@ UBICOM32CPU *cpu_ubicom32_init(const char *cpu_name)
 			  ubicom32_set_mapfile, NULL, 0))
         exit(1);
 
-    ubicom32_board_config.valid_insn = find_valid_insn (cpu_name);
+    ubicom32_board_config.valid_insn = find_valid_insn (ubicom32_board_config.cpu_name);
     if (!ubicom32_board_config.valid_insn) {
         printf ("Invalid Ubicom32 processor version %s\n", cpu_name);
         exit(1);

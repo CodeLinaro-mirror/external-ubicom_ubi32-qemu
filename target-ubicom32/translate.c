@@ -268,79 +268,81 @@ static TCGv_i64 dest_64;
 
 /* Arch specific valid is 32-bit value with 1 bit for each valid op.  
    Ext bits number from LSB.  */
-static uint32_t ubicom32v1_valid_insns[32] = {
+
+
+static uint32 ubicom32v1_valid_insn[32] = {
    /* mop  0 */  0xf0a4bc92, /* mop  1 */  0x00000000, /* mop  2 */  0xd57f0140, /* mop  3 */  0x00000000,
-   /* mop  4 */  0xffffffff, /* mop  5 */  0xffffffff, /* mop  6 */  0x00000000, /* mop  7 */  0xffffffff,
-   /* mop  8 */  0xffffffff, /* mop  9 */  0xffffffff, /* mop  a */  0xffffffff, /* mop  b */  0xffffffff,
-   /* mop  c */  0xffffffff, /* mop  d */  0xffffffff, /* mop  d */  0xffffffff, /* mop  f */  0xffffffff,
-   /* mop 10 */  0xffffffff, /* mop 11 */  0xffffffff, /* mop 12 */  0xffffffff, /* mop 13 */  0xffffffff,
+   /* mop  4 */  0x00000001, /* mop  5 */  0x00000001, /* mop  6 */  0x00000000, /* mop  7 */  0x00000001,
+   /* mop  8 */  0x00000001, /* mop  9 */  0x00000001, /* mop  a */  0x00000001, /* mop  b */  0x00000001,
+   /* mop  c */  0x00000001, /* mop  d */  0x00000001, /* mop  e */  0x00000001, /* mop  f */  0x00000001,
+   /* mop 10 */  0x00000001, /* mop 11 */  0x00000001, /* mop 12 */  0x00000001, /* mop 13 */  0x00000001,
    /* mop 14 */  0x00000000, /* mop 15 */  0x00000000, /* mop 16 */  0x00000000, /* mop 17 */  0x00000000,
-   /* mop 18 */  0xffffffff, /* mop 19 */  0xffffffff, /* mop 1a */  0xffffffff, /* mop 1b */  0xffffffff,
-   /* mop 1c */  0xffffffff, /* mop 1d */  0x00000000, /* mop 1e */  0x00000001, /* mop 1f */  0x00000000
-};
-  
-static uint32_t ubicom32v2_valid_insns[32] = {
+   /* mop 18 */  0x00000001, /* mop 19 */  0x00000001, /* mop 1a */  0x00000001, /* mop 1b */  0x00000001,
+   /* mop 1c */  0x00000001, /* mop 1d */  0x00000000, /* mop 1e */  0x00000001, /* mop 1f */  0x00000000,
+  };
+
+static uint32 ubicom32v2_valid_insn[32] = {
    /* mop  0 */  0xf0a5bcd2, /* mop  1 */  0x00000000, /* mop  2 */  0xd57f036a, /* mop  3 */  0x00000000,
-   /* mop  4 */  0xffffffff, /* mop  5 */  0xffffffff, /* mop  6 */  0x00000000, /* mop  7 */  0xffffffff,
-   /* mop  8 */  0xffffffff, /* mop  9 */  0xffffffff, /* mop  a */  0xffffffff, /* mop  b */  0xffffffff,
-   /* mop  c */  0xffffffff, /* mop  d */  0xffffffff, /* mop  d */  0xffffffff, /* mop  f */  0xffffffff,
-   /* mop 10 */  0xffffffff, /* mop 11 */  0xffffffff, /* mop 12 */  0xffffffff, /* mop 13 */  0xffffffff,
+   /* mop  4 */  0x00000001, /* mop  5 */  0x00000001, /* mop  6 */  0x00000000, /* mop  7 */  0x00000001,
+   /* mop  8 */  0x00000001, /* mop  9 */  0x00000001, /* mop  a */  0x00000001, /* mop  b */  0x00000001,
+   /* mop  c */  0x00000001, /* mop  d */  0x00000001, /* mop  e */  0x00000001, /* mop  f */  0x00000001,
+   /* mop 10 */  0x00000001, /* mop 11 */  0x00000001, /* mop 12 */  0x00000001, /* mop 13 */  0x00000001,
    /* mop 14 */  0x00000000, /* mop 15 */  0x00000000, /* mop 16 */  0x00000000, /* mop 17 */  0x00000000,
-   /* mop 18 */  0xffffffff, /* mop 19 */  0xffffffff, /* mop 1a */  0xffffffff, /* mop 1b */  0xffffffff,
-   /* mop 1c */  0xffffffff, /* mop 1d */  0x00000000, /* mop 1e */  0x00000001, /* mop 1f */  0x00000000
-};
-  
-static uint32_t ubicom32v3_valid_insns[32] = {
-   /* mop  0 */  0xf0a5fcd2, /* mop  1 */  0x00000000, /* mop  2 */  0xd57f036a, /* mop  3 */  0x00000000,
-   /* mop  4 */  0xffffffff, /* mop  5 */  0xffffffff, /* mop  6 */  0x000f02bf, /* mop  7 */  0xffffffff,
-   /* mop  8 */  0xffffffff, /* mop  9 */  0xffffffff, /* mop  a */  0xffffffff, /* mop  b */  0xffffffff,
-   /* mop  c */  0xffffffff, /* mop  d */  0xffffffff, /* mop  d */  0xffffffff, /* mop  f */  0xffffffff,
-   /* mop 10 */  0xffffffff, /* mop 11 */  0xffffffff, /* mop 12 */  0xffffffff, /* mop 13 */  0xffffffff,
+   /* mop 18 */  0x00000001, /* mop 19 */  0x00000001, /* mop 1a */  0x00000001, /* mop 1b */  0x00000001,
+   /* mop 1c */  0x00000001, /* mop 1d */  0x00000000, /* mop 1e */  0x00000001, /* mop 1f */  0x00000000,
+  };
+
+static uint32 ubicom32v3_valid_insn[32] = {
+   /* mop  0 */  0xf0a5fcd2, /* mop  1 */  0x00000000, /* mop  2 */  0xd57f0140, /* mop  3 */  0x00000000,
+   /* mop  4 */  0x00000001, /* mop  5 */  0x00000001, /* mop  6 */  0x000f02bf, /* mop  7 */  0x00000001,
+   /* mop  8 */  0x00000001, /* mop  9 */  0x00000001, /* mop  a */  0x00000001, /* mop  b */  0x00000001,
+   /* mop  c */  0x00000001, /* mop  d */  0x00000001, /* mop  e */  0x00000001, /* mop  f */  0x00000001,
+   /* mop 10 */  0x00000001, /* mop 11 */  0x00000001, /* mop 12 */  0x00000001, /* mop 13 */  0x00000001,
    /* mop 14 */  0x00000000, /* mop 15 */  0x00000000, /* mop 16 */  0x00000000, /* mop 17 */  0x00000000,
-   /* mop 18 */  0xffffffff, /* mop 19 */  0xffffffff, /* mop 1a */  0xffffffff, /* mop 1b */  0xffffffff,
-   /* mop 1c */  0xffffffff, /* mop 1d */  0x00000000, /* mop 1e */  0x00000001, /* mop 1f */  0x00000000
-};
-  
-static uint32_t ubicom32v4_valid_insns[32] = {
-   /* mop  0 */  0xffa5fc92, /* mop  1 */  0x00000000, /* mop  2 */  0xd57f1f6f, /* mop  3 */  0x00000000,
-   /* mop  4 */  0xffffffff, /* mop  5 */  0xffffffff, /* mop  6 */  0x000f0fbf, /* mop  7 */  0xffffffff,
-   /* mop  8 */  0xffffffff, /* mop  9 */  0xffffffff, /* mop  a */  0xffffffff, /* mop  b */  0xffffffff,
-   /* mop  c */  0xffffffff, /* mop  d */  0xffffffff, /* mop  d */  0xffffffff, /* mop  f */  0xffffffff,
-   /* mop 10 */  0xffffffff, /* mop 11 */  0xffffffff, /* mop 12 */  0xffffffff, /* mop 13 */  0xffffffff,
-   /* mop 14 */  0xffffffff, /* mop 15 */  0xffffffff, /* mop 16 */  0xffffffff, /* mop 17 */  0x00000000,
-   /* mop 18 */  0xffffffff, /* mop 19 */  0xffffffff, /* mop 1a */  0xffffffff, /* mop 1b */  0xffffffff,
-   /* mop 1c */  0xffffffff, /* mop 1d */  0x00000000, /* mop 1e */  0x00000001, /* mop 1f */  0x00000000
-};
-  
-static uint32_t ubicom32v5_valid_insns[32] = {
-   /* mop  0 */  0xffbdfffe, /* mop  1 */  0x00000000, /* mop  2 */  0xd57f1f6f, /* mop  3 */  0x1fff1fff,
-   /* mop  4 */  0xffffffff, /* mop  5 */  0xffffffff, /* mop  6 */  0x000f0fbf, /* mop  7 */  0xffffffff,
-   /* mop  8 */  0xffffffff, /* mop  9 */  0xffffffff, /* mop  a */  0xffffffff, /* mop  b */  0xffffffff,
-   /* mop  c */  0xffffffff, /* mop  d */  0xffffffff, /* mop  d */  0xffffffff, /* mop  f */  0xffffffff,
-   /* mop 10 */  0xffffffff, /* mop 11 */  0xffffffff, /* mop 12 */  0xffffffff, /* mop 13 */  0xffffffff,
-   /* mop 14 */  0xffffffff, /* mop 15 */  0xffffffff, /* mop 16 */  0xffffffff, /* mop 17 */  0x00000000,
-   /* mop 18 */  0xffffffff, /* mop 19 */  0xffffffff, /* mop 1a */  0xffffffff, /* mop 1b */  0xffffffff,
-   /* mop 1c */  0xffffffff, /* mop 1d */  0xffffffff, /* mop 1e */  0x00000007, /* mop 1f */  0x00000000
-};
-  
-static uint32_t ubicom32v6_valid_insns[32] = {
-   /* mop  0 */  0xf3bdfffe, /* mop  1 */  0x00000003, /* mop  2 */  0xd57f1c40, /* mop  3 */  0x1fff1fff,
-   /* mop  4 */  0xffffffff, /* mop  5 */  0xffffffff, /* mop  6 */  0x000f0fbf, /* mop  7 */  0xffffffff,
-   /* mop  8 */  0xffffffff, /* mop  9 */  0xffffffff, /* mop  a */  0xffffffff, /* mop  b */  0xffffffff,
-   /* mop  c */  0xffffffff, /* mop  d */  0xffffffff, /* mop  d */  0xffffffff, /* mop  f */  0xffffffff,
-   /* mop 10 */  0xffffffff, /* mop 11 */  0xffffffff, /* mop 12 */  0xffffffff, /* mop 13 */  0xffffffff,
+   /* mop 18 */  0x00000001, /* mop 19 */  0x00000001, /* mop 1a */  0x00000001, /* mop 1b */  0x00000001,
+   /* mop 1c */  0x00000001, /* mop 1d */  0x00000000, /* mop 1e */  0x00000001, /* mop 1f */  0x00000000,
+  };
+
+static uint32 ubicom32v4_valid_insn[32] = {
+   /* mop  0 */  0xffa5fcd2, /* mop  1 */  0x00000000, /* mop  2 */  0xd57f1d45, /* mop  3 */  0x00000000,
+   /* mop  4 */  0x00000001, /* mop  5 */  0x00000001, /* mop  6 */  0x000f07bf, /* mop  7 */  0x00000001,
+   /* mop  8 */  0x00000001, /* mop  9 */  0x00000001, /* mop  a */  0x00000001, /* mop  b */  0x00000001,
+   /* mop  c */  0x00000001, /* mop  d */  0x00000001, /* mop  e */  0x00000001, /* mop  f */  0x00000001,
+   /* mop 10 */  0x00000001, /* mop 11 */  0x00000001, /* mop 12 */  0x00000001, /* mop 13 */  0x00000001,
+   /* mop 14 */  0x00000001, /* mop 15 */  0x00000001, /* mop 16 */  0x00000001, /* mop 17 */  0x00000000,
+   /* mop 18 */  0x00000001, /* mop 19 */  0x00000001, /* mop 1a */  0x00000001, /* mop 1b */  0x00000001,
+   /* mop 1c */  0x00000001, /* mop 1d */  0x00000000, /* mop 1e */  0x00000001, /* mop 1f */  0x00000000,
+  };
+
+static uint32 ubicom32v5_valid_insn[32] = {
+   /* mop  0 */  0xfffffffe, /* mop  1 */  0x00000000, /* mop  2 */  0xd57f1d45, /* mop  3 */  0x1fff1fff,
+   /* mop  4 */  0x1fff0001, /* mop  5 */  0x00000001, /* mop  6 */  0x000f0fff, /* mop  7 */  0x00000001,
+   /* mop  8 */  0x00000001, /* mop  9 */  0x00000001, /* mop  a */  0x00000001, /* mop  b */  0x00000001,
+   /* mop  c */  0x00000001, /* mop  d */  0x00000001, /* mop  e */  0x00000001, /* mop  f */  0x00000001,
+   /* mop 10 */  0x00000001, /* mop 11 */  0x00000001, /* mop 12 */  0x00000001, /* mop 13 */  0x00000001,
+   /* mop 14 */  0x00000001, /* mop 15 */  0x00000001, /* mop 16 */  0x00000001, /* mop 17 */  0x00000000,
+   /* mop 18 */  0x00000001, /* mop 19 */  0x00000001, /* mop 1a */  0x00000001, /* mop 1b */  0x00000001,
+   /* mop 1c */  0x00000001, /* mop 1d */  0x00000001, /* mop 1e */  0x00000007, /* mop 1f */  0x00000000,
+  };
+
+static uint32 ubicom32v6_valid_insn[32] = {
+   /* mop  0 */  0xf3fffffe, /* mop  1 */  0x00000007, /* mop  2 */  0xd57f1d40, /* mop  3 */  0x00000000,
+   /* mop  4 */  0x00000001, /* mop  5 */  0x00000001, /* mop  6 */  0x00000500, /* mop  7 */  0x00000000,
+   /* mop  8 */  0x00000001, /* mop  9 */  0x00000001, /* mop  a */  0x00000001, /* mop  b */  0x00000001,
+   /* mop  c */  0x00000001, /* mop  d */  0x00000001, /* mop  e */  0x00000001, /* mop  f */  0x00000001,
+   /* mop 10 */  0x00000001, /* mop 11 */  0x00000001, /* mop 12 */  0x00000001, /* mop 13 */  0x00000001,
    /* mop 14 */  0x00000000, /* mop 15 */  0x00000000, /* mop 16 */  0x00000000, /* mop 17 */  0x00000000,
-   /* mop 18 */  0xffffffff, /* mop 19 */  0xffffffff, /* mop 1a */  0xffffffff, /* mop 1b */  0xffffffff,
-   /* mop 1c */  0xffffffff, /* mop 1d */  0xffffffff, /* mop 1e */  0x00000007, /* mop 1f */  0x00000000
-};
+   /* mop 18 */  0x00000001, /* mop 19 */  0x00000001, /* mop 1a */  0x00000001, /* mop 1b */  0x00000001,
+   /* mop 1c */  0x00000001, /* mop 1d */  0x00000001, /* mop 1e */  0x00000007, /* mop 1f */  0x00000000,
+  };
 
 struct ubicom32_valid_insn_t ubicom32_valid_insn[] = {
-    { "ubicom32v1", ubicom32v1_valid_insns}, 
-    { "ubicom32v2", ubicom32v2_valid_insns}, 
-    { "ubicom32v3", ubicom32v3_valid_insns}, 
-    { "ubicom32v4", ubicom32v4_valid_insns}, 
-    { "ubicom32v5", ubicom32v5_valid_insns}, 
-    { "ubicom32v6", ubicom32v6_valid_insns}, 
+    { "ubicom32v1", ubicom32v1_valid_insn}, 
+    { "ubicom32v2", ubicom32v2_valid_insn}, 
+    { "ubicom32v3", ubicom32v3_valid_insn}, 
+    { "ubicom32v4", ubicom32v4_valid_insn}, 
+    { "ubicom32v5", ubicom32v5_valid_insn}, 
+    { "ubicom32v6", ubicom32v6_valid_insn}, 
     { 0, 0 } 
 };
 
