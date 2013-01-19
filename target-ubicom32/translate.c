@@ -581,6 +581,7 @@ static void gen_src1(DisasContext *s, uint32_t insn, int opsize)
 static void gen_src1_address(DisasContext *s, uint32_t insn, int opsize, struct auto_increment *auto_inc)
 {
     uint32_t address_mode = (insn >> 8) & 0x7;
+    int data = insn & 0xff;
     
     auto_inc->areg_index = 0;
     s->need_src1_checking = 1;
@@ -589,7 +590,7 @@ static void gen_src1_address(DisasContext *s, uint32_t insn, int opsize, struct 
     case 0: /* 8 bit signed immediate */
 	{
 	    s->need_src1_checking = 0;
-	    return;
+	    tcg_gen_mov_i32(src1_address, tcg_const_i32(data));
 	    break;
 	}
     case 1: /* Direct register */
@@ -603,7 +604,6 @@ static void gen_src1_address(DisasContext *s, uint32_t insn, int opsize, struct 
 		int reg_index = (insn & 0xff);
 		gen_helper_direct_register_privilege_check(cpu_env, tcg_const_i32(reg_index));
 	    }
-	    return;
 	    break;
 	}
     case 2: /* Indirect with pre/post increment */
@@ -684,7 +684,6 @@ static void gen_src1_address(DisasContext *s, uint32_t insn, int opsize, struct 
 	 * the address is wrong.
 	 */
 	s->need_src1_checking = 0;
-	return;
     }
 
     /*
@@ -2598,6 +2597,11 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 	    gen_dest_address(dc, dc->opcode, opsize, &dest_inc);
 	    gen_address_check(dc, opsize);
 	    
+	    /*
+	     * Move src1 into src1_data in env.
+	     */
+	    gen_src1(dc, dc->opcode, opsize);
+
 	    /*
 	     * Move src1_address into dest_data
 	     */
