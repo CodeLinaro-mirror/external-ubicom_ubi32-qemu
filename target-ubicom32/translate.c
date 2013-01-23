@@ -2678,6 +2678,80 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 	tcg_gen_movi_i32(ubicom32_regs.thread_regs[0x38], dc->pc);
     }
 }
+
+static void decode_insn_mop1 (CPUUBICOM32State *env, DisasContext *dc)
+{
+    /*
+     * The major opcode for this entire group is 0. Extract the extension.
+     */
+    uint32_t opcode_extension = (dc->opcode >> 11) & 0x1f;
+    uint32_t opsize;
+    struct auto_increment s1_inc, dest_inc;
+
+    switch(opcode_extension) {
+      case 0x0:
+      case 0x1:
+      case 0x2:
+	{
+	    /*
+	     * moveio.4 moveio.2 moveio.1 Group
+	     * Duplicate move.[421] instructions
+	     * Enoding 5 bit Major OPC: 11 d: 5 bit opcode extension: 11 bit s1
+	     */
+	    uint32_t truncate_mask = 0xffffffff;
+	    if (opcode_extension == 0x2) {
+		opsize = 1;
+		truncate_mask = 0x000000ff;
+	    } else if (opcode_extension == 0x1) {
+		opsize = 2;
+		truncate_mask = 0x0000ffff;
+	    } else {
+		opsize = 4;
+	    }
+
+	    /*
+	     * Setup src1 and get it range checked.
+	     */
+	    gen_src1_address(dc, dc->opcode, opsize, &s1_inc);
+
+	    /*
+	     * Setup dest and get it range checked.
+	     */
+	    gen_dest_address(dc, dc->opcode, opsize, &dest_inc);
+	    gen_address_check(dc, opsize);
+
+	    /*
+	     * Move src1 into src1_data in env.
+	     */
+	    gen_src1(dc, dc->opcode, opsize);
+
+	    /*
+	     * Move src1_data into dest_data truncating as needed.
+	     */
+	    tcg_gen_andi_i32(dest_data, src1_data, truncate_mask);
+
+	    /*
+	     * Move the dest_data to final destination.
+	     */
+	    gen_dest(dc, dc->opcode, opsize);
+
+	    /*
+	     * Generate the post increments.
+	     */
+	    gen_store_auto_inc(dc, &s1_inc);
+	    gen_store_auto_inc(dc, &dest_inc);
+	    break;
+	}
+    default:
+	/*
+	 * This an illegal instruction. Generate the illegal instruction trap.
+	 */
+	generate_trap(env, 1 << dc->env->cpu_index, 1 << TRAP_CAUSE_ILLEGAL_INST);
+	dc->is_jmp = DISAS_UPDATE;
+	return;
+    }
+}
+
 static void decode_insn_mop3(CPUUBICOM32State *env, DisasContext *dc)
 {
 	uint32_t dest_reg_index = (dc->opcode >> 16) & 3; 
@@ -3341,6 +3415,12 @@ static void decode_insn (CPUUBICOM32State *env, DisasContext *dc)
     case 0x0:
 	{
 	    decode_insn_mop0 (env, dc);
+	    return;
+	    break;
+	}
+    case 0x1:
+	{
+	    decode_insn_mop1 (env, dc);
 	    return;
 	    break;
 	}
