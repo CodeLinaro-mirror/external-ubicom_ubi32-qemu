@@ -57,7 +57,7 @@ struct ubicom32_board_t ubicom32_board_config = {
     .num_interrupts	= 64,
     .has_mmu 		= 0,
     .mapped_base	= 0,
-    .mapped_end		= 0xafffffff,
+    .mapped_size	= 0xb0000000,
     .reset_vector	= 0x60000000,
     .valid_insn		= NULL
 };
@@ -179,9 +179,8 @@ int ubicom32_parse_mapfile_option (const char *name, const char *value, void *op
       ubicom32_board_config.has_mmu = larg;
     else if (strcmp (name, "mapped_base") == 0)
       ubicom32_board_config.mapped_base = larg;
-/* FIXME -- replace mapped_end with mapped_size.  */
-    else if (strcmp (name, "mapped_end") == 0)
-      ubicom32_board_config.mapped_end = larg;
+    else if (strcmp (name, "mapped_size") == 0)
+      ubicom32_board_config.mapped_size = larg;
     else if (strcmp (name, "has_mmu") == 0)
       ubicom32_board_config.has_mmu = larg;
     else if (strcmp (name, "reset_vector") == 0)

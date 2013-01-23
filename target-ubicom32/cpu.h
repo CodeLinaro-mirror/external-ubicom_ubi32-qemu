@@ -110,7 +110,7 @@ struct ubicom32_board_t {
     uint32_t num_interrupts;
     uint32_t has_mmu;
     uint32_t mapped_base;
-    uint32_t mapped_end;
+    uint32_t mapped_size;
     uint32_t reset_vector;
     uint32_t *valid_insn;
 };
@@ -221,9 +221,10 @@ void create_fault(uint32_t tnum, uint32_t vpn, uint32_t asid, uint32_t type,
 		  uint32_t slot, uint32_t dtlb);
 const struct ubicom32_board_t *ubicom32_find_board_by_name(const char *name);
 
-static inline uint32_t ubicom32_range_check(uint32_t high, uint32_t lo, uint32_t address) 
+static inline uint32_t ubicom32_range_check(uint32_t low, uint32_t size, uint32_t address) 
 {
-    return ((address >= lo) && (address <= high));
+  /* Subtract low from address to avoid overflow. */
+  return ((address >= low) && ((address - low) <= size));
 };
 
 uint32_t ip7k_hole_check(CPUUBICOM32State *env, uint32_t address);

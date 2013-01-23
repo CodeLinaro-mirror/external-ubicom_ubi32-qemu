@@ -443,8 +443,7 @@ uint32_t ip7k_data_range_check(CPUUBICOM32State *env, uint32_t address)
     /*
      * Ethernet check.
      */
-    if(ubicom32_range_check((env->def->ether_base + env->def->ether_size), 
-			    env->def->ether_base, address)) {
+    if(ubicom32_range_check(env->def->ether_base, env->def->ether_size, address)) {
 	return 1;
     }
 
@@ -453,7 +452,7 @@ uint32_t ip7k_data_range_check(CPUUBICOM32State *env, uint32_t address)
 	    /*
 	     * This range is valid for this thread.
 	     */
-	    if (ubicom32_range_check(*ptr_hi, *ptr_lo, address)) {
+	    if (ubicom32_range_check(*ptr_lo, *ptr_hi - *ptr_lo, address)) {
 		/*
 		 * Valid range. Return.
 		 */
@@ -481,7 +480,7 @@ uint32_t ip7k_instruction_range_check(CPUUBICOM32State *env, uint32_t address)
 	    /*
 	     * This range is valid for this thread.
 	     */
-	    if (ubicom32_range_check(*ptr_hi, *ptr_lo, address)) {
+	    if (ubicom32_range_check(*ptr_lo, *ptr_hi - *ptr_lo, address)) {
 		/*
 		 * Valid range. Return.
 		 */
@@ -499,78 +498,70 @@ uint32_t ip7k_hole_check(CPUUBICOM32State *env, uint32_t address)
     /*
      * Ethernet check.
      */
-    if(ubicom32_range_check((env->def->ether_base + env->def->ether_size), 
-			    env->def->ether_base, address)) {
+    if(ubicom32_range_check(env->def->ether_base, env->def->ether_size, address)) {
 	return 1;
     }
 
     /*
      * Check HRT0 range
      */
-    if(ubicom32_range_check((env->def->hrt0_base + 0x3f), 
-			    env->def->hrt0_base, address)) {
+    if(ubicom32_range_check(env->def->hrt0_base, 0x3f, address)) {
 	return 1;
     }
     
     /*
      * Check HRT1 range
      */
-    if(ubicom32_range_check((env->def->hrt1_base + 0x3f), 
-			    env->def->hrt1_base, address)) {
+    if(ubicom32_range_check(env->def->hrt1_base, 0x3f, address)) {
 	return 1;
     }
 
     /*
      * Check NRT range
      */
-    if(ubicom32_range_check((env->def->nrt_base + 0x3f), 
-			    env->def->nrt_base, address)) {
+    if(ubicom32_range_check(env->def->nrt_base, 0x3f, address)) {
 	return 1;
     }
 
     /*
      * Check range OCP block
      */
-    if(ubicom32_range_check((env->def->ocp_base + env->def->ocp_size - 1), 
-			    env->def->ocp_base, address)) {
+    if(ubicom32_range_check(env->def->ocp_base, env->def->ocp_size, address)) {
 	return 1;
     }
 
     /*
      * Check range I/O block
      */
-    if(ubicom32_range_check(0x0200fffc, 0x02000000, address)) {
+    if(ubicom32_range_check(0x0200000, 0x10000, address)) {
 	return 1;
     }
     
     /*
      * Check range OCM
      */
-    if(ubicom32_range_check((env->def->ocm_base + env->def->ocm_size - 1), 
-			    env->def->ocm_base, address)) {
+    if(ubicom32_range_check(env->def->ocm_base, env->def->ocm_size, address)) {
 	return 1;
     }
     
     /*
      * Check range DDR
      */
-    if(ubicom32_range_check((env->def->ddr_base + env->def->ddr_size - 1), 
-			    env->def->ddr_base, address)) {
+    if(ubicom32_range_check(env->def->ddr_base, env->def->ddr_size, address)) {
 	return 1;
     }
     
     /*
      * Check range Flash
      */
-    if(ubicom32_range_check((env->def->flash_base + env->def->flash_size - 1), 
-			    env->def->flash_base, address)) {
+    if(ubicom32_range_check(env->def->flash_base, env->def->flash_size, address)) {
 	return 1;
     }
 
     /*
      * Check the mapped range.
      */
-    if(ubicom32_range_check(env->def->mapped_end, env->def->mapped_base, address)) {
+    if(ubicom32_range_check(env->def->mapped_base, env->def->mapped_size, address)) {
 	return 1;
     }
 
@@ -609,7 +600,7 @@ uint32_t ip8k_data_range_check(CPUUBICOM32State *env, uint32_t address)
 	     * This range is valid for this thread.
 	     */
 
-	    if (ubicom32_range_check(*ptr_hi, *ptr_lo, address)) {
+	    if (ubicom32_range_check(*ptr_lo, *ptr_hi - *ptr_lo, address)) {
 		/*
 		 * Valid range. Return.
 		 */
@@ -644,7 +635,7 @@ uint32_t ip8k_instruction_range_check(CPUUBICOM32State *env, uint32_t address)
 	    /*
 	     * This range is valid for this thread.
 	     */
-	    if (ubicom32_range_check(*ptr_hi, *ptr_lo, address)) {
+	    if (ubicom32_range_check(*ptr_lo, *ptr_hi - *ptr_lo, address)) {
 		/*
 		 * Valid range. Return.
 		 */
@@ -667,71 +658,63 @@ uint32_t ip8k_hole_check(CPUUBICOM32State *env, uint32_t address)
     /*
      * Check HRT0 range
      */
-    if(ubicom32_range_check((env->def->hrt0_base + 0x3f), 
-			    env->def->hrt0_base, address)) {
+    if(ubicom32_range_check(env->def->hrt0_base, 0x3f, address)) {
 	return 1;
     }
     
     /*
      * Check HRT1 range
      */
-    if(ubicom32_range_check((env->def->hrt1_base + 0x3f), 
-			    env->def->hrt1_base, address)) {
+    if(ubicom32_range_check(env->def->hrt1_base, 0x3f, address)) {
 	return 1;
     }
 
     /*
      * Check NRT range
      */
-    if(ubicom32_range_check((env->def->nrt_base + 0x3cf), 
-			    env->def->nrt_base, address)) {
+    if(ubicom32_range_check(env->def->nrt_base, 0x3cf, address)) {
 	return 1;
     }
 
     /*
      * Check range OCP block
      */
-    if(ubicom32_range_check((env->def->ocp_base + env->def->ocp_size - 1), 
-			    env->def->ocp_base, address)) {
+    if(ubicom32_range_check(env->def->ocp_base, env->def->ocp_size, address)) {
 	return 1;
     }
 
     /*
      * Check range I/O block
      */
-    if(ubicom32_range_check((env->def->io_base + env->def->io_size - 1), 
-			    env->def->io_base, address)) {
+    if(ubicom32_range_check(env->def->io_base, env->def->io_size, address)) {
 	return 1;
     }
     
     /*
      * Check range OCM
      */
-    if(ubicom32_range_check((env->def->ocm_base + env->def->ocm_size - 1), 
-			    env->def->ocm_base, address)) {
+    if(ubicom32_range_check(env->def->ocm_base, env->def->ocm_size, address)) {
 	return 1;
     }
     
     /*
      * Check range DDR
      */
-    if(ubicom32_range_check((env->def->ddr_base + env->def->ddr_size - 1), 
-			    env->def->ddr_base, address)) {
+    if(ubicom32_range_check(env->def->ddr_base, env->def->ddr_size, address)) {
 	return 1;
     }
     
     /*
      * Check range Flash
      */
-    if(ubicom32_range_check((env->def->flash_base + env->def->flash_size - 1), 
-			    env->def->flash_base, address)) {
+    if(ubicom32_range_check(env->def->flash_base, env->def->flash_size, address)) {
 	return 1;
     }
 
     /*
      * Check the mapped range.
      */
-    if(ubicom32_range_check(env->def->mapped_end, env->def->mapped_base, address)) {
+    if(ubicom32_range_check(env->def->mapped_base, env->def->mapped_size, address)) {
 	return 1;
     }
 
@@ -786,7 +769,7 @@ static uint32_t src1_check(CPUUBICOM32State *env, uint32_t opsize)
 		/*
 		 * Check the mapped range.
 		 */
-		if(ubicom32_range_check(env->def->mapped_end, env->def->mapped_base, env->src1_address)) {
+		if(ubicom32_range_check(env->def->mapped_base, env->def->mapped_size, env->src1_address)) {
 		    return UBICOM32_MAPPED_ADDRESS;
 		}
 	    }
@@ -818,7 +801,7 @@ static uint32_t src1_check(CPUUBICOM32State *env, uint32_t opsize)
 		/*
 		 * Check the mapped range.
 		 */
-		if(ubicom32_range_check(env->def->mapped_end, env->def->mapped_base, env->src1_address)) {
+		if(ubicom32_range_check(env->def->mapped_base, env->def->mapped_size, env->src1_address)) {
 		    return UBICOM32_MAPPED_ADDRESS;
 		}
 	    }
@@ -879,7 +862,7 @@ static uint32_t dest_check(CPUUBICOM32State *env, uint32_t opsize)
 		/*
 		 * Check the mapped range.
 		 */
-		if(ubicom32_range_check(env->def->mapped_end, env->def->mapped_base, env->dest_address)) {
+		if(ubicom32_range_check(env->def->mapped_base, env->def->mapped_size, env->dest_address)) {
 		    return UBICOM32_MAPPED_ADDRESS;
 		}
 	    }
@@ -911,7 +894,7 @@ static uint32_t dest_check(CPUUBICOM32State *env, uint32_t opsize)
 		/*
 		 * Check the mapped range.
 		 */
-		if(ubicom32_range_check(env->def->mapped_end, env->def->mapped_base, env->dest_address)) {
+		if(ubicom32_range_check(env->def->mapped_base, env->def->mapped_size, env->dest_address)) {
 		    return UBICOM32_MAPPED_ADDRESS;
 		}
 	    }

@@ -286,8 +286,8 @@ static int ubicom32_set_mapfile (QemuOpts *opts, void *opaque)
 							 ubicom32_board_config.has_mmu);
     ubicom32_board_config.mapped_base = qemu_opt_get_number (opts, "mapped_base",
 							     ubicom32_board_config.mapped_base);
-    ubicom32_board_config.mapped_end = qemu_opt_get_number (opts, "mapped_end",
-							    ubicom32_board_config.mapped_end);
+    ubicom32_board_config.mapped_size = qemu_opt_get_number (opts, "mapped_size",
+							    ubicom32_board_config.mapped_size);
     ubicom32_board_config.reset_vector = qemu_opt_get_number (opts, "reset_vector",
 							      ubicom32_board_config.reset_vector);
     return 0;

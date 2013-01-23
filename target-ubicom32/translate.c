@@ -3826,7 +3826,7 @@ gen_intermediate_code_internal(CPUUBICOM32State *env, TranslationBlock *tb,
 	    /*
 	     * Check the mapped range.
 	     */
-	    if(ubicom32_range_check(env->def->mapped_end, env->def->mapped_base, dc->pc)) {
+	    if(ubicom32_range_check(env->def->mapped_base, env->def->mapped_size, dc->pc)) {
 		/*
 		 * The instruction is in the mapped range. Call inst_mapping_check to get it resolved.
 		 * This may not return if there is a fault.
@@ -3868,7 +3868,7 @@ gen_intermediate_code_internal(CPUUBICOM32State *env, TranslationBlock *tb,
 	    /*
 	     * Check the mapped range.
 	     */
-	    if(ubicom32_range_check(env->def->mapped_end, env->def->mapped_base, dc->pc)) {
+	    if(ubicom32_range_check(env->def->mapped_size, env->def->mapped_size, dc->pc)) {
 		/*
 		 * The instruction is in the mapped range. Call inst_mapping_check to get it resolved.
 		 * This may not return if there is a fault.
