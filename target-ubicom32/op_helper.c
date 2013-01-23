@@ -401,7 +401,16 @@ void HELPER(dest_fpd64)(CPUUBICOM32State *env, uint32_t register_index)
 	}
 }
 
-void generate_trap(CPUUBICOM32State *env, uint32_t thread_mask, uint32_t trap_cause) {
+void generate_trap(CPUUBICOM32State *env, uint32_t thread_no, uint32_t trap_no) 
+{
+    uint32_t thread_mask = 1 << thread_no;
+    uint32_t trap_cause = 1 << trap_no;
+    
+    if (qemu_debug & DEBUG_TRAP)
+	printf ("generate_trap (thread_no=%d, trap_no=%d)\n", thread_no, trap_no);
+    assert (thread_no < 12);
+    assert (trap_no < 15);
+
     /*
      * Clear the MT_DBG_ACTIVE bit for this thread. Set the thread bit
      * in the MT_TRAP register. Set the trap interrupt bit. Set the trap cause register.
@@ -413,13 +422,18 @@ void generate_trap(CPUUBICOM32State *env, uint32_t thread_mask, uint32_t trap_ca
     env->thread_regs[0x35] |= trap_cause;
 
     if (semihosting_enabled) {
-        /* Force QEMU shutdown on trap rather than emulate it. */
-        qemu_set_rc(1);
-        qemu_system_reset_request();
+#if 0
+	/* FIXME -- signal gdb. */
+	if (use_gdb_syscalls()) {
+	    gdb_signalled(env, trap_no);
+	} else 
+#endif
+	{
+            /* Force QEMU shutdown on trap rather than emulate it. */
+	    printf ("exiting with trap %d\n", trap_no);
+	    exit(-1);
+	}
     }
-    /* MJE */ printf ("generate_trap (thread_mask=0x%8.8x, trap_cause=0x%8.8x)\n",
-	thread_mask, trap_cause);
-	exit (1);
     
     if (env->global_regs[GLOBAL_REG(0x6e)] & thread_mask) {
 	/*
@@ -743,7 +757,7 @@ static uint32_t src1_check(CPUUBICOM32State *env, uint32_t opsize)
 		/* Do alignment check first. */
 
 		if (env->src1_address & mask) {
-			generate_trap(env, thread_mask, 1 << TRAP_CAUSE_SRC1_MISALIGNED);
+			generate_trap(env, env->cpu_index, TRAP_CAUSE_SRC1_MISALIGNED);
 			return UBICOM32_MISALIGNED_ERROR;
 		}
 	}
@@ -756,7 +770,7 @@ static uint32_t src1_check(CPUUBICOM32State *env, uint32_t opsize)
 	    /*
 	     * Not in any valid range. Triger SRC1_RANGE_ERR trap
 	     */
-	    generate_trap(env, thread_mask, 1 << TRAP_CAUSE_SRC1_RANGE_ERR);
+	    generate_trap(env, env->cpu_index, TRAP_CAUSE_SRC1_RANGE_ERR);
 	    return UBICOM32_RANGE_ERROR;
 	}
 
@@ -779,7 +793,7 @@ static uint32_t src1_check(CPUUBICOM32State *env, uint32_t opsize)
 	/*
 	 * Access is in a hole. Generate SRC1_DECODE_ERR
 	 */
-	generate_trap(env, thread_mask, 1 << TRAP_CAUSE_SRC1_DECODE_ERR);
+	generate_trap(env, env->cpu_index, TRAP_CAUSE_SRC1_DECODE_ERR);
 	return UBICOM32_INVALID_ADDRESS;
     } else {
 	if (ip8k_data_range_check(env, env->src1_address) == 0) {
@@ -788,7 +802,7 @@ static uint32_t src1_check(CPUUBICOM32State *env, uint32_t opsize)
 	     */
 
 	    env->thread_regs[0x34] = env->current_pc;
-	    generate_trap(env, thread_mask, 1 << TRAP_CAUSE_SRC1_RANGE_ERR);
+	    generate_trap(env, env->cpu_index, TRAP_CAUSE_SRC1_RANGE_ERR);
 	    return UBICOM32_RANGE_ERROR;
 	}
 
@@ -812,7 +826,7 @@ static uint32_t src1_check(CPUUBICOM32State *env, uint32_t opsize)
 	 * Access is in a hole. Generate SRC1_DECODE_ERR
 	 */
 	env->thread_regs[0x34] = env->current_pc;
-	generate_trap(env, thread_mask, 1 << TRAP_CAUSE_SRC1_DECODE_ERR);
+	generate_trap(env, env->cpu_index, TRAP_CAUSE_SRC1_DECODE_ERR);
 	return UBICOM32_INVALID_ADDRESS;
     }
     
@@ -835,7 +849,7 @@ static uint32_t dest_check(CPUUBICOM32State *env, uint32_t opsize)
 
 		if (env->dest_address & mask) {
 			env->thread_regs[0x34] = env->current_pc;
-			generate_trap(env, thread_mask, 1 << TRAP_CAUSE_DST_MISALIGNED);
+			generate_trap(env, env->cpu_index, TRAP_CAUSE_DST_MISALIGNED);
 			return UBICOM32_MISALIGNED_ERROR;
 		}
 	}
@@ -849,7 +863,7 @@ static uint32_t dest_check(CPUUBICOM32State *env, uint32_t opsize)
 	     * Not in any valid range. Triger DEST_RANGE_ERR trap
 	     */
 	    env->thread_regs[0x34] = env->current_pc;
-	    generate_trap(env, thread_mask, 1 << TRAP_CAUSE_DST_RANGE_ERR);
+	    generate_trap(env, env->cpu_index, TRAP_CAUSE_DST_RANGE_ERR);
 	    return UBICOM32_RANGE_ERROR;
 	}
 
@@ -873,7 +887,7 @@ static uint32_t dest_check(CPUUBICOM32State *env, uint32_t opsize)
 	 * Access is in a hole. Generate DEST_DECODE_ERR
 	 */
 	env->thread_regs[0x34] = env->current_pc;
-	generate_trap(env, thread_mask, 1 << TRAP_CAUSE_DST_DECODE_ERR);
+	generate_trap(env, env->cpu_index, TRAP_CAUSE_DST_DECODE_ERR);
 	return UBICOM32_INVALID_ADDRESS;
     } else {
 	if (ip8k_data_range_check(env, env->dest_address) == 0) {
@@ -881,7 +895,7 @@ static uint32_t dest_check(CPUUBICOM32State *env, uint32_t opsize)
 	     * Not in any valid range. Triger DEST_RANGE_ERR trap
 	     */
 	    env->thread_regs[0x34] = env->current_pc;
-	    generate_trap(env, thread_mask, 1 << TRAP_CAUSE_DST_RANGE_ERR);
+	    generate_trap(env, env->cpu_index, TRAP_CAUSE_DST_RANGE_ERR);
 	    return UBICOM32_RANGE_ERROR;
 	}
 
@@ -905,7 +919,7 @@ static uint32_t dest_check(CPUUBICOM32State *env, uint32_t opsize)
 	 * Access is in a hole. Generate DEST_DECODE_ERR
 	 */
 	env->thread_regs[0x34] = env->current_pc;
-	generate_trap(env, thread_mask, 1 << TRAP_CAUSE_DST_DECODE_ERR);
+	generate_trap(env, env->cpu_index, TRAP_CAUSE_DST_DECODE_ERR);
 	return UBICOM32_INVALID_ADDRESS;
     }
     return 0;
@@ -926,7 +940,7 @@ void HELPER(src1_check)(CPUUBICOM32State *env, uint32_t opsize)
 
 		if (env->src1_address & mask) {
 			env->thread_regs[0x34] = env->current_pc;
-			generate_trap(env, thread_mask, 1 << TRAP_CAUSE_SRC1_MISALIGNED);
+			generate_trap(env, env->cpu_index, TRAP_CAUSE_SRC1_MISALIGNED);
 			cpu_loop_exit(env);
 			return;
 		}
@@ -941,7 +955,7 @@ void HELPER(src1_check)(CPUUBICOM32State *env, uint32_t opsize)
 	     * Not in any valid range. Triger SRC1_RANGE_ERR trap
 	     */
 	    env->thread_regs[0x34] = env->current_pc;
-	    generate_trap(env, thread_mask, 1 << TRAP_CAUSE_SRC1_RANGE_ERR);
+	    generate_trap(env, env->cpu_index, TRAP_CAUSE_SRC1_RANGE_ERR);
 	    cpu_loop_exit(env);
 	    return;
 	}
@@ -958,7 +972,7 @@ void HELPER(src1_check)(CPUUBICOM32State *env, uint32_t opsize)
 	 * Access is in a hole. Generate SRC1_DECODE_ERR
 	 */
 	env->thread_regs[0x34] = env->current_pc;
-	generate_trap(env, thread_mask, 1 << TRAP_CAUSE_SRC1_DECODE_ERR);
+	generate_trap(env, env->cpu_index, TRAP_CAUSE_SRC1_DECODE_ERR);
 	cpu_loop_exit(env);
 	return;
     } else {
@@ -967,7 +981,7 @@ void HELPER(src1_check)(CPUUBICOM32State *env, uint32_t opsize)
 	     * Not in any valid range. Triger SRC1_RANGE_ERR trap
 	     */
 	    env->thread_regs[0x34] = env->current_pc;
-	    generate_trap(env, thread_mask, 1 << TRAP_CAUSE_SRC1_RANGE_ERR);
+	    generate_trap(env, env->cpu_index, TRAP_CAUSE_SRC1_RANGE_ERR);
 	    cpu_loop_exit(env);
 	    return;
 	}
@@ -984,7 +998,7 @@ void HELPER(src1_check)(CPUUBICOM32State *env, uint32_t opsize)
 	 * Access is in a hole. Generate SRC1_DECODE_ERR
 	 */
 	env->thread_regs[0x34] = env->current_pc;
-	generate_trap(env, thread_mask, 1 << TRAP_CAUSE_SRC1_DECODE_ERR);
+	generate_trap(env, env->cpu_index, TRAP_CAUSE_SRC1_DECODE_ERR);
 	cpu_loop_exit(env);
 	return;
     }
@@ -1005,7 +1019,7 @@ void HELPER(dest_check)(CPUUBICOM32State *env, uint32_t opsize)
 
 		if (env->dest_address & mask) {
 			env->thread_regs[0x34] = env->current_pc;
-			generate_trap(env, thread_mask, 1 << TRAP_CAUSE_DST_MISALIGNED);
+			generate_trap(env, env->cpu_index, TRAP_CAUSE_DST_MISALIGNED);
 			cpu_loop_exit(env);
 			return;
 		}
@@ -1020,7 +1034,7 @@ void HELPER(dest_check)(CPUUBICOM32State *env, uint32_t opsize)
 	     * Not in any valid range. Triger DEST_RANGE_ERR trap
 	     */
 	    env->thread_regs[0x34] = env->current_pc;
-	    generate_trap(env, thread_mask, 1 << TRAP_CAUSE_DST_RANGE_ERR);
+	    generate_trap(env, env->cpu_index, TRAP_CAUSE_DST_RANGE_ERR);
 	    cpu_loop_exit(env);
 	    return;
 	}
@@ -1037,7 +1051,7 @@ void HELPER(dest_check)(CPUUBICOM32State *env, uint32_t opsize)
 	 * Access is in a hole. Generate DEST_DECODE_ERR
 	 */
 	env->thread_regs[0x34] = env->current_pc;
-	generate_trap(env, thread_mask, 1 << TRAP_CAUSE_DST_DECODE_ERR);
+	generate_trap(env, env->cpu_index, TRAP_CAUSE_DST_DECODE_ERR);
 	cpu_loop_exit(env);
 	return;
     } else {
@@ -1046,7 +1060,7 @@ void HELPER(dest_check)(CPUUBICOM32State *env, uint32_t opsize)
 	     * Not in any valid range. Triger DEST_RANGE_ERR trap
 	     */
 	    env->thread_regs[0x34] = env->current_pc;
-	    generate_trap(env, thread_mask, 1 << TRAP_CAUSE_DST_RANGE_ERR);
+	    generate_trap(env, env->cpu_index, TRAP_CAUSE_DST_RANGE_ERR);
 	    cpu_loop_exit(env);
 	    return;
 	}
@@ -1063,7 +1077,7 @@ void HELPER(dest_check)(CPUUBICOM32State *env, uint32_t opsize)
 	 * Access is in a hole. Generate DEST_DECODE_ERR
 	 */
 	env->thread_regs[0x34] = env->current_pc;
-	generate_trap(env, thread_mask, 1 << TRAP_CAUSE_DST_DECODE_ERR);
+	generate_trap(env, env->cpu_index, TRAP_CAUSE_DST_DECODE_ERR);
 	cpu_loop_exit(env);
 	return;
     }
@@ -3048,7 +3062,7 @@ void HELPER(iprivilege_check)(CPUUBICOM32State *env)
      */
     if (env->thread_regs[0x2d] & (1 << CSR_PRIV_BIT)) {
 	env->thread_regs[0x34] = env->current_pc;
-	generate_trap(env, (1 << env->cpu_index), (1 << TRAP_CAUSE_PRIVILEGE));
+	generate_trap(env, env->cpu_index, TRAP_CAUSE_PRIVILEGE);
 	cpu_loop_exit(env);
     }
     return;
@@ -3119,7 +3133,7 @@ void HELPER(direct_register_privilege_check)(CPUUBICOM32State *env, uint32_t reg
     /*
      * Anyting else is a privilege violation.
      */
-    generate_trap(env, (1 << env->cpu_index), (1 << TRAP_CAUSE_PRIVILEGE));
+    generate_trap(env, env->cpu_index, TRAP_CAUSE_PRIVILEGE);
     cpu_loop_exit(env);
 }
 

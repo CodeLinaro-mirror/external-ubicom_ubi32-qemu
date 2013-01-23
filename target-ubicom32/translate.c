@@ -1215,7 +1215,7 @@ static void decode_insn_mop6 (CPUUBICOM32State *env, DisasContext *dc)
 		default:
 
 			/* This an illegal instruction. Generate the illegal instruction trap.  */
-			generate_trap(env, 1 << dc->env->cpu_index, 1 << TRAP_CAUSE_ILLEGAL_INST);
+			generate_trap(env, dc->env->cpu_index, TRAP_CAUSE_ILLEGAL_INST);
 			dc->is_jmp = DISAS_UPDATE;
 			return;
 	}
@@ -1319,7 +1319,7 @@ static void decode_insn_mop6 (CPUUBICOM32State *env, DisasContext *dc)
 
 			/* This an illegal instruction. Generate the illegal instruction trap.  */
 
-			generate_trap(env, 1 << dc->env->cpu_index, 1 << TRAP_CAUSE_ILLEGAL_INST);
+			generate_trap(env, dc->env->cpu_index, TRAP_CAUSE_ILLEGAL_INST);
 			dc->is_jmp = DISAS_UPDATE;
 			return;
 	}
@@ -1973,7 +1973,7 @@ static void decode_insn_mop2 (CPUUBICOM32State *env, DisasContext *dc)
 	/*
 	 * This an illegal instruction. Generate the illegal instruction trap.
 	 */
-	generate_trap(env, 1 << dc->env->cpu_index, 1 << TRAP_CAUSE_ILLEGAL_INST);
+	generate_trap(env, dc->env->cpu_index, TRAP_CAUSE_ILLEGAL_INST);
 	dc->is_jmp = DISAS_UPDATE;
     }
     
@@ -2666,7 +2666,7 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 	/*
 	 * This an illegal instruction. Generate the illegal instruction trap.
 	 */
-	generate_trap(env, 1 << dc->env->cpu_index, 1 << TRAP_CAUSE_ILLEGAL_INST);
+	generate_trap(env, dc->env->cpu_index, TRAP_CAUSE_ILLEGAL_INST);
 	dc->is_jmp = DISAS_UPDATE;
 	return;
     }
@@ -2746,7 +2746,7 @@ static void decode_insn_mop1 (CPUUBICOM32State *env, DisasContext *dc)
 	/*
 	 * This an illegal instruction. Generate the illegal instruction trap.
 	 */
-	generate_trap(env, 1 << dc->env->cpu_index, 1 << TRAP_CAUSE_ILLEGAL_INST);
+	generate_trap(env, dc->env->cpu_index, TRAP_CAUSE_ILLEGAL_INST);
 	dc->is_jmp = DISAS_UPDATE;
 	return;
     }
@@ -3007,7 +3007,7 @@ static void decode_insn_mop3(CPUUBICOM32State *env, DisasContext *dc)
 		default:
 
 			/* This an illegal instruction. Generate the illegal instruction trap.  */
-			generate_trap(env, 1 << dc->env->cpu_index, 1 << TRAP_CAUSE_ILLEGAL_INST);
+			generate_trap(env, dc->env->cpu_index, TRAP_CAUSE_ILLEGAL_INST);
 			dc->is_jmp = DISAS_UPDATE;
 			return;
 	}
@@ -3124,7 +3124,7 @@ static void decode_insn (CPUUBICOM32State *env, DisasContext *dc)
 	 */
         printf ("Illegal instruction at 0x%8.8x: 0x%8.8x\n", dc->pc, dc->opcode);
 	assert (0);
-	generate_trap(env, 1 << dc->env->cpu_index, 1 << TRAP_CAUSE_ILLEGAL_INST);
+	generate_trap(env, dc->env->cpu_index, TRAP_CAUSE_ILLEGAL_INST);
 	dc->is_jmp = DISAS_UPDATE;
 	return;
     }
@@ -3738,7 +3738,7 @@ static void decode_insn (CPUUBICOM32State *env, DisasContext *dc)
 	/*
 	 * This an illegal instruction. Generate the illegal instruction trap.
 	 */
-	generate_trap(env, 1 << dc->env->cpu_index, 1 << TRAP_CAUSE_ILLEGAL_INST);
+	generate_trap(env, dc->env->cpu_index, TRAP_CAUSE_ILLEGAL_INST);
 	dc->is_jmp = DISAS_UPDATE;
     }
     
@@ -3799,7 +3799,7 @@ gen_intermediate_code_internal(CPUUBICOM32State *env, TranslationBlock *tb,
 	     * Not in any valid range. Triger I_RANGE_ERR trap
 	     */
 	    env->thread_regs[0x34] = env->current_pc;
-	    generate_trap(env, thread_mask, 1 << TRAP_CAUSE_I_RANGE_ERR);
+	    generate_trap(env, env->cpu_index, TRAP_CAUSE_I_RANGE_ERR);
 	    dc->is_jmp = DISAS_JUMP;
 	    gen_helper_raise_exception(tcg_const_i32(EXCP_INTERRUPT));
 	    goto done_generating;
@@ -3815,7 +3815,7 @@ gen_intermediate_code_internal(CPUUBICOM32State *env, TranslationBlock *tb,
 	     * Access is in a hole. Generate I_DECODE_ERR
 	     */
 	    env->thread_regs[0x34] = env->current_pc;
-	    generate_trap(env, thread_mask, 1 << TRAP_CAUSE_I_DECODE_ERR);
+	    generate_trap(env, env->cpu_index, TRAP_CAUSE_I_DECODE_ERR);
 	    dc->is_jmp = DISAS_JUMP;
 	    gen_helper_raise_exception(tcg_const_i32(EXCP_INTERRUPT));
 	    goto done_generating;
@@ -3841,7 +3841,7 @@ gen_intermediate_code_internal(CPUUBICOM32State *env, TranslationBlock *tb,
 	     * Not in any valid range. Triger I_RANGE_ERR trap
 	     */
 	    env->thread_regs[0x34] = env->current_pc;
-	    generate_trap(env, thread_mask, 1 << TRAP_CAUSE_I_RANGE_ERR);
+	    generate_trap(env, env->cpu_index, TRAP_CAUSE_I_RANGE_ERR);
 	    dc->is_jmp = DISAS_JUMP;
 	    gen_helper_raise_exception(tcg_const_i32(EXCP_INTERRUPT));
 	    goto done_generating;
@@ -3857,7 +3857,7 @@ gen_intermediate_code_internal(CPUUBICOM32State *env, TranslationBlock *tb,
 	     * Access is in a hole. Generate I_DECODE_ERR
 	     */
 	    env->thread_regs[0x34] = env->current_pc;
-	    generate_trap(env, thread_mask, 1 << TRAP_CAUSE_I_DECODE_ERR);
+	    generate_trap(env, env->cpu_index, TRAP_CAUSE_I_DECODE_ERR);
 	    dc->is_jmp = DISAS_JUMP;
 	    gen_helper_raise_exception(tcg_const_i32(EXCP_INTERRUPT));
 	    goto done_generating;

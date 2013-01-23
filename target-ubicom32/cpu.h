@@ -207,7 +207,7 @@ void do_interrupt(CPUUBICOM32State *env);
 const struct ubicom32_board_t *cpu_ubicom32_find_by_name(const char *cpu_model);
 void ubicom32_ocp_init (CPUUBICOM32State *env, const struct ubicom32_board_t *def);
 void ubicom32_raise_interrupt(uint32_t int_num);
-void generate_trap(CPUUBICOM32State *env, uint32_t thread_mask, uint32_t trap_cause);
+void generate_trap(CPUUBICOM32State *env, uint32_t thread_no, uint32_t trap_no);
 unsigned int ubicom32_gdb_index_to_address(CPUUBICOM32State *env, int n);
 void cpu_ubicom32_mmu_init(UBICOM32CPU *cpu);
 void ubicom32_translate_init(void);

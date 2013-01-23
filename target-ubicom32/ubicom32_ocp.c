@@ -456,17 +456,17 @@ uint32_t tlb_check(CPUUBICOM32State *env, uint32_t *vpn, uint32_t *asid, uint32_
 	 * Generate a synchronous error trap and get out.
 	 */
 	if (is_ifetch) {
-	    generate_trap(env, thread_mask, 1 << TRAP_CAUSE_I_SERROR);
+	    generate_trap(env, env->cpu_index, TRAP_CAUSE_I_SERROR);
 	} else if (is_read) {
 	    /*
 	     * SRC1_SERROR
 	     */
-	    generate_trap(env, thread_mask, 1 << TRAP_CAUSE_SRC1_SERROR);
+	    generate_trap(env, env->cpu_index, TRAP_CAUSE_SRC1_SERROR);
 	} else {
 	    /*
 	     * DST_SERROR.
 	     */
-	    generate_trap(env, thread_mask, 1 << TRAP_CAUSE_DST_SERROR);
+	    generate_trap(env, env->cpu_index, TRAP_CAUSE_DST_SERROR);
 	}
 	
 	/*
