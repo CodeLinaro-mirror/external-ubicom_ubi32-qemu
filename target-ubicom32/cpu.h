@@ -41,6 +41,7 @@
 
 #define UBICOM32_7K_CHIP_ID 0x0003ffff
 #define UBICOM32_8K_CHIP_ID 0x0004ffff
+#define UBICOM32_Akronite_CHIP_ID 0x0005ffff
 
 /* FIXME -- magic value. */
 #define GLOBAL_REG(x) ((x) - 0x40)
