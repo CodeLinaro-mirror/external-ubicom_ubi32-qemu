@@ -24,6 +24,7 @@
 #include "helper.h"
 #include "softmmu-semi.h"
 #include "qemu-debug.h"
+#include "gdbstub.h"
 
 /* From libc/include/sys/_default_fcntl.h.  */
 enum {
@@ -110,7 +111,7 @@ void HELPER(simcall)(CPUUBICOM32State *env)
     unsigned int arg1 =  env->thread_regs[REGISTER_D2];
     unsigned int arg2 =  env->thread_regs[REGISTER_D3];
     unsigned int arg3 =  env->thread_regs[REGISTER_D4];
-    unsigned int rc;
+    unsigned int rc = 0;
     char *s;
 
     if (qemu_debug & DEBUG_SIMCALL)
@@ -118,32 +119,46 @@ void HELPER(simcall)(CPUUBICOM32State *env)
 	        syscall_num, arg1, arg2, arg3);
 
     switch (syscall_num) {
-    case TARGET_SYS_exit:
-	qemu_log("simcall exit(%d)\n", arg1);
-	exit (arg1);
-	break;
 
     case TARGET_SYS_kill:
-	qemu_log("simcall kill\n");
-	exit (255);
+    case TARGET_SYS_exit:
+	if (syscall_num == TARGET_SYS_kill) {
+	    qemu_log("simcall kill\n");
+	    qemu_log("simcall kill(%d)\n", arg1);
+	    if (qemu_debug & DEBUG_SIMCALL)
+		printf ("simcall kill (arg1=%d)\n", arg1);
+	} else {
+	    qemu_log("simcall exit\n");
+	    qemu_log("simcall exit(%d)\n", arg1);
+	    if (qemu_debug & DEBUG_SIMCALL)
+		printf ("simcall exit (arg1=%d)\n", arg1);
+	}
+
+	if (use_gdb_syscalls()) {
+	  gdb_exit(env, 0);
+          exit(0);
+	} else {
+	  /* FIXME -- shutdown QEMU instead of exit.  */
+	  exit (arg1);
+	}
 	break;
 
     case TARGET_SYS_open:
 	qemu_log("simcall open\n");
 	if (!(s = lock_user_string(arg1))) {
-          /* FIXME - should this error code be -TARGET_EFAULT ? */
-          rc = -1;
+            /* FIXME - should this error code be -TARGET_EFAULT ? */
+	    rc = -1;
 	} else {
-	  if (qemu_debug & DEBUG_SIMCALL)
-	    printf ("simcall open(%s, 0x%8.8x, 0x%8.8x)\n", s, translate_open_flags(arg2), arg3);
-	  rc = open (s, translate_open_flags(arg2), arg3);
-	  unlock_user(s, arg1, 0);
+	    if (qemu_debug & DEBUG_SIMCALL)
+		printf ("simcall open(%s, 0x%8.8x, 0x%8.8x)\n", s, translate_open_flags(arg2), arg3);
+	    rc = open (s, translate_open_flags(arg2), arg3);
+	    unlock_user(s, arg1, 0);
 	}
 	break;
 
     case TARGET_SYS_read:
 	if (qemu_debug & DEBUG_SIMCALL)
-	  printf ("simcall read(%d, 0x%8.8x, %d)\n", arg1, arg2, arg3);
+	    printf ("simcall read(%d, 0x%8.8x, %d)\n", arg1, arg2, arg3);
 	if (!(s = lock_user(VERIFY_READ, arg2, arg3, 1))) {
             /* FIXME - check error code? */
               rc = -1;
@@ -155,7 +170,7 @@ void HELPER(simcall)(CPUUBICOM32State *env)
 
     case TARGET_SYS_write:
 	if (qemu_debug & DEBUG_SIMCALL)
-	  printf ("simcall write(%d, 0x%8.8x, %d)\n", arg1, arg2, arg3);
+	    printf ("simcall write(%d, 0x%8.8x, %d)\n", arg1, arg2, arg3);
 
 	if (!(s = lock_user(VERIFY_WRITE, arg2, arg3, 1))) {
             /* FIXME - check error code? */
@@ -167,9 +182,11 @@ void HELPER(simcall)(CPUUBICOM32State *env)
 	break;
 
     case TARGET_SYS_close:
+	if (qemu_debug & DEBUG_SIMCALL)
+	    printf ("simcall close(%d, 0x%8.8x, %d)\n", arg1, arg2, arg3);
 	qemu_log("simcall close\n");
 	if (qemu_debug & DEBUG_SIMCALL)
-	  printf ("simcall close(%d)\n", arg1);
+	    printf ("simcall close(%d)\n", arg1);
 	rc = close (arg1);
 	break;
 
