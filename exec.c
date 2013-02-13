@@ -1653,8 +1653,10 @@ void cpu_breakpoint_remove_all(CPUArchState *env, int mask)
    CPU loop after each instruction */
 void cpu_single_step(CPUArchState *env, int enabled)
 {
+#if defined(TARGET_UBICOM32)
     if (qemu_debug & DEBUG_CPU_EXEC)
         printf ("cpu_single_step: thread_number = %d\n", env->thread_number);
+#endif
 #if defined(TARGET_HAS_ICE)
     if (env->singlestep_enabled != enabled) {
         env->singlestep_enabled = enabled;

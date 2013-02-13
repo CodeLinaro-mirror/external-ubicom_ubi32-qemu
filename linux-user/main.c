@@ -36,6 +36,7 @@
 #include "elf.h"
 
 #define DEBUG_LOGFILE "/tmp/qemu.log"
+unsigned int qemu_debug = 0;
 
 char *exec_path;
 
