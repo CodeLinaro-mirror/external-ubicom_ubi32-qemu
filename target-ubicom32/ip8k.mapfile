@@ -23,7 +23,7 @@
   mailbox_offset  = "0x00000300"
   mmu_offset      = "0x00000e00"
   pll_offset      = "0x00000000"
-  num_threads     = "12"
+  num_threads     = "1"
   num_timers      = "12"
   num_interrupts  = "128"
   has_mmu         = "1"
