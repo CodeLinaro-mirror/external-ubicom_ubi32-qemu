@@ -598,7 +598,7 @@ static void gen_src1_address(DisasContext *s, uint32_t insn, int opsize, struct 
 	    s->need_src1_checking = 0;
 
 	    if (s->env->def->chip_id == UBICOM32_8K_CHIP_ID 
-		|| s->env->def->chip_id == UBICOM32_Akronite_CHIP_ID) {
+		|| s->env->def->chip_id == UBICOM32_AKRONITE_CHIP_ID) {
 		/*
 		 * Trigger direct dest register privilege checking.
 		 */
@@ -856,7 +856,7 @@ static void gen_dest_address(DisasContext *s, uint32_t insn, int opsize, struct 
 	    s->need_dest_checking = 0;
 
 	    if (s->env->def->chip_id == UBICOM32_8K_CHIP_ID
-		|| s->env->def->chip_id == UBICOM32_Akronite_CHIP_ID) {
+		|| s->env->def->chip_id == UBICOM32_AKRONITE_CHIP_ID) {
 		/*
 		 * Trigger direct dest register privilege checking.
 		 */
@@ -1999,7 +1999,7 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 	     * SUSPEND: Call the suspend helper routine to do its thing.
 	     */
 	    if (env->def->chip_id == UBICOM32_8K_CHIP_ID
-		|| env->def->chip_id == UBICOM32_Akronite_CHIP_ID) {
+		|| env->def->chip_id == UBICOM32_AKRONITE_CHIP_ID) {
 		gen_helper_iprivilege_check(cpu_env);
 	    }
 
@@ -2079,7 +2079,7 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 	     * Coding 5 bit Major OPC: 11 unused: 5 bit opcode extension: 11 bit s1
 	     */
 	    if (env->def->chip_id == UBICOM32_8K_CHIP_ID
-		|| env->def->chip_id == UBICOM32_Akronite_CHIP_ID) {
+		|| env->def->chip_id == UBICOM32_AKRONITE_CHIP_ID) {
 		gen_helper_iprivilege_check(cpu_env);
 	    }
 
@@ -2121,7 +2121,7 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 	     * SYSRET: Encoding 5 Major opcode, : 11 d:5 OP extension: 11 s1
 	     */
 	    if (env->def->chip_id == UBICOM32_8K_CHIP_ID
-		|| env->def->chip_id == UBICOM32_Akronite_CHIP_ID) {
+		|| env->def->chip_id == UBICOM32_AKRONITE_CHIP_ID) {
 		gen_helper_iprivilege_check(cpu_env);
 	    }
 

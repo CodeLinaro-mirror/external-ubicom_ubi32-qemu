@@ -23,6 +23,7 @@
 #include "qemu-common.h"
 #include "qemu-config.h"
 
+/* FIXME: Should be dynamic - see ubicom32_board_t:num_threads.  */
 CPUUBICOM32State *threads[NUM_CONTEXTS];
 uint32_t ubicom32_global_registers[192];
 
@@ -317,6 +318,19 @@ UBICOM32CPU *cpu_ubicom32_init(const char *cpu_name)
 
     /* Point to global registers. */
     cpu->env.global_regs = ubicom32_global_registers;
+
+    /* Set number of regs for GDB. */
+    switch (cpu->env.def->chip_id) {
+/* FIXME: put in correct number of regs. */
+      case UBICOM32_7K_CHIP_ID:
+      case UBICOM32_8K_CHIP_ID:
+      case UBICOM32_AKRONITE_CHIP_ID:
+	cpu->env.num_gdb_regs = 103;
+	break;
+
+      default:
+	assert(0);
+    }
 
     ubicom32_cpu_realize(OBJECT(cpu), NULL);
 

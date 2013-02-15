@@ -401,12 +401,218 @@ struct ubicom32_regs ubicom32v5_regs[] = {
   { "mt_fp_blocked_set", 127, 0x178 },
 };
 
+struct ubicom32_regs ubicom32v6_regs[] = {
+  /* General data.  */
+  { "d0", 0, 0x0 },
+  { "d1", 1, 0x4 },
+  { "d2", 2, 0x8 },
+  { "d3", 3, 0xc },
+  { "d4", 4, 0x10 },
+  { "d5", 5, 0x14 },
+  { "d6", 6, 0x18 },
+  { "d7", 7, 0x1c },
+  { "d8", 8, 0x20 },
+  { "d9", 9, 0x24 },
+  { "d10", 10, 0x28 },
+  { "d11", 11, 0x2c },
+  { "d12", 12, 0x30 },
+  { "d13", 13, 0x34 },
+  { "d14", 14, 0x38 },
+  { "d15", 15, 0x3c },
+ /* General address.  */
+  { "a0", 16, 0x80 },
+  { "a1", 17, 0x84 },
+  { "a2", 18, 0x88 },
+  { "a3", 19, 0x8c },
+  { "a4", 20, 0x90 },
+  { "a5", 21, 0x94 },
+  { "a6", 22, 0x98 },
+  /* Stack pointer.  */
+  { "sp", 23, 0x9c },
+  /* High 16 bits of multiply accumulator.  */
+  { "mac_hi", 24, 0xa0 },
+  /* Low 32 bits of multiply accumulator.  */
+  { "mac_lo", 25, 0xa4 },
+  /* Rounded and clipped S16.15 image of multiply accumulator.  */
+  { "mac_rc16", 26, 0xa8 },
+  /* 3rd source operand.  */
+  { "source_3", 27,0xac },
+  /* Current thread's execution count. */
+  { "context_cnt", 28, 0xb0 },
+  /* Control/status.  */
+  { "csr", 29, 0xb4 },
+  /* Read-only status.  */
+  { "rosr", 30, 0xb8 },
+  /* Iread output.  */
+  { "iread_data", 31, 0xbc },
+
+  /* Interrupt mask.  */
+  { "int_mask0", 32, 0xc0 },
+  { "int_mask1", 33, 0xc4 },
+  { "int_mask2", 34, 0xc8 },
+  { "int_mask3", 35, 0xcc },
+
+  /* Program counter.  */
+  { "pc", 36, 0xd0 },
+  { "trap_cause", 37, 0xd4 },
+  { "acc1_hi", 38, 0xd8 },
+  { "acc1_lo", 39, 0xdc },
+  { "previous_pc", 40, 0xe0 },
+  { "ucsr", 41, 0xe4 },
+
+  /* 0xd0 - 0xff  Reserved */
+  /* Chip identification.  */
+  { "chip_id", 42, 0x100 },
+
+  /* Interrupt status.  */
+  { "int_stat0", 43, 0x104 },
+  { "int_stat1", 44, 0x108 },
+  { "int_stat2", 45, 0x10c },
+  { "int_stat3", 46, 0x110 },
+
+  /* Set bits in int_statx.  */
+  { "int_set0", 47, 0x114 },
+  { "int_set1", 48, 0x118 },
+  { "int_set2", 49, 0x11c },
+  { "int_set3", 50, 0x120 },
+
+  /* Clear bits in int_statx.  */
+  { "int_clr0", 51, 0x124 },
+  { "int_clr1", 52, 0x128 },
+  { "int_clr2", 53, 0x12c },
+  { "int_clr3", 54, 0x130 },
+
+  /* Global control.  */
+  { "global_ctrl", 55, 0x134 },
+  /* Threads active status.  */
+  { "mt_active", 56, 0x138 },
+  /* Set bits in mt_active.  */
+  { "mt_active_set", 57, 0x13c },
+  /* Clear bits in mt_active.  */
+  { "mt_active_clr", 58, 0x140 },
+  /* Debugging threads active status.  */
+  { "mt_dbg_active", 59, 0x144 },
+  /* Set bits in mt_dbg_active.  */
+  { "mt_dbg_active_set", 60, 0x148 },
+  /* Threads enabled.  */
+  { "mt_en", 61, 0x14C },
+  /* Thread priorities.  */
+  { "mt_pri", 62, 0x150 },
+  /* Thread scheduling policies.  */
+  { "mt_sched", 63, 0x154 },
+  /* Threads stopped on a break condition.  */
+  { "mt_break", 64, 0x158 },
+  /* Clear bits in mt_break.  */
+  { "mt_break_clr", 65, 0x15C },
+  /* Single-step threads.  */
+  { "mt_single_step", 66, 0x160 },
+  /* Threads with minimum delay scheduling constraing.  */
+  { "mt_min_del_en", 67, 0x164 },
+  { "mt_break_set", 68, 0x168 },
+
+  /* 0x16c mt_fp_flush is at the end of this structure.  */
+  /* Data capture address.  */
+  { "dcapt", 69, 0x170 },
+
+  /* 0x174 - 0x17b mt_fp_blocked and mt_fp_blocked_set are at the end of this structure. */
+  /* Debugging threads active status clear register.  */
+  { "mt_dbg_active_clr", 70, 0x17c },
+  /* scratchpad registers */
+  { "scratchpad0", 71, 0x180 },
+  { "scratchpad1", 72, 0x184 },
+  { "scratchpad2", 73, 0x188 },
+  { "scratchpad3", 74, 0x18c },
+  { "scratchpad4", 75, 0x190 },
+  { "scratchpad5", 76, 0x194 },
+  { "scratchpad6", 77, 0x198 },
+
+  /* 0x19c - 0x19f Reserved */
+  { "chip_cfg", 78, 0x1a0 },
+  { "mt_i_blocked", 79, 0x1a4 },
+  { "mt_d_blocked", 80, 0x1a8 },
+  { "mt_i_blocked_set", 81, 0x1ac },
+  { "mt_d_blocked_set", 82, 0x1b0 },
+  { "mt_blocked_clr", 83, 0x1b4 },
+  { "mt_trap_en", 84, 0x1b8 },
+  { "mt_trap", 85, 0x1bc },
+  { "mt_trap_set", 86, 0x1c0 },
+  { "mt_trap_clr", 87, 0x1c4 },
+  { "sep", 88, 0x1c8 },
+
+  /* 0x1cc-0x1FF Reserved */
+  { "i_range0_hi", 89, 0x200 },
+  { "i_range1_hi", 90, 0x204 },
+  { "i_range2_hi", 91, 0x208 },
+  { "i_range3_hi", 92, 0x20c },
+
+  /* 0x210-0x21f Reserved */
+  { "i_range0_lo", 93, 0x220 },
+  { "i_range1_lo", 94, 0x224 },
+  { "i_range2_lo", 95, 0x228 },
+  { "i_range3_lo", 96, 0x22c },
+
+  /* 0x230-0x23f Reserved */
+  { "i_range0_en", 97, 0x240 },
+  { "i_range1_en", 98, 0x244 },
+  { "i_range2_en", 99, 0x248 },
+  { "i_range3_en", 100, 0x24c },
+
+  /* 0x250-0x25f Reserved */
+  { "d_range0_hi", 101, 0x260 },
+  { "d_range1_hi", 102, 0x264 },
+  { "d_range2_hi", 103, 0x268 },
+  { "d_range3_hi", 104, 0x26c },
+  { "d_range4_hi", 105, 0x270 },
+  { "d_range5_hi", 106, 0x274 },
+
+  /* 0x278-0x27f Reserved */
+  { "d_range0_lo", 107, 0x280 },
+  { "d_range1_lo", 108, 0x284 },
+  { "d_range2_lo", 109, 0x288 },
+  { "d_range3_lo", 110, 0x28c },
+  { "d_range4_lo", 111, 0x290 },
+  { "d_range5_lo", 112, 0x294 },
+
+  /* 0x298-0x29f Reserved */
+  { "d_range0_en", 113, 0x2a0 },
+  { "d_range1_en", 114, 0x2a4 },
+  { "d_range2_en", 115, 0x2a8 },
+  { "d_range3_en", 116, 0x2ac },
+  { "d_range4_en", 117, 0x2b0 },
+  { "d_range5_en", 118, 0x2b4 },
+
+  /* 0x2b8 - 0x2bf Reserved */
+  { "i_range0_user_en", 119, 0x2c0 },
+  { "i_range1_user_en", 120, 0x2c4 },
+  { "i_range2_user_en", 121, 0x2c8 },
+  { "i_range3_user_en", 122, 0x2cc },
+
+  /* 0x2d0-0x2df Reserved */
+  { "d_range0_user_en", 123, 0x2e0 },
+  { "d_range1_user_en", 124, 0x2e4 },
+  { "d_range2_user_en", 125, 0x2e8 },
+  { "d_range3_user_en", 126, 0x2ec },
+  { "d_range4_user_en", 127, 0x2f0 },
+  { "d_range5_user_en", 128, 0x2f4 },
+
+  /* fp registers. */
+  { "mt_fp_flush", 129, 0x16c },
+  { "mt_fp_blocked", 130, 0x174 },
+  { "mt_fp_blocked_set", 131, 0x178 },
+
+  /* btb registers. */
+  { "mt_btb_en", 132, 0x1cc },
+  { "btb_ctrl", 133, 0x1d0 },
+};
+
 struct ubicom32_regs *u32_regs[] = {
   ubicom32v4_regs,
   ubicom32v5_regs,
+  ubicom32v6_regs,
 };
 
 unsigned int ubicom32_gdb_index_to_address(CPUUBICOM32State *env, int n)
+
 {
     /*
      * Given a gdb index this will return the ubicom32 direct address for that register.
@@ -414,8 +620,12 @@ unsigned int ubicom32_gdb_index_to_address(CPUUBICOM32State *env, int n)
     struct ubicom32_regs *u_regs;
     if(env->def->chip_id == UBICOM32_7K_CHIP_ID) {
 	u_regs = u32_regs[0];
-    } else {
+    } else if(env->def->chip_id == UBICOM32_8K_CHIP_ID) {
 	u_regs = u32_regs[1];
+    } else if(env->def->chip_id == UBICOM32_AKRONITE_CHIP_ID) {
+	u_regs = u32_regs[2];
+    } else {
+	assert(0);
     }
 
     return (u_regs[n].addr);

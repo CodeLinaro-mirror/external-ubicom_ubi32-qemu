@@ -41,7 +41,7 @@
 
 #define UBICOM32_7K_CHIP_ID 0x0003ffff
 #define UBICOM32_8K_CHIP_ID 0x0004ffff
-#define UBICOM32_Akronite_CHIP_ID 0x0005ffff
+#define UBICOM32_AKRONITE_CHIP_ID 0x0005ffff
 
 /* FIXME -- magic value. */
 #define GLOBAL_REG(x) ((x) - 0x40)
@@ -119,6 +119,7 @@ extern struct ubicom32_board_t ubicom32_board_config;
 
 #define EM_UBICOM32 	        0xde3d	/* Ubicom32; no ABI */
 #define ELF_MACHINE	EM_UBICOM32
+/* FIXME: Should be dynamic. See num_threads. */
 #define NUM_CONTEXTS 16
 #define NB_MMU_MODES 2
 
@@ -144,6 +145,7 @@ typedef struct CPUUBICOM32State {
     const struct ubicom32_board_t *def;	/* Pointer to the structure that contain cpu address layout. */
     uint32_t *global_regs;	/* Global registers */
     uint32_t features;
+    uint32_t num_gdb_regs;	/* Number of regs to send to GDB.  */
 } CPUUBICOM32State;
 
 struct ubicom32_valid_insn_t {
