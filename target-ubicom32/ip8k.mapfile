@@ -2,7 +2,7 @@
 
 [mapfile]
   name            = "ip8k"		Name of processor
-  cpu_name	  = "ubicom32v6"
+  cpu_name	  = "ubicom32v5"
   chip_id         = "0x0004FFFF"	Chip ID
   hrt0_base       = "0xb8000800"	Start of HRT0
   hrt1_base       = "0xb8000900"
