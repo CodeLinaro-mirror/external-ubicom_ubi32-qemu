@@ -112,6 +112,8 @@ struct ubicom32_board_t {
     uint32_t mapped_base;
     uint32_t mapped_size;
     uint32_t reset_vector;
+    uint32_t num_dranges;
+    uint32_t num_iranges;
     uint32_t *valid_insn;
 };
 

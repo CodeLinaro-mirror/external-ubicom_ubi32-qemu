@@ -59,6 +59,8 @@ struct ubicom32_board_t ubicom32_board_config = {
     .mapped_base	= 0,
     .mapped_size	= 0xb0000000,
     .reset_vector	= 0x60000000,
+    .num_dranges	= 6,
+    .num_iranges	= 4,
     .valid_insn		= NULL
 };
 
@@ -185,6 +187,10 @@ int ubicom32_parse_mapfile_option (const char *name, const char *value, void *op
       ubicom32_board_config.has_mmu = larg;
     else if (strcmp (name, "reset_vector") == 0)
       ubicom32_board_config.reset_vector = larg;
+    else if (strcmp (name, "num_dranges") == 0)
+      ubicom32_board_config.num_dranges = larg;
+    else if (strcmp (name, "num_iranges") == 0)
+      ubicom32_board_config.num_iranges = larg;
     else
     {
       printf ("Error:  unrecognized Ubicom32 configuration option: %s\n", name);
