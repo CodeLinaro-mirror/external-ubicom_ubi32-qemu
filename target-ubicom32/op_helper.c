@@ -445,14 +445,12 @@ void generate_trap(CPUUBICOM32State *env, uint32_t thread_no, uint32_t trap_no)
 
 uint32_t ip7k_data_range_check(CPUUBICOM32State *env, uint32_t address)
 {
-    /*
-     * This is a 7k that has 5 sets of drange registers.
-     */
     int i;
     uint32_t *ptr_hi = &env->global_regs[GLOBAL_REG(0x98)];
     uint32_t *ptr_lo = &env->global_regs[GLOBAL_REG(0xa0)];
     uint32_t *ptr_en = &env->global_regs[GLOBAL_REG(0xa8)];
     uint32_t thread_mask = 1 << env->cpu_index;
+    uint32_t num_dranges = env->def->num_dranges;
     
     /*
      * Ethernet check.
@@ -461,7 +459,7 @@ uint32_t ip7k_data_range_check(CPUUBICOM32State *env, uint32_t address)
 	return 1;
     }
 
-    for (i = 0; i < 5; i++, ptr_en++, ptr_hi++, ptr_lo++) {
+    for (i = 0; i < num_dranges; i++, ptr_en++, ptr_hi++, ptr_lo++) {
 	if (*ptr_en & thread_mask) {
 	    /*
 	     * This range is valid for this thread.
@@ -480,16 +478,14 @@ uint32_t ip7k_data_range_check(CPUUBICOM32State *env, uint32_t address)
 
 uint32_t ip7k_instruction_range_check(CPUUBICOM32State *env, uint32_t address)
 {
-    /*
-     * This is a 7k that has 4 sets of irange registers.
-     */
     int i;
     uint32_t *ptr_hi = &env->global_regs[GLOBAL_REG(0x80)];
     uint32_t *ptr_lo = &env->global_regs[GLOBAL_REG(0x88)];
     uint32_t *ptr_en = &env->global_regs[GLOBAL_REG(0x90)];
     uint32_t thread_mask = 1 << env->cpu_index;
+    uint32_t num_iranges = env->def->num_iranges;
     
-    for (i = 0; i < 4; i++, ptr_en++, ptr_hi++, ptr_lo++) {
+    for (i = 0; i < num_iranges; i++, ptr_en++, ptr_hi++, ptr_lo++) {
 	if (*ptr_en & thread_mask) {
 	    /*
 	     * This range is valid for this thread.
@@ -584,22 +580,20 @@ uint32_t ip7k_hole_check(CPUUBICOM32State *env, uint32_t address)
 
 uint32_t ip8k_data_range_check(CPUUBICOM32State *env, uint32_t address)
 {
-    /*
-     * This is a 8k that has 6 sets of drange registers.
-     */
     int i;
-
-
-	/* If traps are disabled for this thread, then the range registers are not active,
-	   and all memory is accessible. */
-
-	if (!(env->global_regs[REGISTER_MT_TRAP_EN] & (1 << env->thread_number)))
-		return 1;
-
     uint32_t *ptr_hi = &env->global_regs[GLOBAL_REG(0x98)];
     uint32_t *ptr_lo = &env->global_regs[GLOBAL_REG(0xa0)];
     uint32_t *ptr_en = &env->global_regs[GLOBAL_REG(0xa8)];
     uint32_t thread_mask = 1 << env->cpu_index;
+    uint32_t num_dranges = env->def->num_dranges;
+
+
+    /* If traps are disabled for this thread, then the range registers are not active,
+       and all memory is accessible. */
+
+    if (!(env->global_regs[REGISTER_MT_TRAP_EN] & (1 << env->thread_number)))
+	return 1;
+
     
     /*
      * If the thread is in user mode the enables become the _user_en registers.
@@ -608,7 +602,7 @@ uint32_t ip8k_data_range_check(CPUUBICOM32State *env, uint32_t address)
 	ptr_en = &env->global_regs[GLOBAL_REG(0xb8)];
     }
 
-    for (i = 0; i < 5; i++, ptr_en++, ptr_hi++, ptr_lo++) {
+    for (i = 0; i < num_dranges; i++, ptr_en++, ptr_hi++, ptr_lo++) {
 	if (*ptr_en & thread_mask) {
 	    /*
 	     * This range is valid for this thread.
@@ -628,14 +622,12 @@ uint32_t ip8k_data_range_check(CPUUBICOM32State *env, uint32_t address)
 
 uint32_t ip8k_instruction_range_check(CPUUBICOM32State *env, uint32_t address)
 {
-    /*
-     * This is a 8k that has 4 sets of irange registers.
-     */
     int i;
     uint32_t *ptr_hi = &env->global_regs[GLOBAL_REG(0x80)];
     uint32_t *ptr_lo = &env->global_regs[GLOBAL_REG(0x88)];
     uint32_t *ptr_en = &env->global_regs[GLOBAL_REG(0x90)];
     uint32_t thread_mask = 1 << env->cpu_index;
+    uint32_t num_iranges = env->def->num_iranges;
     
     /*
      * If the thread is in user mode the enables become the _user_en registers.
@@ -644,7 +636,7 @@ uint32_t ip8k_instruction_range_check(CPUUBICOM32State *env, uint32_t address)
 	ptr_en = &env->global_regs[GLOBAL_REG(0xb0)];
     }
 
-    for (i = 0; i < 4; i++, ptr_en++, ptr_hi++, ptr_lo++) {
+    for (i = 0; i < num_iranges; i++, ptr_en++, ptr_hi++, ptr_lo++) {
 	if (*ptr_en & thread_mask) {
 	    /*
 	     * This range is valid for this thread.
