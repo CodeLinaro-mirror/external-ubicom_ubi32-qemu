@@ -30,3 +30,5 @@
   mapped_base     = "0"
   mapped_size     = "0xb0000000"
   reset_vector    = "0x60000000"
+  num_dranges	  = "6"
+  num_iranges	  = "4"
