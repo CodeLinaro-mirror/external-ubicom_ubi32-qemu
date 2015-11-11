@@ -124,7 +124,7 @@ libs_tools=""
 audio_pt_int=""
 audio_win_int=""
 cc_i386=i386-pc-linux-gnu-gcc
-libs_qga=""
+libs_qga="-lrt"
 debug_info="yes"
 
 target_list=""
@@ -2674,7 +2674,7 @@ fi
 cat > $TMPC <<EOF
 #include <signal.h>
 #include <time.h>
-int main(void) { return clock_gettime(CLOCK_REALTIME, NULL); }
+int main(void) { timer_create(CLOCK_REALTIME, NULL, NULL); }
 EOF
 
 if compile_prog "" "" ; then

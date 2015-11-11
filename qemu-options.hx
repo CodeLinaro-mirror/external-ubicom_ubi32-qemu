@@ -1964,7 +1964,7 @@ QEMU supports using either local sheepdog devices or remote networked
 devices.
 
 Syntax for specifying a sheepdog device
-@table @list
+@example
 ``sheepdog:<vdiname>''
 
 ``sheepdog:<vdiname>:<snapid>''
@@ -1976,7 +1976,7 @@ Syntax for specifying a sheepdog device
 ``sheepdog:<host>:<port>:<vdiname>:<snapid>''
 
 ``sheepdog:<host>:<port>:<vdiname>:<tag>''
-@end table
+@end example
 
 Example
 @example
