@@ -869,6 +869,8 @@ for opt do
   ;;
   --disable-seccomp) seccomp="no"
   ;;
+  --sysroot=*) sysroot="$optarg"
+  ;;
   *) echo "ERROR: unknown option $opt"; show_help="yes"
   ;;
   esac
@@ -949,6 +951,13 @@ case "$cpu" in
 esac
 
 [ -z "$guest_base" ] && guest_base="$host_guest_base"
+
+# Set pkg-config environment options for sysroot
+if test -n "$sysroot" ; then
+  export PKG_CONFIG_DIR=
+  export PKG_CONFIG_LIBDIR="$sysroot/usr/lib/pkgconfig:$sysroot/usr/lib64/pkgconfig:$sysroot/usr/share/pkgconfig"
+  export PKG_CONFIG_SYSROOT_DIR=$sysroot
+fi
 
 
 default_target_list=""
@@ -2158,7 +2167,6 @@ EOF
   fi
 fi
 
-##########################################
 # pthread probe
 PTHREADLIBS_LIST="-pthread -lpthread -lpthreadGC2"
 
@@ -2767,7 +2775,6 @@ if test "$usb_redir" != "no" ; then
 fi
 
 ##########################################
-
 ##########################################
 # check if we have fdatasync
 
