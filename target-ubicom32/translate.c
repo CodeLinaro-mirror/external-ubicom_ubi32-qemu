@@ -2692,9 +2692,13 @@ static void decode_insn_mop1 (CPUUBICOM32State *env, DisasContext *dc)
       case 0x0:
       case 0x1:
       case 0x2:
+      case 0x3:
+      case 0x4:
+      case 0x5:
 	{
 	    /*
 	     * moveio.4 moveio.2 moveio.1 Group
+	     * moveiop.4 moveiop.2 moveiop.1 Group
 	     * Duplicate move.[421] instructions
 	     * Enoding 5 bit Major OPC: 11 d: 5 bit opcode extension: 11 bit s1
 	     */
