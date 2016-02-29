@@ -2703,14 +2703,18 @@ static void decode_insn_mop1 (CPUUBICOM32State *env, DisasContext *dc)
 	     * Enoding 5 bit Major OPC: 11 d: 5 bit opcode extension: 11 bit s1
 	     */
 	    uint32_t truncate_mask = 0xffffffff;
-	    if (opcode_extension == 0x2) {
-		opsize = 1;
+	    if (opcode_extension == 0x2 || opcode_extension == 0x5) {
+		opsize = 1;  				/* movio.1, moveiop.1 */
 		truncate_mask = 0x000000ff;
-	    } else if (opcode_extension == 0x1) {
-		opsize = 2;
+	    } else if (opcode_extension == 0x1 || opcode_extension == 0x4 ) {
+		opsize = 2;  				/* movio.2, moveiop.2 */
 		truncate_mask = 0x0000ffff;
+	    } else if (opcode_extension == 0x0 || opcode_extension == 0x3 ) {
+		opsize = 4;  				/* movio.4, moveiop.4 */
 	    } else {
-		opsize = 4;
+                printf ("decode_insn_mop1: unknown op-code extension: %d\n", 
+			opcode_extension);
+                abort ();
 	    }
 
 	    /*
