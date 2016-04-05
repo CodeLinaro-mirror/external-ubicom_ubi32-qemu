@@ -1506,7 +1506,7 @@ void ubicom32_ocp_init (CPUUBICOM32State *env, const struct ubicom32_board_t *de
 {
     uint64_t now, next;
 /* FIXME */
-    printf ("Ubicom32 OCP not initialized\n");
+/*    printf ("Ubicom32 OCP not initialized\n");	*/
     return;
 
 #if 0 
