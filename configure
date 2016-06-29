@@ -3818,6 +3818,7 @@ case "$target_arch2" in
     target_long_alignment=8
   ;;
   ubicom32|ubicom32el)
+    gdb_xml_files="ubi32-core.xml"
     TARGET_ARCH=ubicom32
     TARGET_BASE_ARCH=ubicom32
     target_phys_bits=32

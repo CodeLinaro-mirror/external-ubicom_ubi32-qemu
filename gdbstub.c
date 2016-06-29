@@ -1714,6 +1714,7 @@ static int cpu_gdb_write_register(CPUXtensaState *env, uint8_t *mem_buf, int n)
 }
 #elif defined (TARGET_UBICOM32)
 #define NUM_CORE_REGS 103
+#define GDB_CORE_XML "ubi32-core.xml"
 int cpu_gdb_read_register(CPUUBICOM32State *env, uint8_t *mem_buf, int n)
 {
     unsigned int address = ubicom32_gdb_index_to_address(env, n);
