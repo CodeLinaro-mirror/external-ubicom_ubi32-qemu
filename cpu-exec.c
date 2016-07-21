@@ -202,6 +202,9 @@ int cpu_exec(CPUArchState *env)
     cpu_single_env = env;
 
 #ifdef TARGET_UBICOM32
+#define TNUM (0x75 - 0x40)
+    /* Set TNUM - thread number register.  */
+    env->global_regs[TNUM] = env->thread_number;
     if (qemu_debug & DEBUG_CPU_EXEC) 
       printf ("cpu_exec: thread_number = %d, cpu_index = %d, current_pc = 0x%8.8x\n",  
 	      env->thread_number, env->cpu_index, env->current_pc);

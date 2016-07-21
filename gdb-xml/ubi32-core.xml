@@ -96,47 +96,72 @@
     <reg name="i_range1_hi" bitsize="32" type="uint32"/>
     <reg name="i_range2_hi" bitsize="32" type="uint32"/>
     <reg name="i_range3_hi" bitsize="32" type="uint32"/>
+    <reg name="i_range4_hi" bitsize="32" type="uint32"/>
+    <reg name="i_range5_hi" bitsize="32" type="uint32"/>
+    <reg name="i_range6_hi" bitsize="32" type="uint32"/>
+    <reg name="i_range7_hi" bitsize="32" type="uint32"/>
     <reg name="i_range0_lo" bitsize="32" type="uint32"/>
     <reg name="i_range1_lo" bitsize="32" type="uint32"/>
     <reg name="i_range2_lo" bitsize="32" type="uint32"/>
     <reg name="i_range3_lo" bitsize="32" type="uint32"/>
+    <reg name="i_range4_lo" bitsize="32" type="uint32"/>
+    <reg name="i_range5_lo" bitsize="32" type="uint32"/>
+    <reg name="i_range6_lo" bitsize="32" type="uint32"/>
+    <reg name="i_range7_lo" bitsize="32" type="uint32"/>
     <reg name="i_range0_en" bitsize="32" type="uint32"/>
     <reg name="i_range1_en" bitsize="32" type="uint32"/>
     <reg name="i_range2_en" bitsize="32" type="uint32"/>
     <reg name="i_range3_en" bitsize="32" type="uint32"/>
+    <reg name="i_range4_en" bitsize="32" type="uint32"/>
+    <reg name="i_range5_en" bitsize="32" type="uint32"/>
+    <reg name="i_range6_en" bitsize="32" type="uint32"/>
+    <reg name="i_range7_en" bitsize="32" type="uint32"/>
     <reg name="d_range0_hi" bitsize="32" type="uint32"/>
     <reg name="d_range1_hi" bitsize="32" type="uint32"/>
     <reg name="d_range2_hi" bitsize="32" type="uint32"/>
     <reg name="d_range3_hi" bitsize="32" type="uint32"/>
     <reg name="d_range4_hi" bitsize="32" type="uint32"/>
     <reg name="d_range5_hi" bitsize="32" type="uint32"/>
+    <reg name="d_range6_hi" bitsize="32" type="uint32"/>
+    <reg name="d_range7_hi" bitsize="32" type="uint32"/>
     <reg name="d_range0_lo" bitsize="32" type="uint32"/>
     <reg name="d_range1_lo" bitsize="32" type="uint32"/>
     <reg name="d_range2_lo" bitsize="32" type="uint32"/>
     <reg name="d_range3_lo" bitsize="32" type="uint32"/>
     <reg name="d_range4_lo" bitsize="32" type="uint32"/>
     <reg name="d_range5_lo" bitsize="32" type="uint32"/>
+    <reg name="d_range6_lo" bitsize="32" type="uint32"/>
+    <reg name="d_range7_lo" bitsize="32" type="uint32"/>
     <reg name="d_range0_en" bitsize="32" type="uint32"/>
     <reg name="d_range1_en" bitsize="32" type="uint32"/>
     <reg name="d_range2_en" bitsize="32" type="uint32"/>
     <reg name="d_range3_en" bitsize="32" type="uint32"/>
     <reg name="d_range4_en" bitsize="32" type="uint32"/>
     <reg name="d_range5_en" bitsize="32" type="uint32"/>
+    <reg name="d_range6_en" bitsize="32" type="uint32"/>
+    <reg name="d_range7_en" bitsize="32" type="uint32"/>
     <reg name="i_range0_user_en" bitsize="32" type="uint32"/>
     <reg name="i_range1_user_en" bitsize="32" type="uint32"/>
     <reg name="i_range2_user_en" bitsize="32" type="uint32"/>
     <reg name="i_range3_user_en" bitsize="32" type="uint32"/>
+    <reg name="i_range4_user_en" bitsize="32" type="uint32"/>
+    <reg name="i_range5_user_en" bitsize="32" type="uint32"/>
+    <reg name="i_range6_user_en" bitsize="32" type="uint32"/>
+    <reg name="i_range7_user_en" bitsize="32" type="uint32"/>
     <reg name="d_range0_user_en" bitsize="32" type="uint32"/>
     <reg name="d_range1_user_en" bitsize="32" type="uint32"/>
     <reg name="d_range2_user_en" bitsize="32" type="uint32"/>
     <reg name="d_range3_user_en" bitsize="32" type="uint32"/>
     <reg name="d_range4_user_en" bitsize="32" type="uint32"/>
     <reg name="d_range5_user_en" bitsize="32" type="uint32"/>
+    <reg name="d_range6_user_en" bitsize="32" type="uint32"/>
+    <reg name="d_range7_user_en" bitsize="32" type="uint32"/>
     <reg name="mt_fp_flush  129" bitsize="32" type="uint32"/>
     <reg name="mt_fp_blocked" bitsize="32" type="uint32"/>
     <reg name="mt_fp_blocked_set" bitsize="32" type="uint32"/>
     <reg name="mt_btb_en" bitsize="32" type="uint32"/>
     <reg name="btb_ctrl" bitsize="32" type="uint32"/>
+    <reg name="tnum" bitsize="32" type="uint32"/>
   </feature>
 </target>
 
