@@ -96,32 +96,32 @@ static void ubicom32_cpu_reset (CPUState *s)
     /*
      * Reset i_rangeX_hi registers to 0xfffffffc
      */
-    init_globals(&env->global_regs[0x80 - 0x40], 0xfffffffc, 4);
+    init_globals(&env->global_regs[0x80 - 0x40], 0xfffffffc, 8);
 
     /*
      * Reset i_rangeX_en to 0xfff
      */
-    init_globals(&env->global_regs[0x90 - 0x40], 0xfff, 4);
+    init_globals(&env->global_regs[0x90 - 0x40], 0xfff, 8);
 
     /*
      * Reset d_rangeX_hi registers to 0xfffffffc
      */
-    init_globals(&env->global_regs[0x98 - 0x40], 0xfffffffc, 6);
+    init_globals(&env->global_regs[0x98 - 0x40], 0xfffffffc, 8);
 
     /*
      * Reset d_rangeX_en to 0xfff
      */
-    init_globals(&env->global_regs[0xa8 - 0x40], 0xfff, 6);
+    init_globals(&env->global_regs[0xa8 - 0x40], 0xfff, 8);
 
     /*
      * Reset i_rangeX_user_en to 0xfff
      */
-    init_globals(&env->global_regs[0xb0 - 0x40], 0xfff, 4);
+    init_globals(&env->global_regs[0xb0 - 0x40], 0xfff, 8);
 
     /*
      * Reset d_rangeX_user_en to 0xfff
      */
-    init_globals(&env->global_regs[0xb8 - 0x40], 0xfff, 6);
+    init_globals(&env->global_regs[0xb8 - 0x40], 0xfff, 8);
 }
 
 #if 0
