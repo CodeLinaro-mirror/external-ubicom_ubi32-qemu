@@ -26,12 +26,12 @@
     <reg name="a4" bitsize="32" type="uint32"/>
     <reg name="a5" bitsize="32" type="uint32"/>
     <reg name="a6" bitsize="32" type="uint32"/>
-    <reg name="sp" bitsize="32" type="uint32"/>
+    <reg name="a7" bitsize="32" type="uint32"/>
     <reg name="acc0_hi" bitsize="32" type="uint32"/>
     <reg name="acc0_lo" bitsize="32" type="uint32"/>
     <reg name="mac_rc16" bitsize="32" type="uint32"/>
-    <reg name="source_3" bitsize="32" type="uint32"/>
-    <reg name="context_cnt" bitsize="32" type="uint32"/>
+    <reg name="source3" bitsize="32" type="uint32"/>
+    <reg name="inst_cnt" bitsize="32" type="uint32"/>
     <reg name="csr" bitsize="32" type="uint32"/>
     <reg name="rosr" bitsize="32" type="uint32"/>
     <reg name="iread_data" bitsize="32" type="uint32"/>
@@ -65,8 +65,8 @@
     <reg name="mt_dbg_active" bitsize="32" type="uint32"/>
     <reg name="mt_dbg_active_set" bitsize="32" type="uint32"/>
     <reg name="mt_en" bitsize="32" type="uint32"/>
-    <reg name="mt_pri" bitsize="32" type="uint32"/>
-    <reg name="mt_sched" bitsize="32" type="uint32"/>
+    <reg name="mt_hpri" bitsize="32" type="uint32"/>
+    <reg name="mt_hrt" bitsize="32" type="uint32"/>
     <reg name="mt_break" bitsize="32" type="uint32"/>
     <reg name="mt_break_clr" bitsize="32" type="uint32"/>
     <reg name="mt_single_step" bitsize="32" type="uint32"/>
@@ -81,7 +81,7 @@
     <reg name="scratchpad4" bitsize="32" type="uint32"/>
     <reg name="scratchpad5" bitsize="32" type="uint32"/>
     <reg name="scratchpad6" bitsize="32" type="uint32"/>
-    <reg name="chip_cfg" bitsize="32" type="uint32"/>
+    <reg name="cfg" bitsize="32" type="uint32"/>
     <reg name="mt_i_blocked" bitsize="32" type="uint32"/>
     <reg name="mt_d_blocked" bitsize="32" type="uint32"/>
     <reg name="mt_i_blocked_set" bitsize="32" type="uint32"/>
