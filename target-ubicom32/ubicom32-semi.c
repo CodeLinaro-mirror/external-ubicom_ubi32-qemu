@@ -71,7 +71,8 @@ enum {
 	TARGET_SYS_argc=22,
 	TARGET_SYS_argnlen=23,
 	TARGET_SYS_argn=24,
-	TARGET_SYS_reconfig=25
+	TARGET_SYS_reconfig=25,
+	TARGET_SYS_sleep=26
 };
 
 static unsigned int
@@ -188,6 +189,14 @@ void HELPER(simcall)(CPUUBICOM32State *env)
 	if (qemu_debug & DEBUG_SIMCALL)
 	    printf ("simcall close(%d)\n", arg1);
 	rc = close (arg1);
+	break;
+
+    case TARGET_SYS_sleep:
+	if (qemu_debug & DEBUG_SIMCALL)
+	    printf ("simcall sleep(%d)\n", arg1);
+	rc = arg1;
+	while (rc > 0)
+	    rc = sleep(rc);
 	break;
 
     default:
