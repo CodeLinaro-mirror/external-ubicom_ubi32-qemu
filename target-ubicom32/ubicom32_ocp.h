@@ -39,3 +39,5 @@ extern void ubicom32_lower_interrupt(uint32_t int_num);
 extern uint32_t tlb_check_no_serror(CPUUBICOM32State *env, uint32_t *vpn, uint32_t *asid, 
 				    uint32_t vaddr, uint32_t *return_ptec_entry, uint32_t is_read, 
 				    uint32_t is_ifetch);
+void ubicom32_ocp_init (MemoryRegion *address_space, CPUUBICOM32State *env,
+		        const struct ubicom32_board_t *def);

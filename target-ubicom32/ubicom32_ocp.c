@@ -44,8 +44,8 @@
 #include "qemu-timer.h"
 #include "qemu-char.h"
 #include "qemu-log.h"
-#include "cpu.h"
 #include "memory.h"
+#include "cpu.h"
 #include "ubicom32_ocp.h"
 
 #define USE_NONCACHEABLE_BIT
@@ -53,6 +53,7 @@
 void irq_info(Monitor *mon);
 void pic_info(Monitor *mon);
 
+MemoryRegion ubicom32_ocp_mem;
 
 /*
  * ubicom32_io_timer
@@ -1229,7 +1230,20 @@ static void ubicom32_ocp_qemu_writel (void *opaque, target_phys_addr_t addr,
     }
 }
 
-static uint32_t ubicom32_ocp_qemu_readl (void *opaque, target_phys_addr_t addr)
+static void ubicom32_ocp_write (void *opaque, target_phys_addr_t addr,
+			      uint32_t val, unsigned size)
+{
+   if (size == 1)
+     ubicom32_ocp_qemu_writeb (opaque, addr, val);
+   else if (size == 2)
+     ubicom32_ocp_qemu_writew (opaque, addr, val);
+   else if (size == 4)
+     ubicom32_ocp_qemu_writel (opaque, addr, val);
+   else
+     assert (1);
+}
+
+static uint64_t ubicom32_ocp_read (void *opaque, target_phys_addr_t addr, unsigned size)
 {
     struct ocp_info *ocp = opaque;
     uint32_t val;
@@ -1342,16 +1356,10 @@ static uint32_t ubicom32_ocp_qemu_readl (void *opaque, target_phys_addr_t addr)
     return 0;
 }
 
-static CPUWriteMemoryFunc *ubicom32_ocp_qemu_write[] = {
-    &ubicom32_ocp_qemu_writeb,
-    &ubicom32_ocp_qemu_writew,
-    &ubicom32_ocp_qemu_writel,
-};
-
-static CPUReadMemoryFunc *ubicom32_ocp_qemu_read[] = {
-    &ubicom32_ocp_qemu_readl,
-    &ubicom32_ocp_qemu_readl,
-    &ubicom32_ocp_qemu_readl,
+static const MemoryRegionOps ubicom32_ocp_ops = {
+    .read = ubicom32_ocp_read,
+    .write = ubicom32_ocp_write,
+    .endianness = DEVICE_NATIVE_ENDIAN,
 };
 
 static int ubicom32_ocp_qemu_iomemtype = 0;
@@ -1497,26 +1505,21 @@ static void serial_event(void *opaque, int event)
 }
 
 static const MemoryRegionOps ubicom32_opc_ops = {
-    .read = ubicom32_ocp_qemu_read,
-    .write = ubicom32_ocp_qemu_write,
+    .read = ubicom32_ocp_read,
+    .write = ubicom32_ocp_write,
     .endianness = DEVICE_NATIVE_ENDIAN,
 };
 
-void ubicom32_ocp_init (CPUUBICOM32State *env, const struct ubicom32_board_t *def)
+void ubicom32_ocp_init (MemoryRegion *address_space, CPUUBICOM32State *env,
+		        const struct ubicom32_board_t *def)
 {
     uint64_t now, next;
-/* FIXME */
-/*    printf ("Ubicom32 OCP not initialized\n");	*/
-    return;
 
-#if 0 
-/* FIXME -- use memory_region_init_io() -- see mips_malta.c */
     if (!ubicom32_ocp_qemu_iomemtype) {
-        ubicom32_ocp_qemu_iomemtype = cpu_register_io_memory(ubicom32_ocp_qemu_read,
-							     ubicom32_ocp_qemu_write, &ubicom32_ocp_info);
+      memory_region_init_io (&ubicom32_ocp_mem, &ubicom32_ocp_ops, &ubicom32_ocp_info, "OCP", def->ocp_size);
+      memory_region_add_subregion(address_space, def->ocp_base, &ubicom32_ocp_mem);
+      ubicom32_ocp_qemu_iomemtype = 1;
     }
-    cpu_register_physical_memory(def->ocp_base, def->ocp_size, ubicom32_ocp_qemu_iomemtype);
-#endif
 
     ubicom32_ocp_info.def = def;
     ubicom32_ocp_info.mptval_frequency = 12000000;
