@@ -209,7 +209,6 @@ int cpu_ubicom32_exec(CPUUBICOM32State *s);
 void cpu_ubicom32_close(CPUUBICOM32State *s);
 void do_interrupt(CPUUBICOM32State *env);
 const struct ubicom32_board_t *cpu_ubicom32_find_by_name(const char *cpu_model);
-void ubicom32_ocp_init (CPUUBICOM32State *env, const struct ubicom32_board_t *def);
 void ubicom32_raise_interrupt(uint32_t int_num);
 void generate_trap(CPUUBICOM32State *env, uint32_t thread_no, uint32_t trap_no);
 unsigned int ubicom32_gdb_index_to_address(CPUUBICOM32State *env, int n);
@@ -224,6 +223,7 @@ uint32_t tlb_check(CPUUBICOM32State *env, uint32_t *vpn, uint32_t *asid, uint32_
 void create_fault(uint32_t tnum, uint32_t vpn, uint32_t asid, uint32_t type, 
 		  uint32_t slot, uint32_t dtlb);
 const struct ubicom32_board_t *ubicom32_find_board_by_name(const char *name);
+void ubicom32_cpu_reset_global (void);
 
 static inline uint32_t ubicom32_range_check(uint32_t low, uint32_t size, uint32_t address) 
 {
@@ -259,6 +259,7 @@ extern struct ubicom32_valid_insn_t ubicom32_valid_insn[];
 #define cpu_gen_code cpu_ubicom32_gen_code
 #define cpu_signal_handler cpu_ubicom32_signal_handler
 #define cpu_list ubicom32_cpu_list
+#define cpu_has_work ubicom32_cpu_has_work
 
 int cpu_ubicom32_handle_mmu_fault(CPUUBICOM32State *env, target_ulong address, int rw,
                               int mmu_idx, int is_softmmu);
@@ -270,11 +271,6 @@ void ubicom32_cpu_list(FILE *f, int (*cpu_fprintf)(FILE *f, const char *fmt, ...
 static inline int cpu_mmu_index(CPUUBICOM32State *env)
 {
     return 0;
-}
-
-static inline bool cpu_has_work(CPUUBICOM32State *env)
-{
-    return true;
 }
 
 #include "exec-all.h"

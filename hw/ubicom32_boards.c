@@ -71,18 +71,93 @@ static void load_kernel (CPUUBICOM32State *env)
 }
 static void main_cpu_reset(void *opaque)
 {
-    CPUState *env = (CPUState *)opaque;
-
-    cpu_reset(env);
 /* FIXME -- anything else needed to reset cpu? */
-    // env->halted = 0;
+    cpu_reset((CPUState *)opaque);
 }
 
 static void secondary_cpu_reset(void *opaque)
 {
+    UBICOM32CPU *cpu = (UBICOM32CPU *) opaque;
+    CPUUBICOM32State *env = &cpu->env;
+
     main_cpu_reset(opaque);
+    env->stopped = 1;
+    env->halted = 1;
 }
 
+static int ubicom32_set_mapfile (QemuOpts *opts, void *opaque)
+{
+    const char *str;
+
+    if ((str = qemu_opt_get (opts, "name"))) ubicom32_board_config.name = str;
+    if ((str = qemu_opt_get (opts, "cpu_name"))) ubicom32_board_config.cpu_name = str;
+    ubicom32_board_config.chip_id = qemu_opt_get_number (opts, "chip_id",
+							 ubicom32_board_config.chip_id);
+    ubicom32_board_config.hrt0_base = qemu_opt_get_number (opts, "hrt0_base",
+							   ubicom32_board_config.hrt0_base);
+    ubicom32_board_config.hrt1_base = qemu_opt_get_number (opts, "hrt1_base",
+							   ubicom32_board_config.hrt1_base);
+    ubicom32_board_config.nrt_base = qemu_opt_get_number (opts, "nrt_base",
+							  ubicom32_board_config.nrt_base);
+    ubicom32_board_config.flash_base = qemu_opt_get_number (opts, "flash_base",
+							    ubicom32_board_config.flash_base);
+    ubicom32_board_config.flash_size = qemu_opt_get_number (opts, "flash_size",
+							    ubicom32_board_config.flash_size);
+    ubicom32_board_config.ocm_base = qemu_opt_get_number (opts, "ocm_base",
+							  ubicom32_board_config.ocm_base);
+    ubicom32_board_config.ocm_size = qemu_opt_get_number (opts, "ocm_size",
+							  ubicom32_board_config.ocm_size);
+    ubicom32_board_config.ddr_base = qemu_opt_get_number (opts, "ddr_base",
+							  ubicom32_board_config.ddr_base);
+    ubicom32_board_config.ddr_size = qemu_opt_get_number (opts, "ddr_size",
+							  ubicom32_board_config.ddr_size);
+    ubicom32_board_config.ocp_base = qemu_opt_get_number (opts, "ocp_base",
+							  ubicom32_board_config.ocp_base);
+    ubicom32_board_config.ocp_size = qemu_opt_get_number (opts, "ocp_size",
+							  ubicom32_board_config.ocp_size);
+    ubicom32_board_config.io_base = qemu_opt_get_number (opts, "io_base",
+							 ubicom32_board_config.io_base);
+    ubicom32_board_config.io_size = qemu_opt_get_number (opts, "io_size",
+							 ubicom32_board_config.io_size);
+    ubicom32_board_config.ether_base = qemu_opt_get_number (opts, "ether_base",
+							    ubicom32_board_config.ether_base);
+    ubicom32_board_config.ether_size = qemu_opt_get_number (opts, "ether_size",
+							    ubicom32_board_config.ether_size);
+    ubicom32_board_config.timer_offset = qemu_opt_get_number (opts, "timer_offset",
+							      ubicom32_board_config.timer_offset);
+    ubicom32_board_config.mailbox_offset = qemu_opt_get_number (opts, "mailbox_offset",
+							        ubicom32_board_config.mailbox_offset);
+    ubicom32_board_config.mmu_offset = qemu_opt_get_number (opts, "mmu_offset",
+							    ubicom32_board_config.mmu_offset);
+    ubicom32_board_config.pll_offset = qemu_opt_get_number (opts, "pll_offset",
+							    ubicom32_board_config.pll_offset);
+    ubicom32_board_config.num_threads = qemu_opt_get_number (opts, "num_threads",
+							     ubicom32_board_config.num_threads);
+    ubicom32_board_config.num_timers = qemu_opt_get_number (opts, "num_timers",
+							    ubicom32_board_config.num_timers);
+    ubicom32_board_config.num_interrupts = qemu_opt_get_number (opts, "num_interrupts",
+							        ubicom32_board_config.num_interrupts);
+    ubicom32_board_config.has_mmu = qemu_opt_get_number (opts, "has_mmu",
+							 ubicom32_board_config.has_mmu);
+    ubicom32_board_config.mapped_base = qemu_opt_get_number (opts, "mapped_base",
+							     ubicom32_board_config.mapped_base);
+    ubicom32_board_config.mapped_size = qemu_opt_get_number (opts, "mapped_size",
+							    ubicom32_board_config.mapped_size);
+    ubicom32_board_config.reset_vector = qemu_opt_get_number (opts, "reset_vector",
+							      ubicom32_board_config.reset_vector);
+    return 0;
+}
+
+static uint32_t *find_valid_insn (const char *cpu_name)
+{
+    struct ubicom32_valid_insn_t *valid;
+
+    for (valid = ubicom32_valid_insn; valid->name; valid++) {
+        if (strcmp (cpu_name, valid->name) == 0)
+	    return valid->valid_insn;
+        }
+    return NULL;
+}
 
 static
 void ubicom32_board_common_init (ram_addr_t ram_size,
@@ -102,6 +177,18 @@ void ubicom32_board_common_init (ram_addr_t ram_size,
     char *filename;
     int bios_size;
 
+    if (qemu_opts_foreach(qemu_find_opts("mapfile"),
+			  ubicom32_set_mapfile, NULL, 0))
+        exit(1);
+
+    ubicom32_board_config.valid_insn = find_valid_insn (def->cpu_name);
+    if (!ubicom32_board_config.valid_insn) {
+        printf ("Invalid Ubicom32 processor version %s\n", def->cpu_name);
+        exit(1);
+    }
+
+    ubicom32_cpu_reset_global ();
+
     for (i=0; i < def->num_threads; i++) {
 	cpu = cpu_ubicom32_init(def->cpu_name);
 
@@ -118,7 +205,7 @@ void ubicom32_board_common_init (ram_addr_t ram_size,
 	    qemu_register_reset(main_cpu_reset, cpu);
 	} else {
 	    qemu_register_reset(secondary_cpu_reset, cpu);
-	    env->halted = 1;
+	    env->stopped = 1;
 	}
     }
 
@@ -138,7 +225,7 @@ void ubicom32_board_common_init (ram_addr_t ram_size,
      * Get the off chip peripherals allocated and initialized.
      */
     
-    ubicom32_ocp_init(env, def);
+    ubicom32_ocp_init(address_space_mem, env, def);
     
     /* load the BIOS image. */
     if (bios_name) {

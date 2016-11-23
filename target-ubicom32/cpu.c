@@ -34,6 +34,54 @@ static void init_globals(uint32_t *ptr, uint32_t init_val, uint32_t num_regs)
     }
 }
 
+/* Reset Ubicom32 global data.  */
+
+void ubicom32_cpu_reset_global ()
+{
+    if (qemu_loglevel_mask(CPU_LOG_RESET)) {
+	qemu_log("CPU Reset Global\n");
+    }
+
+    /*
+     * Set up mt_en, mt_active, mt_hpri, mt_dbg_active
+     */
+    ubicom32_global_registers[0x4e - 0x40] = 0x1;
+    ubicom32_global_registers[0x53 - 0x40] = 0x1;
+    ubicom32_global_registers[0x54 - 0x40] = 0x1;
+    ubicom32_global_registers[0x51 - 0x40] = 0x1;
+
+    /*
+     * Reset i_rangeX_hi registers to 0xfffffffc
+     */
+    init_globals(&ubicom32_global_registers[0x80 - 0x40], 0xfffffffc, 8);
+
+    /*
+     * Reset i_rangeX_en to 0xfff
+     */
+    init_globals(&ubicom32_global_registers[0x90 - 0x40], 0xfff, 8);
+
+    /*
+     * Reset d_rangeX_hi registers to 0xfffffffc
+     */
+    init_globals(&ubicom32_global_registers[0x98 - 0x40], 0xfffffffc, 8);
+
+    /*
+     * Reset d_rangeX_en to 0xfff
+     */
+    init_globals(&ubicom32_global_registers[0xa8 - 0x40], 0xfff, 8);
+
+    /*
+     * Reset i_rangeX_user_en to 0xfff
+     */
+    init_globals(&ubicom32_global_registers[0xb0 - 0x40], 0xfff, 8);
+
+    /*
+     * Reset d_rangeX_user_en to 0xfff
+     */
+    init_globals(&ubicom32_global_registers[0xb8 - 0x40], 0xfff, 8);
+}
+
+
 /* CPUClass::reset() */
 
 static void ubicom32_cpu_reset (CPUState *s)
@@ -55,7 +103,6 @@ static void ubicom32_cpu_reset (CPUState *s)
      */
     env->thread_regs[0x2e] = env->cpu_index << 2;
 
-#if 1
 /* FIXME */
     /*
      * Set pc to flash_base
@@ -70,6 +117,7 @@ static void ubicom32_cpu_reset (CPUState *s)
     /*
      * Setup cc_sr_index;
      */
+/* FIXME: Is this the correct chip ID? */
     if (env->def->chip_id == 0x00030002) {
 	/*
 	 * 7k. CSR is the cc reg.
@@ -81,47 +129,6 @@ static void ubicom32_cpu_reset (CPUState *s)
 	 */
 	env->cc_sr_index = 0x39;
     }
-#else
-    printf ("Ubicom32 CPU not completely reset\n");
-#endif
-
-    /*
-     * Set up mt_en, mt_active, mt_hpri, mt_dbg_active
-     */
-    env->global_regs[0x4e - 0x40] = 0x1;
-    env->global_regs[0x53 - 0x40] = 0x1;
-    env->global_regs[0x54 - 0x40] = 0x1;
-    env->global_regs[0x51 - 0x40] = 0x1;
-
-    /*
-     * Reset i_rangeX_hi registers to 0xfffffffc
-     */
-    init_globals(&env->global_regs[0x80 - 0x40], 0xfffffffc, 8);
-
-    /*
-     * Reset i_rangeX_en to 0xfff
-     */
-    init_globals(&env->global_regs[0x90 - 0x40], 0xfff, 8);
-
-    /*
-     * Reset d_rangeX_hi registers to 0xfffffffc
-     */
-    init_globals(&env->global_regs[0x98 - 0x40], 0xfffffffc, 8);
-
-    /*
-     * Reset d_rangeX_en to 0xfff
-     */
-    init_globals(&env->global_regs[0xa8 - 0x40], 0xfff, 8);
-
-    /*
-     * Reset i_rangeX_user_en to 0xfff
-     */
-    init_globals(&env->global_regs[0xb0 - 0x40], 0xfff, 8);
-
-    /*
-     * Reset d_rangeX_user_en to 0xfff
-     */
-    init_globals(&env->global_regs[0xb8 - 0x40], 0xfff, 8);
 }
 
 #if 0
@@ -162,7 +169,15 @@ static void ubicom32_cpu_initfn(Object *obj)
 }
 
 /* CPU models */
+/* FIXME -- Add processor specific features. */
 static void ubicom32v5_initfn(Object *obj)
+{
+    //UBICOM32CPU *cpu = UBICOM32_CPU(obj);
+
+    /* set_feature(cpu, UBICOM32_FEATURE_XXXX); */
+}
+
+static void ubicom32v6_initfn(Object *obj)
 {
     //UBICOM32CPU *cpu = UBICOM32_CPU(obj);
 
@@ -176,6 +191,7 @@ typedef struct UBICOM32CPUInfo {
 
 static const UBICOM32CPUInfo ubicom32_cpus[] = {
     { .name = "ubicom32v5",  .initfn = ubicom32v5_initfn },
+    { .name = "ubicom32v6",  .initfn = ubicom32v6_initfn },
 };
 
 static void ubicom32_cpu_class_init(ObjectClass *oc, void *data)
@@ -220,80 +236,6 @@ static void ubicom32_cpu_register_types(void)
     }
 }
 
-static uint32_t *find_valid_insn (const char *cpu_name)
-{
-    struct ubicom32_valid_insn_t *valid;
-
-    for (valid = ubicom32_valid_insn; valid->name; valid++) {
-        if (strcmp (cpu_name, valid->name) == 0)
-	    return valid->valid_insn;
-        }
-    return NULL;
-}
-
-static int ubicom32_set_mapfile (QemuOpts *opts, void *opaque)
-{
-    const char *str;
-
-    if ((str = qemu_opt_get (opts, "name"))) ubicom32_board_config.name = str;
-    if ((str = qemu_opt_get (opts, "cpu_name"))) ubicom32_board_config.cpu_name = str;
-    ubicom32_board_config.chip_id = qemu_opt_get_number (opts, "chip_id",
-							 ubicom32_board_config.chip_id);
-    ubicom32_board_config.hrt0_base = qemu_opt_get_number (opts, "hrt0_base",
-							   ubicom32_board_config.hrt0_base);
-    ubicom32_board_config.hrt1_base = qemu_opt_get_number (opts, "hrt1_base",
-							   ubicom32_board_config.hrt1_base);
-    ubicom32_board_config.nrt_base = qemu_opt_get_number (opts, "nrt_base",
-							  ubicom32_board_config.nrt_base);
-    ubicom32_board_config.flash_base = qemu_opt_get_number (opts, "flash_base",
-							    ubicom32_board_config.flash_base);
-    ubicom32_board_config.flash_size = qemu_opt_get_number (opts, "flash_size",
-							    ubicom32_board_config.flash_size);
-    ubicom32_board_config.ocm_base = qemu_opt_get_number (opts, "ocm_base",
-							  ubicom32_board_config.ocm_base);
-    ubicom32_board_config.ocm_size = qemu_opt_get_number (opts, "ocm_size",
-							  ubicom32_board_config.ocm_size);
-    ubicom32_board_config.ddr_base = qemu_opt_get_number (opts, "ddr_base",
-							  ubicom32_board_config.ddr_base);
-    ubicom32_board_config.ddr_size = qemu_opt_get_number (opts, "ddr_size",
-							  ubicom32_board_config.ddr_size);
-    ubicom32_board_config.ocp_base = qemu_opt_get_number (opts, "ocp_base",
-							  ubicom32_board_config.ocp_base);
-    ubicom32_board_config.ocp_size = qemu_opt_get_number (opts, "ocp_size",
-							  ubicom32_board_config.ocp_size);
-    ubicom32_board_config.io_base = qemu_opt_get_number (opts, "io_base",
-							 ubicom32_board_config.io_base);
-    ubicom32_board_config.io_size = qemu_opt_get_number (opts, "io_size",
-							 ubicom32_board_config.io_size);
-    ubicom32_board_config.ether_base = qemu_opt_get_number (opts, "ether_base",
-							    ubicom32_board_config.ether_base);
-    ubicom32_board_config.ether_size = qemu_opt_get_number (opts, "ether_size",
-							    ubicom32_board_config.ether_size);
-    ubicom32_board_config.timer_offset = qemu_opt_get_number (opts, "timer_offset",
-							      ubicom32_board_config.timer_offset);
-    ubicom32_board_config.mailbox_offset = qemu_opt_get_number (opts, "mailbox_offset",
-							        ubicom32_board_config.mailbox_offset);
-    ubicom32_board_config.mmu_offset = qemu_opt_get_number (opts, "mmu_offset",
-							    ubicom32_board_config.mmu_offset);
-    ubicom32_board_config.pll_offset = qemu_opt_get_number (opts, "pll_offset",
-							    ubicom32_board_config.pll_offset);
-    ubicom32_board_config.num_threads = qemu_opt_get_number (opts, "num_threads",
-							     ubicom32_board_config.num_threads);
-    ubicom32_board_config.num_timers = qemu_opt_get_number (opts, "num_timers",
-							    ubicom32_board_config.num_timers);
-    ubicom32_board_config.num_interrupts = qemu_opt_get_number (opts, "num_interrupts",
-							        ubicom32_board_config.num_interrupts);
-    ubicom32_board_config.has_mmu = qemu_opt_get_number (opts, "has_mmu",
-							 ubicom32_board_config.has_mmu);
-    ubicom32_board_config.mapped_base = qemu_opt_get_number (opts, "mapped_base",
-							     ubicom32_board_config.mapped_base);
-    ubicom32_board_config.mapped_size = qemu_opt_get_number (opts, "mapped_size",
-							    ubicom32_board_config.mapped_size);
-    ubicom32_board_config.reset_vector = qemu_opt_get_number (opts, "reset_vector",
-							      ubicom32_board_config.reset_vector);
-    return 0;
-}
-
 UBICOM32CPU *cpu_ubicom32_init(const char *cpu_name)
 {
     UBICOM32CPU *cpu;
@@ -305,15 +247,6 @@ UBICOM32CPU *cpu_ubicom32_init(const char *cpu_name)
     cpu = UBICOM32_CPU(object_new(cpu_name));
     cpu->env.cpu_model_str = cpu_name;
 
-    if (qemu_opts_foreach(qemu_find_opts("mapfile"),
-			  ubicom32_set_mapfile, NULL, 0))
-        exit(1);
-
-    ubicom32_board_config.valid_insn = find_valid_insn (ubicom32_board_config.cpu_name);
-    if (!ubicom32_board_config.valid_insn) {
-        printf ("Invalid Ubicom32 processor version %s\n", cpu_name);
-        exit(1);
-    }
     cpu->env.def = &ubicom32_board_config;
 
     /* Point to global registers. */
@@ -341,6 +274,14 @@ UBICOM32CPU *cpu_ubicom32_init(const char *cpu_name)
 
     return cpu;
 }
+
+bool ubicom32_cpu_has_work(CPUUBICOM32State *env)
+{
+    printf ("ubicom32_cpu_has_work: cpu_index = %d, MT_EN = %d\n", env->cpu_index, 
+    ubicom32_global_registers[0x53 - 0x40]);
+    return (ubicom32_global_registers[0x53 - 0x40] << env->cpu_index) == 1;
+}
+
 
 #if 0
 /* Originally from translate.c */
