@@ -69,9 +69,9 @@
 //#define DEBUG_UNASSIGNED
 
 /* make various TB consistency checks */
-//#define DEBUG_TB_CHECK
+#define DEBUG_TB_CHECK
 
-//#define DEBUG_IOPORT
+#define DEBUG_IOPORT
 //#define DEBUG_SUBPAGE
 
 #if !defined(CONFIG_USER_ONLY)
@@ -492,7 +492,7 @@ bool memory_region_is_unassigned(MemoryRegion *mr)
 {
     return mr != &io_mem_ram && mr != &io_mem_rom
         && mr != &io_mem_notdirty && !mr->rom_device
-        && mr != &io_mem_watch;
+        && mr != &io_mem_watch && !memory_region_is_tlmu_ramd(mr);
 }
 
 #define mmap_lock() do { } while(0)
@@ -1851,6 +1851,54 @@ static void tlb_reset_dirty_range_all(ram_addr_t start, ram_addr_t end,
 
 }
 
+/* TLM helper to map phys address into ram host ptr.  */
+void *qemu_map_paddr_to_host(target_phys_addr_t *paddr_p, int *len)
+{
+#if 0
+    TLM_RAMBlock *tlm_rb;
+    target_phys_addr_t paddr = *paddr_p;
+    PhysPageDesc *p;
+    unsigned long pd;
+    char *host, *host_base = NULL;
+    size_t offset;
+
+    p = phys_page_find(paddr >> TARGET_PAGE_BITS);
+    if (!p) {
+       return NULL;
+    }
+
+    pd = p->phys_offset;
+    if ((pd & ~TARGET_PAGE_MASK) <= IO_MEM_ROM) {
+        ram_addr_t blen;
+
+        /* FIXME: Simplify!!!  */
+        host = qemu_get_ram_ptr(pd & TARGET_PAGE_MASK);
+        host += paddr & ~TARGET_PAGE_MASK;
+        host_base = qemu_ram_ptr_size(pd & TARGET_PAGE_MASK, &blen);
+        if (!host_base) {
+            return NULL;
+        }
+
+        offset = host - host_base;
+        *paddr_p = paddr - offset;
+        if (len) {
+            *len = blen;
+        }
+
+        tlm_rb = qemu_get_ram_tlmblock(pd & TARGET_PAGE_MASK);
+        if (tlm_rb) {
+            /* I assume we should try to bridge the DMI request from here?  */
+            host_base = NULL;
+        }
+    }
+#else
+    char * host_base;
+    host_base = *paddr_p;
+#endif
+    return host_base;
+}
+
+
 /* Note: start and end must be within the same ram block.  */
 void cpu_physical_memory_reset_dirty(ram_addr_t start, ram_addr_t end,
                                      int dirty_flags)
@@ -1887,7 +1935,7 @@ target_phys_addr_t memory_region_section_get_iotlb(CPUArchState *env,
     target_phys_addr_t iotlb;
     CPUWatchpoint *wp;
 
-    if (memory_region_is_ram(section->mr)) {
+    if (memory_region_is_ram(section->mr) && !memory_region_is_tlmu_ramd(section->mr)) {
         /* Normal RAM.  */
         iotlb = (memory_region_get_ram_addr(section->mr) & TARGET_PAGE_MASK)
             + memory_region_section_addr(section, paddr);
@@ -3415,7 +3463,7 @@ int cpu_memory_rw_debug(CPUArchState *env, target_ulong addr,
 }
 
 #else
-void cpu_physical_memory_rw(target_phys_addr_t addr, uint8_t *buf,
+int cpu_physical_memory_rw(target_phys_addr_t addr, uint8_t *buf,
                             int len, int is_write)
 {
     int l;
@@ -3423,6 +3471,7 @@ void cpu_physical_memory_rw(target_phys_addr_t addr, uint8_t *buf,
     uint32_t val;
     target_phys_addr_t page;
     MemoryRegionSection *section;
+    int is_ram = 0;
 
     while (len > 0) {
         page = addr & TARGET_PAGE_MASK;
@@ -3504,6 +3553,15 @@ void cpu_physical_memory_rw(target_phys_addr_t addr, uint8_t *buf,
         buf += l;
         addr += l;
     }
+    /* FIXME -- is_ram never modified.  */
+    return is_ram;
+}
+
+/* FIXME - debug not implemented */
+void cpu_physical_memory_rw_debug(target_phys_addr_t addr, uint8_t *buf,
+                            int len, int is_write)
+{
+    cpu_physical_memory_rw(addr, buf, len, is_write);
 }
 
 /* used for ROM loading : can write in RAM and ROM */

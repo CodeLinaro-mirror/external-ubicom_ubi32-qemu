@@ -78,11 +78,19 @@ static inline DATA_TYPE glue(io_read, SUFFIX)(ENV_PARAM
     DATA_TYPE res;
     MemoryRegion *mr = iotlb_to_region(physaddr);
 
+#if 0
+/*MJE*/  printf ("softmmu io_read:  physaddr = 0x%llx, addr = 0x%llx\n", (unsigned long long)physaddr, (unsigned long long)addr);
+#endif
+
     physaddr = (physaddr & TARGET_PAGE_MASK) + addr;
+#if 0
+/*MJE*/  printf ("softmmu io_read[2]:  physaddr = 0x%llx, TARGET_PAGE_MASK = 0x%llx\n", (unsigned long long)physaddr, (unsigned long long)TARGET_PAGE_MASK);
+#endif
     env->mem_io_pc = retaddr;
     if (mr != &io_mem_ram && mr != &io_mem_rom
         && mr != &io_mem_unassigned
         && mr != &io_mem_notdirty
+        && !memory_region_is_tlmu_ramd(mr)
             && !can_do_io(env)) {
         cpu_io_recompile(env, retaddr);
     }
@@ -126,6 +134,9 @@ glue(glue(glue(HELPER_PREFIX, ld), SUFFIX), MMUSUFFIX)(ENV_PARAM
                 goto do_unaligned_access;
             retaddr = GETPC();
             ioaddr = env->iotlb[mmu_idx][index];
+#if 0
+/*MJE*/  printf ("softmmu helper_ld: ioaddr = 0x%llx, addr = 0x%llx\n", (unsigned long long)ioaddr, (unsigned long long)addr);
+#endif
             res = glue(io_read, SUFFIX)(ENV_VAR ioaddr, addr, retaddr);
         } else if (((addr & ~TARGET_PAGE_MASK) + DATA_SIZE - 1) >= TARGET_PAGE_SIZE) {
             /* slow unaligned access (it spans two pages or IO) */
@@ -234,6 +245,7 @@ static inline void glue(io_write, SUFFIX)(ENV_PARAM
     if (mr != &io_mem_ram && mr != &io_mem_rom
         && mr != &io_mem_unassigned
         && mr != &io_mem_notdirty
+        && !memory_region_is_tlmu_ramd(mr)
             && !can_do_io(env)) {
         cpu_io_recompile(env, retaddr);
     }

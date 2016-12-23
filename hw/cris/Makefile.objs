@@ -3,6 +3,9 @@ obj-y = cris_pic_cpu.o
 obj-y += cris-boot.o
 obj-y += axis_dev88.o
 
+obj-y += tlm_mach.o
+obj-y += tlm_mem.o
+
 # IO blocks
 obj-y += etraxfs_dma.o
 obj-y += etraxfs_pic.o
