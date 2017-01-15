@@ -28,6 +28,7 @@
 #include "disas.h"
 #include "tcg-op.h"
 #include "qemu-log.h"
+#include "qemu-debug.h"
 
 #include "helper.h"
 #define GEN_HELPER 1
@@ -6535,6 +6536,7 @@ static void disas_arm_insn(CPUARMState * env, DisasContext *s)
     TCGv_i64 tmp64;
 
     insn = arm_ldl_code(s->pc, s->bswap_code);
+        if (qemu_debug & DEBUG_TRANSLATE) printf ("disas_arm_insn: %8.8x: %8.8x\n", s->pc, insn);
     s->pc += 4;
 
     /* M variants do not implement ARM mode.  */

@@ -3463,8 +3463,8 @@ int cpu_memory_rw_debug(CPUArchState *env, target_ulong addr,
 }
 
 #else
-int cpu_physical_memory_rw(target_phys_addr_t addr, uint8_t *buf,
-                            int len, int is_write)
+static int cpu_physical_memory_rw_internal(target_phys_addr_t addr, uint8_t *buf,
+                            int len, int is_write, int is_debug)
 {
     int l;
     uint8_t *ptr;
@@ -3479,6 +3479,9 @@ int cpu_physical_memory_rw(target_phys_addr_t addr, uint8_t *buf,
         if (l > len)
             l = len;
         section = phys_page_find(page >> TARGET_PAGE_BITS);
+	if (is_debug && memory_region_is_tlmu_ramd(section->mr)){
+	   ++section->mr->ops;
+        }//change ops to debug one
 
         if (is_write) {
             if (!memory_region_is_ram(section->mr)) {
@@ -3552,16 +3555,25 @@ int cpu_physical_memory_rw(target_phys_addr_t addr, uint8_t *buf,
         len -= l;
         buf += l;
         addr += l;
+	if (is_debug && memory_region_is_tlmu_ramd(section->mr)){
+	   --section->mr->ops;
+        }//change ops to normal one
     }
     /* FIXME -- is_ram never modified.  */
     return is_ram;
+}
+
+int cpu_physical_memory_rw(target_phys_addr_t addr, uint8_t *buf,
+                            int len, int is_write)
+{
+    cpu_physical_memory_rw_internal(addr, *buf, len, is_write, 0);
 }
 
 /* FIXME - debug not implemented */
 void cpu_physical_memory_rw_debug(target_phys_addr_t addr, uint8_t *buf,
                             int len, int is_write)
 {
-    cpu_physical_memory_rw(addr, buf, len, is_write);
+    cpu_physical_memory_rw_internal(addr, buf, len, is_write, 1);
 }
 
 /* used for ROM loading : can write in RAM and ROM */
