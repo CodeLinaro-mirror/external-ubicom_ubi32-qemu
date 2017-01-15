@@ -3484,7 +3484,7 @@ static int cpu_physical_memory_rw_internal(target_phys_addr_t addr, uint8_t *buf
         }//change ops to debug one
 
         if (is_write) {
-            if (!memory_region_is_ram(section->mr)) {
+            if (!memory_region_is_ram(section->mr) || memory_region_is_tlmu_ramd(section->mr)) {
                 target_phys_addr_t addr1;
                 addr1 = memory_region_section_addr(section, addr);
                 /* XXX: could force cpu_single_env to NULL to avoid
@@ -3523,7 +3523,8 @@ static int cpu_physical_memory_rw_internal(target_phys_addr_t addr, uint8_t *buf
             }
         } else {
             if (!(memory_region_is_ram(section->mr) ||
-                  memory_region_is_romd(section->mr))) {
+                  memory_region_is_romd(section->mr)) ||
+                    memory_region_is_tlmu_ramd(section->mr)) {
                 target_phys_addr_t addr1;
                 /* I/O case */
                 addr1 = memory_region_section_addr(section, addr);
@@ -3593,16 +3594,32 @@ void cpu_physical_memory_write_rom(target_phys_addr_t addr,
         section = phys_page_find(page >> TARGET_PAGE_BITS);
 
         if (!(memory_region_is_ram(section->mr) ||
+	      memory_region_is_tlmu_ramd(section->mr) ||
               memory_region_is_romd(section->mr))) {
             /* do nothing */
         } else {
-            unsigned long addr1;
-            addr1 = memory_region_get_ram_addr(section->mr)
-                + memory_region_section_addr(section, addr);
-            /* ROM/RAM case */
-            ptr = qemu_get_ram_ptr(addr1);
-            memcpy(ptr, buf, l);
-            qemu_put_ram_ptr(ptr);
+            if(memory_region_is_tlmu_ramd(section->mr)){
+                if(section->offset_within_address_space <= addr
+                        && (addr + len) < (section->offset_within_address_space + section->size)){
+                    cpu_physical_memory_rw_debug(addr, (uint8_t *)buf, len, 1);// buf is treated read-only in cpu_physical_memory_rw_debug()
+                }
+                else{
+                    fprintf(stderr, "boot code must be stored in 1 memory region section\n");
+                    fprintf(stderr, "start:0x%08llX len:0x%X section start:0x%08llX size:0x%llX\n",
+                            (long long) addr, len,
+                            (long long) section->offset_within_address_space, (long long)section->size
+                            );
+                    abort();
+                }
+            } else {
+                unsigned long addr1;
+                addr1 = memory_region_get_ram_addr(section->mr)
+                    + memory_region_section_addr(section, addr);
+                /* ROM/RAM case */
+                ptr = qemu_get_ram_ptr(addr1);
+                memcpy(ptr, buf, l);
+                qemu_put_ram_ptr(ptr);
+           }
         }
         len -= l;
         buf += l;
@@ -3761,7 +3778,7 @@ static inline uint32_t ldl_phys_internal(target_phys_addr_t addr,
 
     section = phys_page_find(addr >> TARGET_PAGE_BITS);
 
-    if (!(memory_region_is_ram(section->mr) ||
+    if (memory_region_is_tlmu_ramd(section->mr) || !(memory_region_is_ram(section->mr) ||
           memory_region_is_romd(section->mr))) {
         /* I/O case */
         addr = memory_region_section_addr(section, addr);
