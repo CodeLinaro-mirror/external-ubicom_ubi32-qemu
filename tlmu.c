@@ -82,6 +82,11 @@ static int64_t tlmu_timers_run(int64_t current_ns)
 		}
 		t = t->next;
 	}
+
+	if(next_deadline == INT64_MAX) { //no timers found
+		next_deadline = current_ns + default_next_timer_check_ns;
+	}
+
 	return next_deadline;
 }
 
@@ -306,6 +311,9 @@ int tlmu_load(struct tlmu *q, const char *soname)
 	sobasename = basename(socopy);
 
 	n = asprintf(&libname, ".tlmu/%s-%s", sobasename, q->name);
+	if (n < 0)
+		return 1;
+
 	copylib(soname, libname);
 
 	q->dl_handle = dlopen(libname, RTLD_LOCAL | RTLD_DEEPBIND | RTLD_NOW);
