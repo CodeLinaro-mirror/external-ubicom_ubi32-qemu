@@ -38,7 +38,9 @@ class tlmu_sc
 public:
 	enum {
 		TRACING_OFF	= 0,
-		TRACING_ON	= 1
+		TRACING_EXEC	= 1,
+		TRACING_PROF	= 2,
+		TRACING_COV	= 4
 	};
 
 	tlm_utils::simple_initiator_socket<tlmu_sc> from_tlmu_sk;
@@ -55,14 +57,16 @@ public:
 		 int tracing,
 		 const char *gdb_conn,
 		 int boot_state,
-		 uint64_t sync_period_ns);
+		 int64_t sync_period_ns=-1);
 
 	void map_ram(const char *name, uint64_t base, uint64_t size, int rw);
 	void set_image_load_params(uint64_t base, uint64_t size);
 	void append_arg(const char *newarg);
+	void gdb(const char *gdb_conn, bool wait_for_gdb_at_start=true);
 
 	void wake(void);
 	void sleep(void);
+	void reset(void);
 
 private:
 	tlm_utils::tlm_quantumkeeper m_qk;
@@ -74,7 +78,10 @@ private:
 	int tracing;
 	const char *gdb_conn;
 	const char *bootsel;
+	bool use_global_quantum;  // set sync_period to global quantum
 	struct tlmu q;
+	bool is_running;
+	sc_core::sc_event start;
 
 	virtual void invalidate_direct_mem_ptr(sc_dt::uint64 start_range,
 					sc_dt::uint64 end_range);
@@ -86,6 +93,8 @@ private:
 	virtual unsigned int to_tlmu_transport_dbg(tlm::tlm_generic_payload& trans);
 	virtual void irq_b_transport(tlm::tlm_generic_payload& trans, sc_time& delay);
 	virtual unsigned int irq_transport_dbg(tlm::tlm_generic_payload& trans);
+	void wait_started();
+	void start_of_simulation(void);
 	void process(void);
 	void sync_time(int64_t tlmu_time_ns);
 	void get_dmi_ptr(uint64_t addr, struct tlmu_dmi *dmi);
