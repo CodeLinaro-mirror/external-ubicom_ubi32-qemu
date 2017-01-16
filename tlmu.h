@@ -85,7 +85,7 @@ struct tlmu
 	void (**tlm_get_dmi_ptr_cb)(void *o, uint64_t addr,
 					struct tlmu_dmi *dmi);
 	int (*tlm_get_dmi_ptr)(struct tlmu_dmi *dmi);
-    void (*qemu_system_shutdown_request)(void);
+        void (*qemu_system_shutdown_request)(void);
 };
 
 /*
