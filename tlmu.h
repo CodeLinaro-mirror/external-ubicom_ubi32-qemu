@@ -20,6 +20,8 @@
  * THE SOFTWARE.
  */
 
+#ifndef TLMU_TLMU_H
+#define TLMU_TLMU_H
 #include <setjmp.h>
 
 #define TLMU_BASE_QEMU_MAJOR_VER 1
@@ -29,7 +31,9 @@
 
 
 #include "tlmu-qemuif.h"
-
+#ifdef __cplusplus
+extern "C"{
+#endif
 struct tlmu_timer {
 	int64_t expire_time;
 	int pending;
@@ -44,7 +48,6 @@ struct tlmu_timer {
 struct tlmu
 {
 	const char *name;
-	jmp_buf top;
 
 	/* We only need one timer per instance.  */
 	struct tlmu_timer timer;
@@ -58,7 +61,7 @@ struct tlmu
 	    int argc, const char **argv, char **envp);
 
 	void (*tlm_map_ram)(const char *name,
-			    uint64_t addr, uint64_t size, int rw);
+			    uint64_t addr, uint64_t size, int rw, int try_turbo_mode);
 	void **tlm_opaque;
 	void **tlm_timer_opaque;
 	uint64_t *tlm_image_load_base;
@@ -82,6 +85,7 @@ struct tlmu
 	void (**tlm_get_dmi_ptr_cb)(void *o, uint64_t addr,
 					struct tlmu_dmi *dmi);
 	int (*tlm_get_dmi_ptr)(struct tlmu_dmi *dmi);
+    void (*qemu_system_shutdown_request)(void);
 };
 
 /*
@@ -178,6 +182,19 @@ void tlmu_set_timer_start_cb(struct tlmu *t, void *o,
 void tlmu_map_ram(struct tlmu *t, const char *name,
                 uint64_t addr, uint64_t size, int rw);
 /*
+ * Tell the TLMu instance that a given memory area is maps to RAM and can be accessed without timing annotation.
+ *
+ * t         - The TLMu instance
+ * name      - An name for the RAM
+ * addr      - Base address
+ * size      - Size of RAM
+ * rw        - Zero if ROM, one if writes are allowed.
+ */
+void tlmu_map_ram_nosync(struct tlmu *t, const char *name,
+                uint64_t addr, uint64_t size, int rw);
+
+
+/*
  * Set the per TLMu instance log filename.
  *
  * t         - The TLMu instance
@@ -193,3 +210,7 @@ static inline void tlmu_delete(struct tlmu *t)
 	/* FIXME.  */
 }
 
+#ifdef __cplusplus
+}
+#endif
+#endif
