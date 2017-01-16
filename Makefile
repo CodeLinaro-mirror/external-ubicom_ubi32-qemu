@@ -218,6 +218,9 @@ install-tlmu: libtlmu.a
 	for a in $(TARGET_DIRS); do $(MAKE) -C $$a install-tlmu; done
 	$(INSTALL) -D libtlmu.a $(DESTDIR)/lib/libtlmu.a
 	$(INSTALL) -D $(SRC_PATH)/tlmu.h $(DESTDIR)/include/tlmu/tlmu.h
+	$(INSTALL_DIR) $(DESTDIR)/../share/qemu
+	ln -s $(SRC_PATH)/pc-bios/keymaps $(DESTDIR)/../share/qemu/keymaps
+
 QEMULIBS=libhw32 libhw64 libuser libdis libdis-user
 
 clean:
