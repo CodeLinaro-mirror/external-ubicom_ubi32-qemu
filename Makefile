@@ -219,7 +219,7 @@ install-tlmu: libtlmu.a
 	$(INSTALL) -D libtlmu.a $(DESTDIR)/lib/libtlmu.a
 	$(INSTALL) -D $(SRC_PATH)/tlmu.h $(DESTDIR)/include/tlmu/tlmu.h
 	$(INSTALL_DIR) $(DESTDIR)/../share/qemu
-	ln -s $(SRC_PATH)/pc-bios/keymaps $(DESTDIR)/../share/qemu/keymaps
+	[ -e $(DESTDIR)/../share/qemu/keymaps ] || ln -s $(SRC_PATH)/pc-bios/keymaps $(DESTDIR)/../share/qemu/keymaps
 
 QEMULIBS=libhw32 libhw64 libuser libdis libdis-user
 
