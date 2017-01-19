@@ -1,3 +1,5 @@
 obj-y := ubicom32_boards.o 
+obj-y += tlm_mach.o
+obj-y += tlm_mem.o
 
 obj-y := $(addprefix ../,$(obj-y))
