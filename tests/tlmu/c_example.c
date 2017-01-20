@@ -165,7 +165,6 @@ int main(int argc, char **argv)
 	{"libtlmu-arm.so", "ARM", "arm926", "arm-guest/guest"},
 	{"libtlmu-cris.so", "CRIS", "crisv10", "cris-guest/guest"},
 	{"libtlmu-mipsel.so", "MIPS", "24Kc", "mipsel-guest/guest"},
-	{"libtlmu-or32.so", "OPENRISC", "or1200", "openrisc-guest/guest"},
 	{"libtlmu-ubicom32el.so", "UBICOM32", "ubicom32v6", "ubicom32el-guest/guest"},
 	{NULL, NULL, NULL, NULL}
 	};
