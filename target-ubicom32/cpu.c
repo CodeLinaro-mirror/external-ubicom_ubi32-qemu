@@ -236,10 +236,12 @@ static void ubicom32_cpu_register_types(void)
     }
 }
 
-UBICOM32CPU *cpu_ubicom32_init(const char *cpu_name)
+CPUUBICOM32State *cpu_ubicom32_init(const char *cpu_name)
 {
     UBICOM32CPU *cpu;
     static int tcg_inited = 0;
+
+    ubicom32_init_config ();
 
     if (!object_class_by_name(cpu_name)) {
         return NULL;
@@ -272,7 +274,7 @@ UBICOM32CPU *cpu_ubicom32_init(const char *cpu_name)
 	tcg_inited = 1;
     }
 
-    return cpu;
+    return &cpu->env;
 }
 
 bool ubicom32_cpu_has_work(CPUUBICOM32State *env)

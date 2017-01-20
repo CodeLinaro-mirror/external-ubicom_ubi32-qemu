@@ -204,7 +204,7 @@ enum {
 };
 
 void ubicom32_tcg_init(void);
-UBICOM32CPU *cpu_ubicom32_init(const char *cpu_name);
+CPUUBICOM32State *cpu_ubicom32_init(const char *cpu_name);
 int cpu_ubicom32_exec(CPUUBICOM32State *s);
 void cpu_ubicom32_close(CPUUBICOM32State *s);
 void do_interrupt(CPUUBICOM32State *env);
@@ -224,7 +224,7 @@ void create_fault(uint32_t tnum, uint32_t vpn, uint32_t asid, uint32_t type,
 		  uint32_t slot, uint32_t dtlb);
 const struct ubicom32_board_t *ubicom32_find_board_by_name(const char *name);
 void ubicom32_cpu_reset_global (void);
-
+extern void ubicom32_init_config (void);
 static inline uint32_t ubicom32_range_check(uint32_t low, uint32_t size, uint32_t address) 
 {
   /* Subtract low from address to avoid overflow. */

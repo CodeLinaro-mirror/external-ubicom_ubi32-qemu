@@ -159,6 +159,34 @@ static uint32_t *find_valid_insn (const char *cpu_name)
     return NULL;
 }
 
+void ubicom32_init_config (void)
+{
+    static int ubicom32_config_initialized = 0;
+    const struct ubicom32_board_t *def = &ubicom32_board_config;
+
+    if (ubicom32_config_initialized)
+        return;
+
+    if (qemu_opts_foreach(qemu_find_opts("mapfile"),
+			  ubicom32_set_mapfile, NULL, 0));
+
+    ubicom32_board_config.valid_insn =
+	find_valid_insn (ubicom32_board_config.cpu_name);
+    if (!ubicom32_board_config.valid_insn) {
+        printf ("Invalid Ubicom32 processor version %s\n",
+		ubicom32_board_config.cpu_name);
+        exit(1);
+    }
+
+    ubicom32_cpu_reset_global ();
+
+    ubicom32_config_initialized = 1;
+}
+
+/* FIXME
+ * There is not a clear distinction between CPU and board initialization.
+ */
+
 static
 void ubicom32_board_common_init (ram_addr_t ram_size,
 			   	 const char *boot_device,
@@ -176,18 +204,6 @@ void ubicom32_board_common_init (ram_addr_t ram_size,
     uint32_t i;
     char *filename;
     int bios_size;
-
-    if (qemu_opts_foreach(qemu_find_opts("mapfile"),
-			  ubicom32_set_mapfile, NULL, 0))
-        exit(1);
-
-    ubicom32_board_config.valid_insn = find_valid_insn (def->cpu_name);
-    if (!ubicom32_board_config.valid_insn) {
-        printf ("Invalid Ubicom32 processor version %s\n", def->cpu_name);
-        exit(1);
-    }
-
-    ubicom32_cpu_reset_global ();
 
     for (i=0; i < def->num_threads; i++) {
 	cpu = cpu_ubicom32_init(def->cpu_name);
