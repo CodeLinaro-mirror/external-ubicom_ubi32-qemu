@@ -24,6 +24,6 @@ void putstr(const char *s)
 
 void run(void)
 {
-	putstr("Hello, I am the ARM\n");
+	putstr("Hello, I am the UBI32\n");
 	exit(0);
 }
