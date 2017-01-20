@@ -206,8 +206,8 @@ int cpu_exec(CPUArchState *env)
     /* Set TNUM - thread number register.  */
     env->global_regs[TNUM] = env->cpu_index;
     if (qemu_debug & DEBUG_CPU_EXEC) 
-      printf ("cpu_exec: thread_number = %d, cpu_index = %d, current_pc = 0x%8.8x\n",  
-	      env->thread_number, env->cpu_index, env->current_pc);
+      printf ("cpu_exec: thread_number = %d, cpu_index = %d, pc = 0x%8.8x, current_pc = 0x%8.8x\n",  
+	      env->thread_number, env->cpu_index, env->pc, env->current_pc);
 #endif
 
     if (unlikely(exit_request)) {
