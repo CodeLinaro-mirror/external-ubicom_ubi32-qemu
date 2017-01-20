@@ -81,6 +81,8 @@ static void main_cpu_reset(void *opaque)
     env->regs[15] = bootstrap_pc;
 #elif defined(TARGET_OPENRISC)
     env->pc = bootstrap_pc;
+#elif defined(TARGET_UBICOM32)
+    env->thread_regs[0x34] = bootstrap_pc;
 #endif
 
     if (tlm_boot_state == TLMU_BOOT_SLEEPING) {
@@ -120,7 +122,6 @@ void tlm_mach_init_common (ram_addr_t ram_size,
 
     configure_cpu(env_);
 #ifdef TARGET_CRIS
-/* FIXME - takasukasa has additional argument */
     cpu_irq = cris_pic_init_cpu(env_);
     tlm_map(env_, 0x0ULL, 0xffffffffULL,
             tlm_sync_period_ns, cpu_irq, 1, &env_->interrupt_vector);
@@ -140,7 +141,9 @@ void tlm_mach_init_common (ram_addr_t ram_size,
     tlm_map(env_, 0x0ULL, 0xffffffffULL,
             tlm_sync_period_ns, cpu_irq, NR_IRQS, NULL);
     is_bigendian = 1;
-
+#elif defined(TARGET_UBICOM32)
+    cpu_irq = NULL;
+    tlm_map(env_, 0x0ULL, 0xffffffffULL, tlm_sync_period_ns, cpu_irq, 0, NULL);
 #endif
 
     tlm_register_rams();
@@ -176,6 +179,9 @@ void tlm_mach_init_common (ram_addr_t ram_size,
 #endif
 #ifdef TARGET_OPENRISC
         bootstrap_pc = 0x0;
+#endif
+#ifdef TARGET_UBICOM32
+        bootstrap_pc = ubicom32_board_config.reset_vector;
 #endif
     }
 }
