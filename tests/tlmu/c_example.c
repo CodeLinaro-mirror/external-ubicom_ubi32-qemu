@@ -201,6 +201,11 @@ int main(int argc, char **argv)
 		tlmu_append_arg(&sys[i].t.q, "-kernel");
 		tlmu_append_arg(&sys[i].t.q, sys[i].elfimage);
 
+		if (strcmp (sys[i].name, "UBICOM32") == 0) {
+			tlmu_append_arg(&sys[i].t.q, "-readconfig");
+			tlmu_append_arg(&sys[i].t.q, "qemu-tlmu.mapfile");
+		}
+
 		/*
 		 * Register our per instance pointer carried back in
 		 * callbacks.
