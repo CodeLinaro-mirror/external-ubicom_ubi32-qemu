@@ -27,8 +27,8 @@
 #define WANT_EXEC_OBSOLETE
 #include "exec-obsolete.h"
 
-#define DEBUG_TLB
-#define DEBUG_TLB_CHECK
+#undef DEBUG_TLB
+#undef DEBUG_TLB_CHECK
 
 /* statistics */
 int tlb_flush_count;
