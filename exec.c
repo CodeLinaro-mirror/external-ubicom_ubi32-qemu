@@ -3567,7 +3567,7 @@ static int cpu_physical_memory_rw_internal(target_phys_addr_t addr, uint8_t *buf
 int cpu_physical_memory_rw(target_phys_addr_t addr, uint8_t *buf,
                             int len, int is_write)
 {
-    cpu_physical_memory_rw_internal(addr, *buf, len, is_write, 0);
+    cpu_physical_memory_rw_internal(addr, buf, len, is_write, 0);
 }
 
 /* FIXME - debug not implemented */
