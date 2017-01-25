@@ -34,6 +34,7 @@
 #include "loader.h"
 #include "memory.h"
 #include "exec-memory.h"
+#include "ubicom32_ocp.h"
 
 static struct _loaderparams {
     int ram_size;
@@ -72,7 +73,8 @@ static void load_kernel (CPUUBICOM32State *env)
 static void main_cpu_reset(void *opaque)
 {
 /* FIXME -- anything else needed to reset cpu? */
-    cpu_reset((CPUState *)opaque);
+    UBICOM32CPU *cpu = opaque;
+    cpu_reset(CPU(cpu));
 }
 
 static void secondary_cpu_reset(void *opaque)
@@ -162,13 +164,13 @@ static uint32_t *find_valid_insn (const char *cpu_name)
 void ubicom32_init_config (void)
 {
     static int ubicom32_config_initialized = 0;
-    const struct ubicom32_board_t *def = &ubicom32_board_config;
 
+    /* Only do this once.  */
     if (ubicom32_config_initialized)
         return;
 
-    if (qemu_opts_foreach(qemu_find_opts("mapfile"),
-			  ubicom32_set_mapfile, NULL, 0));
+    qemu_opts_foreach (qemu_find_opts("mapfile"), ubicom32_set_mapfile, 
+		       NULL, 0);
 
     ubicom32_board_config.valid_insn =
 	find_valid_insn (ubicom32_board_config.cpu_name);
@@ -193,7 +195,7 @@ void ubicom32_board_common_init (ram_addr_t ram_size,
 				 const char *kernel_filename, const char *kernel_cmdline,
 			   	 const char *initrd_filename)
 {
-    UBICOM32CPU * cpu = NULL;
+    UBICOM32CPU *cpu = NULL;
     CPUUBICOM32State *env = NULL;
     const struct ubicom32_board_t *def = &ubicom32_board_config;
 /* FIXME - multiple memory regions? */
@@ -202,9 +204,11 @@ void ubicom32_board_common_init (ram_addr_t ram_size,
     MemoryRegion *flash_ram = g_new(MemoryRegion, 1);
     MemoryRegion *ocm_ram = g_new(MemoryRegion, 1);
     uint32_t i;
-    char *filename;
     int bios_size;
 
+    /* Read board configuration file. */
+    ubicom32_init_config ();
+ 
     for (i=0; i < def->num_threads; i++) {
 	cpu = cpu_ubicom32_init(def->cpu_name);
 
@@ -245,8 +249,6 @@ void ubicom32_board_common_init (ram_addr_t ram_size,
     
     /* load the BIOS image. */
     if (bios_name) {
-/* FIXME -- filename not used. */
-        filename = qemu_find_file(QEMU_FILE_TYPE_BIOS, bios_name);
 	bios_size = load_image_targphys(bios_name,def->flash_base,
 					def->flash_size);
     } else {
