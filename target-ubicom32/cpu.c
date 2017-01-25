@@ -36,7 +36,7 @@ static void init_globals(uint32_t *ptr, uint32_t init_val, uint32_t num_regs)
 
 /* Reset Ubicom32 global data.  */
 
-void ubicom32_cpu_reset_global ()
+void ubicom32_cpu_reset_global (void)
 {
     if (qemu_loglevel_mask(CPU_LOG_RESET)) {
 	qemu_log("CPU Reset Global\n");
@@ -236,7 +236,7 @@ static void ubicom32_cpu_register_types(void)
     }
 }
 
-CPUUBICOM32State *cpu_ubicom32_init(const char *cpu_name)
+UBICOM32CPU *cpu_ubicom32_init(const char *cpu_name)
 {
     UBICOM32CPU *cpu;
     static int tcg_inited = 0;
@@ -274,7 +274,7 @@ CPUUBICOM32State *cpu_ubicom32_init(const char *cpu_name)
 	tcg_inited = 1;
     }
 
-    return &cpu->env;
+    return cpu;
 }
 
 bool ubicom32_cpu_has_work(CPUUBICOM32State *env)
@@ -284,33 +284,6 @@ bool ubicom32_cpu_has_work(CPUUBICOM32State *env)
     return (ubicom32_global_registers[0x53 - 0x40] << env->cpu_index) == 1;
 }
 
-
-#if 0
-/* Originally from translate.c */
-CPUUBICOM32State *cpu_ubicom32_init (const char *cpu_model)
-{
-    CPUUBICOM32State *env;
-    const struct ubicom32_board_t *def;
-    static int tcg_inited = 0;
-
-    def = ubicom32_find_board_by_name(cpu_model);
-    if (!def)
-        return NULL;
-    env = qemu_mallocz(sizeof(CPUUBICOM32State));
-    cpu->env.def = def;
-    cpu->env.global_regs = ubicom32_global_registers;
-    cpu_exec_init(env);
-    env->cpu_model_str = cpu_model;
-
-    if (!tcg_inited) {
-	ubicom32_tcg_init();
-	tcg_inited = 1;
-    }
-    cpu_reset(env);
-    qemu_init_vcpu(env);
-    return env;
-}
-#endif
 
 typedef struct UBICOM32CPUList {
     fprintf_function cpu_fprintf;

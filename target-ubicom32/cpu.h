@@ -204,7 +204,8 @@ enum {
 };
 
 void ubicom32_tcg_init(void);
-CPUUBICOM32State *cpu_ubicom32_init(const char *cpu_name);
+UBICOM32CPU *cpu_ubicom32_init(const char *cpu_name);
+bool ubicom32_cpu_has_work(CPUUBICOM32State *env);
 int cpu_ubicom32_exec(CPUUBICOM32State *s);
 void cpu_ubicom32_close(CPUUBICOM32State *s);
 void do_interrupt(CPUUBICOM32State *env);
@@ -254,7 +255,6 @@ extern struct ubicom32_valid_insn_t ubicom32_valid_insn[];
 #define TARGET_PAGE_BITS 14
 #endif
 
-#define cpu_init cpu_ubicom32_init
 #define cpu_exec cpu_ubicom32_exec
 #define cpu_gen_code cpu_ubicom32_gen_code
 #define cpu_signal_handler cpu_ubicom32_signal_handler
@@ -265,6 +265,15 @@ int cpu_ubicom32_handle_mmu_fault(CPUUBICOM32State *env, target_ulong address, i
                               int mmu_idx, int is_softmmu);
 
 void ubicom32_cpu_list(FILE *f, int (*cpu_fprintf)(FILE *f, const char *fmt, ...));
+
+static inline CPUUBICOM32State *cpu_init(const char *cpu_model)
+{
+    UBICOM32CPU *cpu = cpu_ubicom32_init(cpu_model);
+    if (cpu) {
+        return &cpu->env;
+    }
+    return NULL;
+}
 
 #include "cpu-all.h"
 
