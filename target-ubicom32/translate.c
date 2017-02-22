@@ -3943,7 +3943,7 @@ gen_intermediate_code_internal(CPUUBICOM32State *env, TranslationBlock *tb,
         num_insns++;
 	num_insns_decoded++;
 	
-        if (env->singlestep_enabled)
+        if (env->singlestep_enabled || singlestep)
             break;
 	
         if ((dc->pc & (TARGET_PAGE_SIZE - 1)) == 0)
