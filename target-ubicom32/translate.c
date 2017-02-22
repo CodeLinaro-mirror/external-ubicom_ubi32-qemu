@@ -2603,11 +2603,6 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 	    gen_address_check(dc, opsize);
 	    
 	    /*
-	     * Move src1 into src1_data in env.
-	     */
-	    gen_src1(dc, dc->opcode, opsize);
-
-	    /*
 	     * Move src1_address into dest_data
 	     */
 	    tcg_gen_mov_i32(dest_data, src1_address);
