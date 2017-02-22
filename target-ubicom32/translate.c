@@ -3125,6 +3125,10 @@ static void decode_insn (CPUUBICOM32State *env, DisasContext *dc)
     struct auto_increment s1_inc, dest_inc;
     uint32_t opsize;
    
+    /* Increment instruction count register. */
+    tcg_gen_add_i32(ubicom32_regs.thread_regs[0x2c], ubicom32_regs.thread_regs[0x2c],
+		    tcg_const_i32(1));
+
     /*
      * Set this for every instruction.
      */
