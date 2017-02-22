@@ -19,6 +19,7 @@
  */
 
 #include <stdlib.h>
+#include <sys/times.h>
 
 #include "cpu.h"
 #include "helper.h"
@@ -122,26 +123,29 @@ void HELPER(simcall)(CPUUBICOM32State *env)
     switch (syscall_num) {
 
     case TARGET_SYS_kill:
-    case TARGET_SYS_exit:
-	if (syscall_num == TARGET_SYS_kill) {
-	    qemu_log("simcall kill\n");
-	    qemu_log("simcall kill(%d)\n", arg1);
-	    if (qemu_debug & DEBUG_SIMCALL)
-		printf ("simcall kill (arg1=%d)\n", arg1);
-	} else {
-	    qemu_log("simcall exit\n");
-	    qemu_log("simcall exit(%d)\n", arg1);
-	    if (qemu_debug & DEBUG_SIMCALL)
-		printf ("simcall exit (arg1=%d)\n", arg1);
-	}
+	qemu_log("simcall kill(%d)\n", arg1);
+	if (qemu_debug & DEBUG_SIMCALL)
+	    printf ("simcall kill (arg1=%d)\n", arg1);
 
 	if (use_gdb_syscalls()) {
 	  gdb_exit(env, 0);
-          exit(0);
-	} else {
-	  /* FIXME -- shutdown QEMU instead of exit.  */
-	  exit (arg1);
-	}
+	} 
+
+	/* Abort QEMU. */
+	abort();
+	break;
+
+    case TARGET_SYS_exit:
+	qemu_log("simcall exit(%d)\n", arg1);
+	if (qemu_debug & DEBUG_SIMCALL)
+	    printf ("simcall exit (arg1=%d)\n", arg1);
+
+	if (use_gdb_syscalls()) {
+	  gdb_exit(env, 0);
+	} 
+
+	/* Exit QEMU with return code. */
+	exit (arg1);
 	break;
 
     case TARGET_SYS_open:
@@ -160,12 +164,12 @@ void HELPER(simcall)(CPUUBICOM32State *env)
     case TARGET_SYS_read:
 	if (qemu_debug & DEBUG_SIMCALL)
 	    printf ("simcall read(%d, 0x%8.8x, %d)\n", arg1, arg2, arg3);
-	if (!(s = lock_user(VERIFY_READ, arg2, arg3, 1))) {
+	if (!(s = lock_user(VERIFY_READ, arg2, arg3, 0))) {
             /* FIXME - check error code? */
               rc = -1;
         } else {
             rc = read(arg1, s, arg3);
-            unlock_user(s, arg2, arg3);
+            unlock_user(s, arg2, rc);
         }
 	break;
 
@@ -186,8 +190,6 @@ void HELPER(simcall)(CPUUBICOM32State *env)
 	if (qemu_debug & DEBUG_SIMCALL)
 	    printf ("simcall close(%d, 0x%8.8x, %d)\n", arg1, arg2, arg3);
 	qemu_log("simcall close\n");
-	if (qemu_debug & DEBUG_SIMCALL)
-	    printf ("simcall close(%d)\n", arg1);
 	rc = close (arg1);
 	break;
 
@@ -198,6 +200,29 @@ void HELPER(simcall)(CPUUBICOM32State *env)
 	while (rc > 0)
 	    rc = sleep(rc);
 	break;
+
+    case TARGET_SYS_times:
+	if (qemu_debug & DEBUG_SIMCALL)
+	    printf ("simcall times(0x%8.8x)\n", arg1);
+	qemu_log("simcall times\n");
+	if (!(s = lock_user(VERIFY_READ, arg1, arg2, 0))) {
+	  rc = -1;
+	} else {
+	  struct tms tms_buf;
+	  struct ubi32_tms {
+	    int tms_utime, tms_stime, tms_cutime, tms_cstime;
+	  } *ubi32_tms_buf;
+
+	  rc = times (&tms_buf);
+	  ubi32_tms_buf = (struct ubi32_tms *)s;
+	  ubi32_tms_buf->tms_utime = tms_buf.tms_utime;
+	  ubi32_tms_buf->tms_stime = tms_buf.tms_stime;
+	  ubi32_tms_buf->tms_cutime = tms_buf.tms_cutime;
+	  ubi32_tms_buf->tms_cstime = tms_buf.tms_cstime;
+          unlock_user(s, arg1, arg2);
+	}
+	break;
+
 
     default:
 	qemu_log("%s(%d): syscall not implemented\n", __func__, syscall_num);
