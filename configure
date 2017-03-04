@@ -871,6 +871,8 @@ for opt do
   ;;
   --sysroot=*) sysroot="$optarg"
   ;;
+  --enable-tlmu) tlmu="yes"
+  ;;
   *) echo "ERROR: unknown option $opt"; show_help="yes"
   ;;
   esac
@@ -1170,6 +1172,7 @@ echo "  --disable-guest-agent    disable building of the QEMU Guest Agent"
 echo "  --enable-guest-agent     enable building of the QEMU Guest Agent"
 echo "  --disable-seccomp        disable seccomp support"
 echo "  --enable-seccomp         enables seccomp support"
+echo "  --enable-tlmu            enable TLMu support"
 echo "  --with-coroutine=BACKEND coroutine backend. Supported options:"
 echo "                           gthread, ucontext, sigaltstack, windows"
 echo ""
@@ -3047,6 +3050,7 @@ fi
 
 qemu_confdir=$sysconfdir$confsuffix
 qemu_datadir=$datadir$confsuffix
+qemu_libdir=$libdir$confsuffix
 
 tools=
 if test "$softmmu" = yes ; then
@@ -3088,7 +3092,7 @@ fi
 echo "Install prefix    $prefix"
 echo "BIOS directory    `eval echo $qemu_datadir`"
 echo "binary directory  `eval echo $bindir`"
-echo "library directory `eval echo $libdir`"
+echo "library directory `eval echo $qemu_libdir`"
 echo "include directory `eval echo $includedir`"
 echo "config directory  `eval echo $sysconfdir`"
 if test "$mingw32" = "no" ; then
@@ -3198,6 +3202,7 @@ echo "sysconfdir=$sysconfdir" >> $config_host_mak
 echo "qemu_confdir=$qemu_confdir" >> $config_host_mak
 echo "qemu_datadir=$qemu_datadir" >> $config_host_mak
 echo "qemu_docdir=$qemu_docdir" >> $config_host_mak
+echo "qemu_libdir=$qemu_libdir" >> $config_host_mak
 echo "libexecdir=\${prefix}/libexec" >> $config_host_mak
 echo "CONFIG_QEMU_HELPERDIR=\"$prefix/libexec\"" >> $config_host_mak
 
@@ -3513,6 +3518,13 @@ if test "$has_environ" = "yes" ; then
   echo "CONFIG_HAS_ENVIRON=y" >> $config_host_mak
 fi
 
+if test "$tlmu" = "yes"; then
+  echo "CONFIG_TLMU=y" >> $config_host_mak
+  echo "TLMU_CFLAGS=-fPIC" >> $config_host_mak
+  libraries+=libtlmu.a
+  headers+="tlmu/tlmu-qemuif.h tlmu/tlmu.h"
+fi
+
 # USB host support
 case "$usb" in
 linux)
@@ -3558,6 +3570,8 @@ fi
 
 echo "TOOLS=$tools" >> $config_host_mak
 echo "ROMS=$roms" >> $config_host_mak
+echo "LIBRARIES=$libraries" >> $config_host_mak
+echo "HEADERS=$headers" >> $config_host_mak
 echo "MAKE=$make" >> $config_host_mak
 echo "INSTALL=$install" >> $config_host_mak
 echo "INSTALL_DIR=$install -d -m 0755" >> $config_host_mak

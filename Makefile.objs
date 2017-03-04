@@ -236,6 +236,10 @@ vl.o: QEMU_CFLAGS+=$(GPROF_CFLAGS)
 
 vl.o: QEMU_CFLAGS+=$(SDL_CFLAGS)
 
+vl.o: QEMU_CFLAGS+=$(TLMU_CFLAGS)
+
+exec.o: QEMU_CFLAGS+=$(TLMU_CFLAGS)
+
 QEMU_CFLAGS+=$(GLIB_CFLAGS)
 
 nested-vars += \

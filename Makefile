@@ -82,7 +82,7 @@ defconfig:
 
 -include config-all-devices.mak
 
-all: $(DOCS) $(TOOLS) $(HELPERS-y) recurse-all
+all: $(DOCS) $(TOOLS) $(LIBRARIES) $(HELPERS-y) recurse-all
 
 config-host.h: config-host.h-timestamp
 config-host.h-timestamp: config-host.mak
@@ -130,6 +130,7 @@ version.o: $(SRC_PATH)/version.rc config-host.h
 	$(call quiet-command,$(WINDRES) -I. -o $@ $<,"  RC    $(TARGET_DIR)$@")
 
 version-obj-$(CONFIG_WIN32) += version.o
+
 ######################################################################
 # Support building shared library libcacard
 
@@ -149,6 +150,12 @@ install-libcacard: libcacard.la
 endif
 
 ######################################################################
+# Support building shared library libtlmu
+
+libtlmu.a: tlmu.o
+	$(AR) -r $@ $<
+
+######################################################################
 
 qemu-img.o: qemu-img-cmds.h
 
@@ -156,6 +163,7 @@ tools-obj-y = $(oslib-obj-y) $(trace-obj-y) qemu-tool.o qemu-timer.o \
 	qemu-timer-common.o main-loop.o notify.o tlm.o \
 	iohandler.o cutils.o iov.o async.o
 tools-obj-$(CONFIG_POSIX) += compatfd.o
+tools-obj-$(CONFIG_TLMU) += tlm.o
 
 qemu-img$(EXESUF): qemu-img.o $(tools-obj-y) $(block-obj-y)
 qemu-nbd$(EXESUF): qemu-nbd.o $(tools-obj-y) $(block-obj-y)
@@ -207,20 +215,6 @@ QGALIB_GEN=$(addprefix qga/qapi-generated/, qga-qapi-types.h qga-qapi-visit.h qg
 $(qga-obj-y) qemu-ga.o: $(QGALIB_GEN)
 
 qemu-ga$(EXESUF): qemu-ga.o $(qga-obj-y) $(tools-obj-y) $(qapi-obj-y) $(qobject-obj-y) $(version-obj-y)
-
-tlmu:
-	for a in $(TARGET_DIRS); do $(MAKE) -C $$a tlmu BUILD_DIR=${BUILD_DIR}; done
-
-libtlmu.a: tlmu.o
-	$(AR) -r $@ $<
-
-install-tlmu: libtlmu.a
-	for a in $(TARGET_DIRS); do $(MAKE) -C $$a install-tlmu; done
-	$(INSTALL) -D libtlmu.a $(DESTDIR)/lib/libtlmu.a
-	$(INSTALL) -D $(SRC_PATH)/tlmu.h $(DESTDIR)/include/tlmu/tlmu.h
-	$(INSTALL_DIR) $(DESTDIR)/../share/qemu
-	[ -e $(DESTDIR)/../share/qemu/keymaps ] || ln -s $(SRC_PATH)/pc-bios/keymaps $(DESTDIR)/../share/qemu/keymaps
-	$(INSTALL) -D $(SRC_PATH)/tests/tlmu/qemu-tlmu.mapfile $(DESTDIR)
 
 QEMULIBS=libhw32 libhw64 libuser libdis libdis-user
 
@@ -331,6 +325,20 @@ ifneq ($(BLOBS),)
 		$(INSTALL_DATA) $(SRC_PATH)/pc-bios/$$x "$(DESTDIR)$(qemu_datadir)"; \
 	done
 endif
+ifneq ($(LIBRARIES),)
+	$(INSTALL_DIR) "$(DESTDIR)$(qemu_libdir)"
+	$(INSTALL_PROG) $(STRIP_OPT) $(LIBRARIES) "$(DESTDIR)$(qemu_libdir)"
+endif
+ifneq ($(HEADERS),)
+	$(INSTALL_DIR) "$(DESTDIR)$(includedir)"
+	for x in $(HEADERS); do \
+		dir=$${x%%/*}; \
+		file=$${x##*/}; \
+		$(INSTALL_DIR) "$(DESTDIR)$(includedir)/$$dir" ; \
+		$(INSTALL) -D $(SRC_PATH)/$$file "$(DESTDIR)/$(includedir)/$$dir"; \
+	done
+endif
+
 	$(INSTALL_DIR) "$(DESTDIR)$(qemu_datadir)/keymaps"
 	set -e; for x in $(KEYMAPS); do \
 		$(INSTALL_DATA) $(SRC_PATH)/pc-bios/keymaps/$$x "$(DESTDIR)$(qemu_datadir)/keymaps"; \

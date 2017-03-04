@@ -26,6 +26,8 @@ ifneq (,$(findstring -mwindows,$(LIBS)))
 QEMU_PROGW=qemu-system-$(TARGET_ARCH2)w$(EXESUF)
 endif # windows executable
 QEMU_PROG=qemu-system-$(TARGET_ARCH2)$(EXESUF)
+endif
+ifneq ($(CONFIG_TLMU),)
 LIB_TLMU=libtlmu-$(TARGET_ARCH2).so
 endif
 
@@ -33,6 +35,7 @@ PROGS=$(QEMU_PROG)
 ifdef QEMU_PROGW
 PROGS+=$(QEMU_PROGW)
 endif
+
 STPFILES=
 
 ifndef CONFIG_HAIKU
@@ -63,8 +66,7 @@ else
 stap:
 endif
 
-all: $(PROGS) stap
-tlmu: all $(LIB_TLMU)
+all: $(PROGS) $(LIB_TLMU) stap
 
 # Dummy command so that make thinks it has done something
 	@true
@@ -80,6 +82,7 @@ obj-y += tlm.o
 obj-$(CONFIG_TCI_DIS) += tci-dis.o
 obj-y += target-$(TARGET_BASE_ARCH)/
 obj-$(CONFIG_GDBSTUB_XML) += gdbstub-xml.o
+obj-$(CONFIG_TLMU) += tlm.o
 
 tci-dis.o: QEMU_CFLAGS += -I$(SRC_PATH)/tcg -I$(SRC_PATH)/tcg/tci
 
@@ -212,19 +215,15 @@ ifdef CONFIG_TRACE_SYSTEMTAP
 	rm -f *.stp
 endif
 
-install-tlmu: $(LIB_TLMU)
-	$(INSTALL) -D -m 755 $(LIB_TLMU) "$(DESTDIR)/lib/$(LIB_TLMU)"
-	$(INSTALL) -D $(SRC_PATH)/tlmu-qemuif.h "$(DESTDIR)/include/tlmu/tlmu-qemuif.h"
-ifneq ($(STRIP),)
-	$(STRIP) $(DESTDIR)/lib/$(LIB_TLMU)
-endif
-
 install: all
 ifneq ($(PROGS),)
 	$(INSTALL) -m 755 $(PROGS) "$(DESTDIR)$(bindir)"
 ifneq ($(STRIP),)
 	$(STRIP) $(patsubst %,"$(DESTDIR)$(bindir)/%",$(PROGS))
 endif
+endif
+ifneq ($(CONFIG_TLMU),)
+	$(INSTALL_PROG) $(STRIP_OPT) $(LIB_TLMU) "$(DESTDIR)$(qemu_libdir)"
 endif
 ifdef CONFIG_TRACE_SYSTEMTAP
 	$(INSTALL_DIR) "$(DESTDIR)$(qemu_datadir)/../systemtap/tapset"
