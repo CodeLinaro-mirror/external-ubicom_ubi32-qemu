@@ -105,7 +105,7 @@ static QEMUTimer *icount_rt_timer;
 static QEMUTimer *icount_vm_timer;
 static QEMUTimer *icount_warp_timer;
 static int64_t vm_clock_warp_start;
-static int64_t qemu_icount;
+int64_t qemu_icount;
 
 typedef struct TimersState {
     int64_t cpu_ticks_prev;

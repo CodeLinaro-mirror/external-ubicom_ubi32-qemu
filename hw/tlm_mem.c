@@ -35,8 +35,7 @@
 
 #define D(x)
 
-/* just quick hack to compile this file. FIXME */
-uint64_t qemu_icount;
+extern uint64_t qemu_icount;
 
 struct TLMMemory_base{
     uint64_t base_addr;
