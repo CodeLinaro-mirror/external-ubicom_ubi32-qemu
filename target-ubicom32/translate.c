@@ -582,6 +582,7 @@ static void gen_src1_address(DisasContext *s, uint32_t insn, int opsize, struct 
 {
     uint32_t address_mode = (insn >> 8) & 0x7;
     int data = insn & 0xff;
+    int is_pdec = (insn & 0xf800f800) == 0x0000f000;
     
     auto_inc->areg_index = 0;
     s->need_src1_checking = 1;
@@ -668,6 +669,10 @@ static void gen_src1_address(DisasContext *s, uint32_t insn, int opsize, struct 
 	     * Scale the offset by opsize.
 	     */
 	    offset *= opsize;
+
+	    /* Sign extend pdec operand. */
+	    if (is_pdec)
+	         offset |= 0xfffffe00;
 
 	    /*
 	     * Add a register contents to create the effective address.
@@ -2625,26 +2630,34 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 	     * PDEC
 	     * Encoding 5 Major OP: 11 dest:5 op extension: 11 modified s1
 	     */
-	    uint32 offset = (dc->opcode & 0x1f) | ((dc->opcode >> 3) & 0x60);
-	    uint32 areg_index = ((dc->opcode >> 5) & 0x7) + 0x20;
+
+	    /*
+	     * lea the destination is always 32 bits.
+	     */
+	    dc->is_lea_pdec = 1;
 	    
 	    /*
-	     * Convert to a byte offset and sign extend.
+	     * Setup src1_address.
 	     */
-	    offset <<= 2;
-	    offset |= 0xfffffe00;
 	    opsize = 4;
+	    gen_src1_address(dc, dc->opcode, opsize, &s1_inc);
 	    
 	    /*
 	     * Setup dest and get it range checked.
 	     */
+	    opsize = 4;
 	    gen_dest_address(dc, dc->opcode, opsize, &dest_inc);
 	    gen_address_check(dc, opsize);
 	    
 	    /*
-	     * Setup src1_address directly in dest_data.
+	     * Move src1 into src1_data in env.
 	     */
-	    tcg_gen_add_i32(dest_data, tcg_const_i32(offset), ubicom32_regs.thread_regs[areg_index]);
+	    gen_src1(dc, dc->opcode, opsize);
+
+	    /*
+	     * Move src1_address into dest_data
+	     */
+	    tcg_gen_mov_i32(dest_data, src1_address);
 	    
 	    /*
 	     * Move the dest_data to final destination.
@@ -2654,6 +2667,7 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 	    /*
 	     * Generate the post increments.
 	     */
+	    gen_store_auto_inc(dc, &s1_inc);
 	    gen_store_auto_inc(dc, &dest_inc);
 	    break;
 	}
