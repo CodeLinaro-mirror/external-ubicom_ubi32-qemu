@@ -1030,10 +1030,11 @@ void cpu_dump_state(CPUUBICOM32State *env, FILE *f,
 		     env->thread_regs[0x34], env->thread_regs[0x38], env->thread_regs[0x2d], env->thread_regs[0x39]);
 
 	/*
-	 * Print int_mask0 - 2
+	 * Print int_mask0 - 3
 	 */	
-	cpu_fprintf (f, "int_mask0 = %08x int_mask1 = %08x int_maks2 = %08x\n",
-		     env->thread_regs[0x30], env->thread_regs[0x31], env->thread_regs[0x32]);
+	cpu_fprintf (f, "int_mask0 = %08x int_mask1 = %08x int_mask2 = %08x int_mask3 = %08x\n",
+		     env->thread_regs[0x30], env->thread_regs[0x31], env->thread_regs[0x32],
+		     env->thread_regs[0x33]);
 
 	/*
 	 * Print trap_cause.
