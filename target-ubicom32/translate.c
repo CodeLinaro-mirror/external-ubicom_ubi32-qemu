@@ -266,7 +266,7 @@ static TCGv_i64 temp_64;
 static TCGv_i64 dest_64;
 #include "gen-icount.h"
 
-/* Arch specific valid is 32-bit value with 1 bit for each valid op.  
+/* Arch specific valid is 32-bit value with 1 bit for each valid op.
    Ext bits number from LSB.  */
 
 
@@ -348,14 +348,14 @@ static uint32 ubicom32v61_valid_insn[32] = {
   };
 
 struct ubicom32_valid_insn_t ubicom32_valid_insn[] = {
-    { "ubicom32v1", ubicom32v1_valid_insn}, 
-    { "ubicom32v2", ubicom32v2_valid_insn}, 
-    { "ubicom32v3", ubicom32v3_valid_insn}, 
-    { "ubicom32v4", ubicom32v4_valid_insn}, 
-    { "ubicom32v5", ubicom32v5_valid_insn}, 
-    { "ubicom32v6", ubicom32v6_valid_insn}, 
+    { "ubicom32v1", ubicom32v1_valid_insn},
+    { "ubicom32v2", ubicom32v2_valid_insn},
+    { "ubicom32v3", ubicom32v3_valid_insn},
+    { "ubicom32v4", ubicom32v4_valid_insn},
+    { "ubicom32v5", ubicom32v5_valid_insn},
+    { "ubicom32v6", ubicom32v6_valid_insn},
     { "ubicom32v61", ubicom32v61_valid_insn},
-    { 0, 0 } 
+    { 0, 0 }
 };
 
 void ubicom32_translate_init(void)
@@ -366,98 +366,98 @@ void ubicom32_tcg_init(void)
 {
     int j;
     cpu_env = tcg_global_reg_new_ptr(TCG_AREG0, "env");
-    
+
     /*
      * Setup thread registers.
      */
     for (j=0; j<64; j++) {
 	//printf("Setting up %s\n", reg_info[j].name);
-	ubicom32_regs.thread_regs[j] = 
-	    tcg_global_mem_new(TCG_AREG0, offsetof(CPUUBICOM32State, thread_regs[j]), 
+	ubicom32_regs.thread_regs[j] =
+	    tcg_global_mem_new(TCG_AREG0, offsetof(CPUUBICOM32State, thread_regs[j]),
 			       reg_info[j].name);
     }
-    
+
     /*
      * Thread_number
      */
-    thread_number = tcg_global_mem_new(TCG_AREG0, offsetof(CPUUBICOM32State, thread_number), 
+    thread_number = tcg_global_mem_new(TCG_AREG0, offsetof(CPUUBICOM32State, thread_number),
 				       "thread_number");
     /*
      * dest_data
      */
-    dest_data = tcg_global_mem_new(TCG_AREG0, offsetof(CPUUBICOM32State, dest_data), 
+    dest_data = tcg_global_mem_new(TCG_AREG0, offsetof(CPUUBICOM32State, dest_data),
 					 "dest_data");
 
     /*
      * src1_data
      */
-    src1_data = tcg_global_mem_new(TCG_AREG0, offsetof(CPUUBICOM32State, src1_data), 
+    src1_data = tcg_global_mem_new(TCG_AREG0, offsetof(CPUUBICOM32State, src1_data),
 					 "src1_data");
 
     /*
      * src2_data
      */
-    src2_data = tcg_global_mem_new(TCG_AREG0, offsetof(CPUUBICOM32State, src2_data), 
+    src2_data = tcg_global_mem_new(TCG_AREG0, offsetof(CPUUBICOM32State, src2_data),
 					 "src2_data");
 
     /*
      * dest_address
      */
-    dest_address = tcg_global_mem_new(TCG_AREG0, offsetof(CPUUBICOM32State, dest_address), 
+    dest_address = tcg_global_mem_new(TCG_AREG0, offsetof(CPUUBICOM32State, dest_address),
 					 "dest_address");
 
     /*
      * src1_address
      */
-    src1_address = tcg_global_mem_new(TCG_AREG0, offsetof(CPUUBICOM32State, src1_address), 
+    src1_address = tcg_global_mem_new(TCG_AREG0, offsetof(CPUUBICOM32State, src1_address),
 					 "src1_address");
 
     /*
      * bset_clr_tmp
      */
-    bset_clr_tmp = tcg_global_mem_new(TCG_AREG0, offsetof(CPUUBICOM32State, bset_clr_tmp), 
+    bset_clr_tmp = tcg_global_mem_new(TCG_AREG0, offsetof(CPUUBICOM32State, bset_clr_tmp),
 					 "bset_clr_tmp");
 
     /*
      * postinc_areg
      */
-    postinc_areg = tcg_global_mem_new(TCG_AREG0, offsetof(CPUUBICOM32State, postinc_areg), 
+    postinc_areg = tcg_global_mem_new(TCG_AREG0, offsetof(CPUUBICOM32State, postinc_areg),
 					 "postinc_areg");
 
     /*
      * increment
      */
-    increment = tcg_global_mem_new(TCG_AREG0, offsetof(CPUUBICOM32State, increment), 
+    increment = tcg_global_mem_new(TCG_AREG0, offsetof(CPUUBICOM32State, increment),
 					 "increment");
 
     /*
      * current_pc
      */
-    current_pc = tcg_global_mem_new(TCG_AREG0, offsetof(CPUUBICOM32State, current_pc), 
+    current_pc = tcg_global_mem_new(TCG_AREG0, offsetof(CPUUBICOM32State, current_pc),
 					 "current_pc");
 
     /*
      * src1_64
      */
-    src1_64 = tcg_global_mem_new_i64(TCG_AREG0, offsetof(CPUUBICOM32State, src1_64), 
+    src1_64 = tcg_global_mem_new_i64(TCG_AREG0, offsetof(CPUUBICOM32State, src1_64),
 					 "src1_64");
 
     /*
      * src2_64
      */
-    src2_64 = tcg_global_mem_new_i64(TCG_AREG0, offsetof(CPUUBICOM32State, src2_64), 
+    src2_64 = tcg_global_mem_new_i64(TCG_AREG0, offsetof(CPUUBICOM32State, src2_64),
 					 "src2_64");
 
     /*
      * temp_64
      */
-    temp_64 = tcg_global_mem_new_i64(TCG_AREG0, offsetof(CPUUBICOM32State, temp_64), 
+    temp_64 = tcg_global_mem_new_i64(TCG_AREG0, offsetof(CPUUBICOM32State, temp_64),
 					 "temp_64");
 
     /*
      * dest_64
      */
-    dest_64 = tcg_global_mem_new_i64(TCG_AREG0, offsetof(CPUUBICOM32State, dest_64), 
+    dest_64 = tcg_global_mem_new_i64(TCG_AREG0, offsetof(CPUUBICOM32State, dest_64),
 					 "dest_64");
 
 #define GEN_HELPER 2
@@ -523,7 +523,7 @@ static void gen_src1_general(DisasContext *s, uint32_t insn, int opsize, int sig
 	uint32_t address_mode = (insn >> 8) & 0x7;
 	int index = IS_USER(s);
 	int data = insn & 0xff;
-    
+
 	switch (address_mode) {
 
 		case 0: /* 8 bit signed immediate */
@@ -532,7 +532,7 @@ static void gen_src1_general(DisasContext *s, uint32_t insn, int opsize, int sig
 
 			if (data >> 7)
 				data |= 0xffffff00;
-	    
+
 			/* Load immediate data into src1_data */
 
 			if (opsize == 8)
@@ -544,9 +544,9 @@ static void gen_src1_general(DisasContext *s, uint32_t insn, int opsize, int sig
 
 		case 1: /* Direct register */
 
-			if (opsize < 8) 
+			if (opsize < 8)
 				gen_helper_src1_direct(cpu_env, tcg_const_i32(data));
-			else 
+			else
 				gen_helper_src1_64_direct(cpu_env, tcg_const_i32(data));
 
 			break;
@@ -595,7 +595,7 @@ static void gen_src1_address(DisasContext *s, uint32_t insn, int opsize, struct 
     uint32_t address_mode = (insn >> 8) & 0x7;
     int data = insn & 0xff;
     int is_pdec = (insn & 0xf800f800) == 0x0000f000;
-    
+
     auto_inc->areg_index = 0;
     s->need_src1_checking = 1;
     tcg_gen_movi_i32(postinc_areg, 0);
@@ -610,7 +610,7 @@ static void gen_src1_address(DisasContext *s, uint32_t insn, int opsize, struct 
 	{
 	    s->need_src1_checking = 0;
 
-	    if (s->env->def->chip_id == UBICOM32_8K_CHIP_ID 
+	    if (s->env->def->chip_id == UBICOM32_8K_CHIP_ID
 		|| s->env->def->chip_id == UBICOM32_AKRONITE_CHIP_ID) {
 		/*
 		 * Trigger direct dest register privilege checking.
@@ -624,7 +624,7 @@ static void gen_src1_address(DisasContext *s, uint32_t insn, int opsize, struct 
 	{
 	    uint32 areg_index = ((insn >> 5) & 0x7) + 0x20;
 	    int increment = (insn & 0xf);
-	    
+
 	    if (increment >> 3) {
 		/*
 		 * Negative increment.
@@ -645,7 +645,7 @@ static void gen_src1_address(DisasContext *s, uint32_t insn, int opsize, struct 
 	    } else {
 		tcg_gen_mov_i32(src1_address, ubicom32_regs.thread_regs[areg_index]);
 	    }
-	    
+
 	    /*
 	     * Tell the caller that it has to generate store of incremented A register.
 	     */
@@ -659,24 +659,24 @@ static void gen_src1_address(DisasContext *s, uint32_t insn, int opsize, struct 
 	{
 	    uint32 areg_index = ((insn >> 5) & 0x7) + 0x20;
 	    uint32 dreg_index = (insn & 0xf);
-	    
+
 	    /*
 	     * Take content of D register and scale it by opsize and store into src1_address.
 	     */
 	    tcg_gen_muli_i32(src1_address, ubicom32_regs.thread_regs[dreg_index], opsize);
-	    
+
 	    /*
 	     * Add content of A register to the above value to get the effective address.
 	     */
 	    tcg_gen_add_i32(src1_address, src1_address, ubicom32_regs.thread_regs[areg_index]);
-	    
+
 	    break;
 	}
     default: /* Indirect with offset */
 	{
 	    int offset = (insn & 0x1f) | ((insn >> 3) & 0x60);
 	    uint32 areg_index = ((insn >> 5) & 0x7) + 0x20;
-	    
+
 	    /*
 	     * Scale the offset by opsize.
 	     */
@@ -694,7 +694,7 @@ static void gen_src1_address(DisasContext *s, uint32_t insn, int opsize, struct 
 	    break;
 	}
     }
-    
+
     if (s->is_lea_pdec) {
 	/*
 	 * For lea and Pdec instructions the generated src1_address is the src1_data.
@@ -708,7 +708,7 @@ static void gen_src1_address(DisasContext *s, uint32_t insn, int opsize, struct 
      * Trigger src1 address checking.
     gen_helper_src1_check(cpu_env, tcg_const_i32(opsize));
      */
-    
+
     return;
 }
 
@@ -738,7 +738,7 @@ static void gen_src2_32_Dn_or_acc(uint32_t register_index)
 			register_index = REGISTER_ACC1_LO;
 			break;
 
-		case 19: 
+		case 19:
 
 			register_index = REGISTER_ACC1_HI;
 			break;
@@ -778,7 +778,7 @@ static void gen_dest(DisasContext *s, uint32_t insn, int opsize)
 	uint32_t address_mode;
 	int index = IS_USER(s);
 	int label;
-    
+
 	insn = (insn >> 16) & 0x7ff;
 	address_mode = (insn >> 8) & 0x7;
 
@@ -797,7 +797,7 @@ static void gen_dest(DisasContext *s, uint32_t insn, int opsize)
 				int reg_index = (insn & 0xff);
 
 				//printf("gen_dest(): direct register 0x%x\n", reg_index);
-	
+
 				gen_helper_dest_direct(cpu_env, tcg_const_i32(reg_index));
 				return;
 			}
@@ -856,7 +856,7 @@ static void gen_dest_address(DisasContext *s, uint32_t insn, int opsize, struct 
 
 {
     uint32_t address_mode;
-    
+
     s->need_dest_checking = 1;
     auto_inc->areg_index = 0;
     insn = (insn >> 16) & 0x7ff;
@@ -888,19 +888,19 @@ static void gen_dest_address(DisasContext *s, uint32_t insn, int opsize, struct 
 	{
 	    uint32 areg_index = ((insn >> 5) & 0x7) + 0x20;
 	    int increment = (insn & 0xf);
-	    
+
 	    if (increment >> 3) {
 		/*
 		 * Negative increment.
 		 */
 		increment |= 0xfffffff0;
 	    }
-	    
+
 	    /*
 	     * Scale the increment.
 	     */
 	    increment *= opsize;
-	    
+
 	    if (insn & 0x10) {
 		/*
 		 * Need to preincrement the address.
@@ -915,50 +915,50 @@ static void gen_dest_address(DisasContext *s, uint32_t insn, int opsize, struct 
 	     */
 	    auto_inc->areg_index = areg_index;
 	    auto_inc->increment = increment;
-	    
+
 	    break;
 	}
     case 3: /* Indirect with index */
 	{
 	    uint32 areg_index = ((insn >> 5) & 0x7) + 0x20;
 	    uint32 dreg_index = (insn & 0xf);
-	    
+
 	    /*
 	     * Take content of D register and scale it by opsize and store into dest_address.
 	     */
 	    tcg_gen_muli_i32(dest_address, ubicom32_regs.thread_regs[dreg_index], opsize);
-	    
+
 	    /*
 	     * Add content of A register to the above value to get the effective address.
 	     */
 	    tcg_gen_add_i32(dest_address, dest_address, ubicom32_regs.thread_regs[areg_index]);
-	    
+
 	    break;
 	}
     default: /* Indirect with offset */
 	{
 	    int offset = (insn & 0x1f) | ((insn >> 3) & 0x60);
 	    uint32 areg_index = ((insn >> 5) & 0x7) + 0x20;
-	    
+
 	    /*
 	     * Scale the offset by opsize.
 	     */
 	    offset *= opsize;
-	    
+
 	    /*
 	     * Add a register contents to create the effective address.
 	     */
 	    tcg_gen_add_i32(dest_address, tcg_const_i32(offset), ubicom32_regs.thread_regs[areg_index]);
-	    
+
 	    break;
 	}
     }
-    
+
     /*
      * Trigger dest address checking.
     gen_helper_dest_check(cpu_env, tcg_const_i32(opsize));
      */
-    
+
     return;
 }
 
@@ -988,26 +988,19 @@ static void gen_address_check(DisasContext *s, int opsize)
     }
 }
 
-static void init_globals(uint32_t *ptr, uint32_t init_val, uint32_t num_regs)
-{
-    while(num_regs--) {
-	*ptr++ = init_val;
-    }
-}
-
 void cpu_dump_state(CPUUBICOM32State *env, FILE *f,
                     int (*cpu_fprintf)(FILE *f, const char *fmt, ...),
                     int flags)
 {
     int i;
-    
+
     uint32_t *ptr = env->thread_regs;
     if (env->def->has_mmu) {
 	cpu_fprintf (f, "Printing data for Ubicom32 8K family Thread %d\n", env->cpu_index);
     } else {
 	cpu_fprintf (f, "Printing data for Ubicom32 7K family Thread %d\n", env->cpu_index);
     }
-    
+
     /*
      * Print the d registers 4 per row.
      */
@@ -1015,7 +1008,7 @@ void cpu_dump_state(CPUUBICOM32State *env, FILE *f,
 	cpu_fprintf (f, "D%d = %08x D%d = %08x D%d = %08x D%d = %08x\n",
 		     i, ptr[0], i+1, ptr[1], i+2, ptr[2], i+3, ptr[3]);
     }
-    
+
     /*
      * Print the A registers 4 per row.
      */
@@ -1024,8 +1017,8 @@ void cpu_dump_state(CPUUBICOM32State *env, FILE *f,
 	cpu_fprintf (f, "A%d = %08x A%d = %08x A%d = %08x A%d = %08x\n",
 		     i, ptr[0], i+1, ptr[1], i+2, ptr[2], i+3, ptr[3]);
     }
-    
-    
+
+
     /*
      * Print PC and CSR.
      */
@@ -1035,13 +1028,13 @@ void cpu_dump_state(CPUUBICOM32State *env, FILE *f,
 	 */
 	cpu_fprintf (f, "PC = %08x PREV_PC = %08x CSR = %08x UCSR = %08x\n",
 		     env->thread_regs[0x34], env->thread_regs[0x38], env->thread_regs[0x2d], env->thread_regs[0x39]);
-	
+
 	/*
 	 * Print int_mask0 - 2
 	 */	
 	cpu_fprintf (f, "int_mask0 = %08x int_mask1 = %08x int_maks2 = %08x\n",
 		     env->thread_regs[0x30], env->thread_regs[0x31], env->thread_regs[0x32]);
-	
+
 	/*
 	 * Print trap_cause.
 	 */
@@ -1053,13 +1046,13 @@ void cpu_dump_state(CPUUBICOM32State *env, FILE *f,
 	 */
 	cpu_fprintf (f, "PC = %08x PREV_PC = %08x CSR = %08x\n",
 		     env->thread_regs[0x34], env->thread_regs[0x38], env->thread_regs[0x2d]);
-	
+
 	/*
 	 * Print int_mask0 - 1
 	 */	
 	cpu_fprintf (f, "int_mask0 = %08x int_mask1 = %08x\n",
 		     env->thread_regs[0x30], env->thread_regs[0x31]);
-	
+
 	/*
 	 * Print trap_cause.
 	 */
@@ -1078,7 +1071,7 @@ void gen_pc_load(CPUUBICOM32State *env, TranslationBlock *tb,
 static void gen_jmp_tb(DisasContext *s, int n, uint32_t dest)
 {
     TranslationBlock *tb;
-    
+
     tb = s->tb;
     if (unlikely(s->singlestep_enabled)) {
 	tcg_gen_mov_i32(ubicom32_regs.thread_regs[0x34], tcg_const_i32(dest));
@@ -1190,7 +1183,7 @@ static void decode_insn_mop6 (CPUUBICOM32State *env, DisasContext *dc)
 	struct auto_increment s1_inc;
 
 	SRC1_TYPE src1_type;
-	SRC2_TYPE src2_type;
+	SRC1_TYPE src2_type;
 	int src1_size, src2_size;
 
 	/*
@@ -1249,7 +1242,7 @@ static void decode_insn_mop6 (CPUUBICOM32State *env, DisasContext *dc)
 	gen_dsp_src2_type(env, dc, src2_type, src2_size);
 
 //	printf("major op: 6, opcode extension: %d\n", opcode_extension);
- 
+
 	switch(opcode_extension) {
 
 		case 0x0:	/* MULS */
@@ -1340,9 +1333,9 @@ static void decode_insn_mop6 (CPUUBICOM32State *env, DisasContext *dc)
 			dc->is_jmp = DISAS_UPDATE;
 			return;
 	}
-   
+
 	/* If the destination register was ACC0, then update MAC_RC16 */
- 
+
 	if (!(opcode & DSP_A_BIT))
 		gen_helper_finish_multiply(cpu_env);
 
@@ -1367,7 +1360,7 @@ static void decode_insn_mop2 (CPUUBICOM32State *env, DisasContext *dc)
     uint32_t bit_26 = dc->opcode & 0x4000000;
     uint32_t opsize;
     struct auto_increment s1_inc;
-    
+
     switch(opcode_extension) {
     case 0x6:
 	{
@@ -1376,16 +1369,16 @@ static void decode_insn_mop2 (CPUUBICOM32State *env, DisasContext *dc)
 	     * BTST destination is the Z bit in the condition code register.
 	     * Setup src1 and get it range checked.
 	     */
-	    
+
 	    opsize = 4;
 	    gen_src1_address(dc, dc->opcode, opsize, &s1_inc);
 	    gen_address_check(dc, opsize);
-	    
+
 	    /*
 	     * Move src1 into src1_data in env.
 	     */
 	    gen_src1(dc, dc->opcode, opsize);
-	    
+
 	    if (bit_26) {
 		/*
 		 * The bit number is in a Dn register. tmp = dn & 0x1f.
@@ -1402,9 +1395,9 @@ static void decode_insn_mop2 (CPUUBICOM32State *env, DisasContext *dc)
 		 */
 		tcg_gen_shli_i32(bset_clr_tmp, tcg_const_i32(1), dn_imm);
 	    }
-	    
+
 	    gen_helper_btst_clr_set(cpu_env, tcg_const_i32(0), tcg_const_i32(dc->opcode));
-	    
+
 	    /*
 	     * Generate the post increment.
 	     */
@@ -1426,7 +1419,7 @@ static void decode_insn_mop2 (CPUUBICOM32State *env, DisasContext *dc)
 	     * Move src1 into src1_data in env.
 	     */
 	    gen_src1(dc, dc->opcode, opsize);
-	    
+
 	    if (bit_26) {
 		/*
 		 * The polynomial is in a Dn register.
@@ -1438,12 +1431,12 @@ static void decode_insn_mop2 (CPUUBICOM32State *env, DisasContext *dc)
 		 */
 		tcg_gen_movi_i32(src2_data, dn_imm);
 	    }
-	    
+
 	    /*
 	     * Call the crcgen helper to get it executed.
 	     */
 	    gen_helper_crcgen(cpu_env);
-	    
+
 	    /*
 	     * Generate the post increment.
 	     */
@@ -1467,7 +1460,7 @@ static void decode_insn_mop2 (CPUUBICOM32State *env, DisasContext *dc)
 	     * LSR.4 OP_EXT = 0x12
 	     */
 	    /* uint32_t src1_truncate_mask = 0xffffffff;  */
-	    
+
 	    /*
 	     * Setup opsize
 	     */
@@ -1480,7 +1473,7 @@ static void decode_insn_mop2 (CPUUBICOM32State *env, DisasContext *dc)
 	    }  else {
 		opsize = 4;
 	    }
-	    
+
 	    /*
 	     * Setup src1 and get it range checked.
 	     */
@@ -1504,12 +1497,12 @@ static void decode_insn_mop2 (CPUUBICOM32State *env, DisasContext *dc)
 		 */
 		tcg_gen_movi_i32(bset_clr_tmp, dn_imm);
 	    }
-	    
+
 	    if ((opcode_extension == 0xa) || (opcode_extension == 0x11) || (opcode_extension == 0x10)) {
 		/*
 		 * dest_data = src1_data << shift.
 		 */
-        
+
 		tcg_gen_shl_i32(dest_data, src1_data, bset_clr_tmp);
 
 	    } else {
@@ -1522,17 +1515,17 @@ static void decode_insn_mop2 (CPUUBICOM32State *env, DisasContext *dc)
 		tcg_gen_shr_i32(dest_data, src1_data, bset_clr_tmp);
 #endif
 	    }
-	    
+
 	    /*
 	     * Run the NZ flag settings via a helper.
 	     */
 	    gen_helper_nzflag(cpu_env, tcg_const_i32(opsize));
-	    
+
 	    /*
 	     * Move the dest_data to final destination.
 	     */
 	    gen_helper_dest_direct(cpu_env, tcg_const_i32(dest_reg_index));
-	    
+
 	    /*
 	     * Generate the post increments.
 	     */
@@ -1547,7 +1540,7 @@ static void decode_insn_mop2 (CPUUBICOM32State *env, DisasContext *dc)
 	     * Setup opsize
 	     */
 	    opsize = 4;
-	    
+
 	    /*
 	     * Setup src1 and get it range checked.
 	     */
@@ -1558,7 +1551,7 @@ static void decode_insn_mop2 (CPUUBICOM32State *env, DisasContext *dc)
 	     * Move src1 into src1_data in env.
 	     */
 	    gen_src1(dc, dc->opcode, opsize);
-	    
+
 //            printf("BFEXTU: opcode: %08x, src1_data: %08x\n", dc->opcode, src1_data);
 
 	    if (bit_26) {
@@ -1587,12 +1580,12 @@ static void decode_insn_mop2 (CPUUBICOM32State *env, DisasContext *dc)
 		 */
 		tcg_gen_movi_i32(bset_clr_tmp, dn_imm);
 	    }
-	    
+
 #if 0
             /* This code fails for field widths of 0 because it generates a shift left of 32-bits and shift right of 32 bits.
                Unfortunately, shift counts of >31 bits are undefined on many architectures, including Intel 80x86.
                For 80x86, it becomes a NOP. - TM */
- 
+
 	    /*
 	     * Calculate 32 - field width. This gives you the number of leading zeros the final result will have.
 	     * bset_clr_tmp = 32 - bset_clr_tmp.
@@ -1611,17 +1604,17 @@ static void decode_insn_mop2 (CPUUBICOM32State *env, DisasContext *dc)
             tcg_gen_subi_i32(src2_data, src2_data, 1);
             tcg_gen_and_i32(dest_data, src1_data, src2_data);
 #endif
-	    
+
 	    /*
 	     * Run the NZ flag settings via a helper.
 	     */
 	    gen_helper_nzflag(cpu_env, tcg_const_i32(opsize));
-	    
+
 	    /*
 	     * Move the dest_data to final destination.
 	     */
 	    gen_helper_dest_direct(cpu_env, tcg_const_i32(dest_reg_index));
-	    
+
 	    /*
 	     * Generate the post increments.
 	     */
@@ -1636,18 +1629,18 @@ static void decode_insn_mop2 (CPUUBICOM32State *env, DisasContext *dc)
 	     * Setup opsize
 	     */
 	    opsize = 4;
-	    
+
 	    /*
 	     * Setup src1 and get it range checked.
 	     */
 	    gen_src1_address(dc, dc->opcode, opsize, &s1_inc);
 	    gen_address_check(dc, opsize);
-	    
+
 	    /*
 	     * Move src1 into src1_data in env.
 	     */
 	    gen_src1(dc, dc->opcode, opsize);
-	    
+
 	    if (bit_26) {
 		/*
 		 * The bit shift amount is in a Dn register. bset_clr_tmp = dn & 0x1f.
@@ -1659,12 +1652,12 @@ static void decode_insn_mop2 (CPUUBICOM32State *env, DisasContext *dc)
 		 */
 		gen_helper_bfrvrs(cpu_env, src1_data, tcg_const_i32(dn_imm));
 	    }
-	    
+
 	    /*
 	     * Move the dest_data to final destination. The NZ calculation happens in the helper routine.
 	     */
 	    gen_helper_dest_direct(cpu_env, tcg_const_i32(dest_reg_index));
-	    
+
 	    /*
 	     * Generate the post increments.
 	     */
@@ -1679,18 +1672,18 @@ static void decode_insn_mop2 (CPUUBICOM32State *env, DisasContext *dc)
 	     * Setup opsize
 	     */
 	    opsize = 4;
-	    
+
 	    /*
 	     * Setup src1 and get it range checked.
 	     */
 	    gen_src1_address(dc, dc->opcode, opsize, &s1_inc);
 	    gen_address_check(dc, opsize);
-	    
+
 	    /*
 	     * Move src1 into src1_data in env.
 	     */
 	    gen_src1(dc, dc->opcode, opsize);
-	    
+
 	    if (bit_26) {
 		/*
 		 * The bit shift amount is in a Dn register. bset_clr_tmp = dn & 0x1f.
@@ -1708,17 +1701,17 @@ static void decode_insn_mop2 (CPUUBICOM32State *env, DisasContext *dc)
 	     * dest_data = src1_data >> shift.
 	     */
 	    tcg_gen_shr_i32(dest_data, src1_data, bset_clr_tmp);
-	    
+
 	    /*
 	     * bset_clr_tmp = 32 - bset_clr_tmp.
 	     */
 	    tcg_gen_sub_i32(bset_clr_tmp, tcg_const_i32(32), bset_clr_tmp);
-	    
+
 	    /*
 	     * src2_data = srouce3 << bset_clr_tmp
 	     */
 	    tcg_gen_shl_i32(src2_data, ubicom32_regs.thread_regs[0x2b], bset_clr_tmp);
-	    
+
 	    /*
 	     * dst_data = dst_data | src2_data.
 	     */
@@ -1735,17 +1728,17 @@ static void decode_insn_mop2 (CPUUBICOM32State *env, DisasContext *dc)
             tcg_gen_shr_i64(dest_64, dest_64, src2_64);
             tcg_gen_trunc_i64_i32(dest_data, dest_64);
 #endif
-	    
+
 	    /*
 	     * Run the NZ flag settings via a helper.
 	     */
 	    gen_helper_nzflag(cpu_env, tcg_const_i32(opsize));
-	    
+
 	    /*
 	     * Move the dest_data to final destination.
 	     */
 	    gen_helper_dest_direct(cpu_env, tcg_const_i32(dest_reg_index));
-	    
+
 	    /*
 	     * Generate the post increments.
 	     */
@@ -1770,18 +1763,18 @@ static void decode_insn_mop2 (CPUUBICOM32State *env, DisasContext *dc)
 		opsize = 2;
 	    else
 		opsize = 4;
-	    
+
 	    /*
 	     * Setup src1 and get it range checked.
 	     */
 	    gen_src1_address(dc, dc->opcode, opsize, &s1_inc);
 	    gen_address_check(dc, opsize);
-	    
+
 	    /*
 	     * Move src1 into src1_data in env.
 	     */
 	    gen_src1(dc, dc->opcode, opsize);
-	    
+
 	    if (bit_26) {
 		/*
 		 * The bit shift amount is in a Dn register. bset_clr_tmp = dn & 0x1f.
@@ -1793,22 +1786,22 @@ static void decode_insn_mop2 (CPUUBICOM32State *env, DisasContext *dc)
 		 */
 		tcg_gen_movi_i32(bset_clr_tmp, dn_imm);
 	    }
-	    
+
 	    /*
 	     * dest_data = src1_data >> shift.
 	     */
 	    tcg_gen_sar_i32(dest_data, src1_data, bset_clr_tmp);
-	    
+
 	    /*
 	     * Run the NZ flag settings via a helper.
 	     */
 	    gen_helper_nzflag(cpu_env, tcg_const_i32(opsize));
-	    
+
 	    /*
 	     * Move the dest_data to final destination.
 	     */
 	    gen_helper_dest_direct(cpu_env, tcg_const_i32(dest_reg_index));
-	    
+
 	    /*
 	     * Generate the post increments.
 	     */
@@ -1824,28 +1817,28 @@ static void decode_insn_mop2 (CPUUBICOM32State *env, DisasContext *dc)
 	     * Setup opsize
 	     */
 	    opsize = 4;
-	    
+
 	    /*
 	     * Setup src1 and get it range checked.
 	     */
 	    gen_src1_address(dc, dc->opcode, opsize, &s1_inc);
 	    gen_address_check(dc, opsize);
-	    
+
 	    /*
 	     * Move src1 into src1_data in env.
 	     */
 	    gen_src1(dc, dc->opcode, opsize);
-	    
+
 	    /*
 	     * src2_data = src1_data & source3
 	     */
 	    tcg_gen_and_i32(src2_data, src1_data, ubicom32_regs.thread_regs[0x2b]);
-	    
+
 	    /*
 	     * dest_data = !source3
 	     */
 	    tcg_gen_not_i32(dest_data, ubicom32_regs.thread_regs[0x2b]);
-	    
+
 	    if (bit_26) {
 		/*
 		 * The merge data is in a Dn register. dest_data = dn & dest_data
@@ -1858,22 +1851,22 @@ static void decode_insn_mop2 (CPUUBICOM32State *env, DisasContext *dc)
 		 */
 		tcg_gen_andi_i32(dest_data, dest_data, dn_imm );
 	    }
-	    
+
 	    /*
 	     * dst_data = dst_data | src2_data.
 	     */
 	    tcg_gen_or_i32(dest_data, dest_data, src2_data);
-	    
+
 	    /*
 	     * Run the NZ flag settings via a helper.
 	     */
 	    gen_helper_nzflag(cpu_env, tcg_const_i32(opsize));
-	    
+
 	    /*
 	     * Move the dest_data to final destination.
 	     */
 	    gen_helper_dest_direct(cpu_env, tcg_const_i32(dest_reg_index));
-	    
+
 	    /*
 	     * Generate the post increments.
 	     */
@@ -1890,7 +1883,7 @@ static void decode_insn_mop2 (CPUUBICOM32State *env, DisasContext *dc)
 	     */
 	    uint32_t src1_truncate_mask;
 	    uint32_t merge_shift;
-	    
+
 	    /*
 	     * Setup opsize
 	     */
@@ -1903,23 +1896,23 @@ static void decode_insn_mop2 (CPUUBICOM32State *env, DisasContext *dc)
 		src1_truncate_mask = 0xffff;
 		merge_shift = 16;
 	    }
-	    
+
 	    /*
 	     * Setup src1 and get it range checked.
 	     */
 	    gen_src1_address(dc, dc->opcode, opsize, &s1_inc);
 	    gen_address_check(dc, opsize);
-	    
+
 	    /*
 	     * Move src1 into src1_data in env.
 	     */
 	    gen_src1(dc, dc->opcode, opsize);
-	    
+
 	    /*
 	     * src2_data = src1_data & src1_truncate_mask
 	     */
 	    tcg_gen_andi_i32(src2_data, src1_data, src1_truncate_mask);
-	    
+
 	    if (bit_26) {
 		/*
 		 * The merge data is in a Dn register. dest_data = dn << merge_shift
@@ -1932,23 +1925,23 @@ static void decode_insn_mop2 (CPUUBICOM32State *env, DisasContext *dc)
 		 */
 		tcg_gen_shli_i32(dest_data, tcg_const_i32(dn_imm), merge_shift);
 	    }
-	    
+
 	    /*
 	     * dst_data = dst_data | src2_data.
 	     */
 	    tcg_gen_or_i32(dest_data, dest_data, src2_data);
-	    
+
 	    /*
 	     * Run the NZ flag settings via a helper.
              * SHMRG sets NZ flags based on result size, not operand size so multiply size by two.
 	     */
 	    gen_helper_nzflag(cpu_env, tcg_const_i32(opsize * 2));
-	    
+
 	    /*
 	     * Move the dest_data to final destination.
 	     */
 	    gen_helper_dest_direct(cpu_env, tcg_const_i32(dest_reg_index));
-	    
+
 	    /*
 	     * Generate the post increments.
 	     */
@@ -1966,7 +1959,7 @@ static void decode_insn_mop2 (CPUUBICOM32State *env, DisasContext *dc)
 		/* Setup src1 and get it range checked */
 
 		gen_src1_address(dc, dc->opcode, 4, &s1_inc);
-	    
+
 		/* Move src1 into env->src1_data, and set up src2_data */
 
 		gen_src1(dc, dc->opcode, 4);
@@ -1993,7 +1986,7 @@ static void decode_insn_mop2 (CPUUBICOM32State *env, DisasContext *dc)
 	generate_trap(env, dc->env->cpu_index, TRAP_CAUSE_ILLEGAL_INST);
 	dc->is_jmp = DISAS_UPDATE;
     }
-    
+
     /*
      * Move previous PC to Previous PC and set PC to PC + 4.
      */
@@ -2008,7 +2001,7 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
     uint32_t opcode_extension = (dc->opcode >> 11) & 0x1f;
     uint32_t opsize;
     struct auto_increment s1_inc, dest_inc;
-    
+
     switch(opcode_extension) {
     case 0x1:
 	{
@@ -2021,7 +2014,7 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 	    }
 
 	    gen_helper_suspend(cpu_env);
-	    
+
 	    /*
 	     * Load the address in src1_address and exit the block.
 	     *
@@ -2031,7 +2024,7 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 	    tcg_gen_mov_i32(ubicom32_regs.thread_regs[0x34], tcg_const_i32(dc->pc+4));
 	    dc->is_jmp = DISAS_JUMP;
 	    gen_helper_raise_exception(tcg_const_i32(EXCP_INTERRUPT));
-	    
+
 	    break;
 	}
     case 0x2:
@@ -2050,7 +2043,7 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 	    opsize = 4;
 	    gen_dest_address(dc, dc->opcode, opsize, &dest_inc);
 	    gen_address_check(dc, opsize);
-	    
+
 	    /*
 	     * Generate the post increments.
 	     */
@@ -2064,25 +2057,25 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 	     * Encoding: 5 Major OPC :11 unused: 5 bit opcode extension: 11 bit s1
 	     */
 	    opsize = 4;
-	    
+
 	    /*
 	     * Setup src1 address.That is the return address.
 	     */
 	    gen_src1_address(dc, dc->opcode, opsize, &s1_inc);
 	    gen_address_check(dc, opsize);
-	    
+
 	    /*
 	     * Move the data into src1_data;
 	     */
 	    gen_src1(dc, dc->opcode, opsize);
-	    
+
 	    /*
 	     * Load the address in src1_address and exit the block.
 	     */
 	    tcg_gen_movi_i32(ubicom32_regs.thread_regs[0x38], dc->pc);
 	    tcg_gen_mov_i32(ubicom32_regs.thread_regs[0x34], src1_data);
 	    dc->is_jmp = DISAS_JUMP;
-	    
+
 	    /*
 	     * Generate the post increment.
 	     */
@@ -2101,28 +2094,28 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 	    }
 
 	    opsize = 4;
-	    
+
 	    /*
 	     * Setup src1 address. Get it range checked.
 	     */
 	    gen_src1_address(dc, dc->opcode, opsize, &s1_inc);
 	    gen_address_check(dc, opsize);
-	    
+
 	    /*
 	     * Move the data into src1_data;
 	     */
 	    gen_src1(dc, dc->opcode, opsize);
-	    
+
 	    /*
 	     * Generate the post increment.
 	     */
 	    gen_store_auto_inc(dc, &s1_inc);
-	    
+
 	    /*
 	     * Call the bkpt helper routine to do its thing.
 	     */
 	    gen_helper_bkpt(cpu_env);
-	    
+
 	    /*
 	     * Force the pc to the same instruction and kill this block.
 	     */
@@ -2148,24 +2141,24 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 	     * Setup src1 and get it range checked.
 	     */
 	    gen_src1_address(dc, dc->opcode, opsize, &s1_inc);
-	    
+
 	    /*
 	     * Setup dest and get it range checked.
 	     */
 	    gen_dest_address(dc, dc->opcode, opsize, &dest_inc);
 	    gen_address_check(dc, opsize);
-	    
+
 	    /*
 	     * Move src1 into src1_data in env. src1_data contains the next PC.
 	     */
 	    gen_src1(dc, dc->opcode, opsize);
-	    
+
 	    /*
 	     * Extract the PREV privilege bit from CSR into dest_data and shift it into Previlege bit position.
 	     */
 	    tcg_gen_andi_i32(dest_data, ubicom32_regs.thread_regs[0x2d], (1 << CSR_PREV_PRIV_BIT));
 	    tcg_gen_shri_i32(dest_data, dest_data, 1);
-	    
+
 	    /*
 	     * Drive the PRIV bits to zero in CSR.
 	     */
@@ -2173,7 +2166,7 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 
 	    /*
 	     * Or in the privilege bit into CSR.
-	     */ 
+	     */
 	    tcg_gen_or_i32(ubicom32_regs.thread_regs[0x2d], ubicom32_regs.thread_regs[0x2d], dest_data);
 
 	    /*
@@ -2190,7 +2183,7 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 	     * Move the dest_data to final destination.
 	     */
 	    gen_dest(dc, dc->opcode, opsize);
-	    
+
 	    /*
 	     * Generate the post increments.
 	     */
@@ -2225,7 +2218,7 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 		 */
 		gen_dest_address(dc, dc->opcode, opsize, &dest_inc);
 		gen_address_check(dc, opsize);
-	    
+
 		/*
 		 * Move return address into dest_data.
 		 */
@@ -2258,7 +2251,7 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
     case 0xb:
 	{
 	    /*
-	     * NOT.4 NOT.2 
+	     * NOT.4 NOT.2
 	     * Enoding 5 bit Major OPC: 11 d: 5 bit opcode extension: 11 bit s1
 	     * NOT.4 = 0xa  NOT.2 = 0xb
 	     */
@@ -2266,12 +2259,12 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 		opsize = 2;
 	    else
 		opsize = 4;
-	    
+
 	    /*
 	     * Setup src1 and get it range checked.
 	     */
 	    gen_src1_address(dc, dc->opcode, opsize, &s1_inc);
-	    
+
 	    /*
 	     * Setup dest and get it range checked.
 	     */
@@ -2282,22 +2275,22 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 	     * Move src1 into src1_data in env.
 	     */
 	    gen_src1(dc, dc->opcode, opsize);
-	    
+
 	    /*
 	     * dest_data = ~src1_data
 	     */
 	    tcg_gen_not_i32(dest_data, src1_data);
-	    
+
 	    /*
 	     * Run the NZ flag settings via a helper.
 	     */
 	    gen_helper_nzflag(cpu_env, tcg_const_i32(opsize));
-	    
+
 	    /*
 	     * Move the dest_data to final destination.
 	     */
 	    gen_dest(dc, dc->opcode, opsize);
-	    
+
 	    /*
 	     * Generate the post increments.
 	     */
@@ -2324,33 +2317,33 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 	    } else {
 		opsize = 4;
 	    }
-	    
+
 	    /*
 	     * Setup src1 and get it range checked.
 	     */
 	    gen_src1_address(dc, dc->opcode, opsize, &s1_inc);
-	    
+
 	    /*
 	     * Setup dest and get it range checked.
 	     */
 	    gen_dest_address(dc, dc->opcode, opsize, &dest_inc);
 	    gen_address_check(dc, opsize);
-	    
+
 	    /*
 	     * Move src1 into src1_data in env.
 	     */
 	    gen_src1(dc, dc->opcode, opsize);
-	    
+
 	    /*
 	     * Move src1_data into dest_data truncating as needed.
 	     */
 	    tcg_gen_andi_i32(dest_data, src1_data, truncate_mask);
-	    
+
 	    /*
 	     * Move the dest_data to final destination.
 	     */
 	    gen_dest(dc, dc->opcode, opsize);
-	    
+
 	    /*
 	     * Generate the post increments.
 	     */
@@ -2365,28 +2358,28 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 	     * Coding 5 bit Major OPC: 11 unused: 5 bit opcode extension: 11 bit s1
 	     */
 	    opsize = 4;
-	    
+
 	    /*
 	     * Setup src1 address. Get it range checked.
 	     */
 	    gen_src1_address(dc, dc->opcode, opsize, &s1_inc);
 	    gen_address_check(dc, opsize);
-	    
+
 	    /*
 	     * Move the data into src1_data;
 	     */
 	    gen_src1(dc, dc->opcode, opsize);
-	    
+
 	    /*
 	     * Store the data in src1_data into the CSR register.
 	     */
 	    tcg_gen_mov_i32(ubicom32_regs.thread_regs[0x2d], src1_data);
-	    
+
 	    /*
 	     * Generate the post increment.
 	     */
 	    gen_store_auto_inc(dc, &s1_inc);
-	    
+
 	    break;
 	}
     case 0x13:
@@ -2397,24 +2390,24 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 	     * TBCLR = 0x14
 	     * Coding:  5 bits opcode: 11 bit dest: 5 bit opcode extension: 11 bit s1
 	     */
-	    
+
 	    /*
 	     * Setup src1 and get it range checked.
 	     */
 	    opsize = 4;
 	    gen_src1_address(dc, dc->opcode, opsize, &s1_inc);
-	    
+
 	    /*
 	     * Setup dest and get it range checked.
 	     */
 	    gen_dest_address(dc, dc->opcode, opsize, &dest_inc);
 	    gen_address_check(dc, opsize);
-	    
+
 	    /*
 	     * Move src1 into src1_data in env.
 	     */
 	    gen_src1(dc, dc->opcode, opsize);
-	    
+
 	    if (opcode_extension == 0x14) {
 		/*
 		 * TBCLR
@@ -2426,18 +2419,18 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 		 */
 		gen_helper_btst_clr_set(cpu_env, tcg_const_i32(4), tcg_const_i32(dc->opcode));
 	    }
-	    
-	    
+
+
 	    /*
 	     * Write back stage: Move the dest_data to final destination.
 	     */
 	    gen_dest(dc, dc->opcode, opsize);
-	    
+
 	    /*
 	     * Generate the post increments.
 	     */
 	    gen_store_auto_inc(dc, &s1_inc);
-	    gen_store_auto_inc(dc, &dest_inc);	    
+	    gen_store_auto_inc(dc, &dest_inc);
 	    break;
 	}
     case 0x15:
@@ -2452,23 +2445,23 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 		opsize = 1;
 	    else
 		opsize = 2;
-	    
+
 	    /*
 	     * Setup src1 and get it range checked.
 	     */
 	    gen_src1_address(dc, dc->opcode, opsize, &s1_inc);
-	    
+
 	    /*
 	     * Setup dest and get it range checked.
 	     */
 	    gen_dest_address(dc, dc->opcode, opsize, &dest_inc);
 	    gen_address_check(dc, opsize);
-	    
+
 	    /*
 	     * Move src1 into src1_data in env.
 	     */
 	    gen_src1(dc, dc->opcode, opsize);
-	    
+
 	    if (opsize == 1) {
 		/*
 		 * Take the bottom 8 bits and sign extend to 32.
@@ -2480,17 +2473,17 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 		 */
 		tcg_gen_ext16s_i32(dest_data, src1_data);
 	    }
-	    
+
 	    /*
 	     * Run the NZ flag settings via a helper.
 	     */
 	    gen_helper_nzflag(cpu_env, tcg_const_i32(opsize));
-	    
+
 	    /*
 	     * Move the dest_data to final destination.
 	     */
 	    gen_dest(dc, dc->opcode, opsize);
-	    
+
 	    /*
 	     * Generate the post increments.
 	     */
@@ -2510,23 +2503,23 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 		opsize = 2;
 	    else
 		opsize = 4;
-	    
+
 	    /*
 	     * Setup src1 and get it range checked.
 	     */
 	    gen_src1_address(dc, dc->opcode, opsize, &s1_inc);
-	    
+
 	    /*
 	     * Setup dest and get it range checked.
 	     */
 	    gen_dest_address(dc, dc->opcode, opsize, &dest_inc);
 	    gen_address_check(dc, opsize);
-	    
+
 	    /*
 	     * Move src1 into src1_data in env.
 	     */
 	    gen_src1(dc, dc->opcode, opsize);
-	    
+
 	    /*
 	     * Move src1_data into dest_data
 	     */
@@ -2539,12 +2532,12 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 	    } else {
 		tcg_gen_bswap32_i32(dest_data, src1_data);
 	    }
-	    
+
 	    /*
 	     * Move the dest_data to final destination.
 	     */
 	    gen_dest(dc, dc->opcode, opsize);
-	    
+
 	    /*
 	     * Generate the post increments.
 	     */
@@ -2561,7 +2554,7 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 		/* Setup src1 and get it range checked */
 
 		gen_src1_address(dc, dc->opcode, 4, &s1_inc);
-	    
+
 		/* Setup dest and get it range checked */
 
 		gen_dest_address(dc, dc->opcode, 2, &dest_inc);
@@ -2582,7 +2575,7 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 		/* Move the dest_data to final destination */
 
 		gen_dest(dc, dc->opcode, 2);
-	    
+
 		/* Generate the post increments */
 
 		gen_store_auto_inc(dc, &s1_inc);
@@ -2600,7 +2593,7 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 	     * lea the destination is always 32 bits.
 	     */
 	    dc->is_lea_pdec = 1;
-	    
+
 	    if (opcode_extension == 0x1f)
 		opsize = 1;
 	    else if (opcode_extension == 0x1d)
@@ -2611,24 +2604,24 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 	     * Setup src1_address.
 	     */
 	    gen_src1_address(dc, dc->opcode, opsize, &s1_inc);
-	    
+
 	    /*
 	     * Setup dest and get it range checked.
 	     */
 	    opsize = 4;
 	    gen_dest_address(dc, dc->opcode, opsize, &dest_inc);
 	    gen_address_check(dc, opsize);
-	    
+
 	    /*
 	     * Move src1_address into dest_data
 	     */
 	    tcg_gen_mov_i32(dest_data, src1_address);
-	    
+
 	    /*
 	     * Move the dest_data to final destination.
 	     */
 	    gen_dest(dc, dc->opcode, opsize);
-	    
+
 	    /*
 	     * Generate the post increments.
 	     */
@@ -2647,20 +2640,20 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 	     * lea the destination is always 32 bits.
 	     */
 	    dc->is_lea_pdec = 1;
-	    
+
 	    /*
 	     * Setup src1_address.
 	     */
 	    opsize = 4;
 	    gen_src1_address(dc, dc->opcode, opsize, &s1_inc);
-	    
+
 	    /*
 	     * Setup dest and get it range checked.
 	     */
 	    opsize = 4;
 	    gen_dest_address(dc, dc->opcode, opsize, &dest_inc);
 	    gen_address_check(dc, opsize);
-	    
+
 	    /*
 	     * Move src1 into src1_data in env.
 	     */
@@ -2670,12 +2663,12 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 	     * Move src1_address into dest_data
 	     */
 	    tcg_gen_mov_i32(dest_data, src1_address);
-	    
+
 	    /*
 	     * Move the dest_data to final destination.
 	     */
 	    gen_dest(dc, dc->opcode, opsize);
-	    
+
 	    /*
 	     * Generate the post increments.
 	     */
@@ -2691,7 +2684,7 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 	dc->is_jmp = DISAS_UPDATE;
 	return;
     }
-    
+
     if (dc->is_jmp == DISAS_NEXT) {
 	/*
 	 * Move previous PC to Previous PC and set PC to PC + 4.
@@ -2733,7 +2726,7 @@ static void decode_insn_mop1 (CPUUBICOM32State *env, DisasContext *dc)
 	    } else if (opcode_extension == 0x0 || opcode_extension == 0x3 ) {
 		opsize = 4;  				/* movio.4, moveiop.4 */
 	    } else {
-                printf ("decode_insn_mop1: unknown op-code extension: %d\n", 
+                printf ("decode_insn_mop1: unknown op-code extension: %d\n",
 			opcode_extension);
                 abort ();
 	    }
@@ -2783,9 +2776,9 @@ static void decode_insn_mop1 (CPUUBICOM32State *env, DisasContext *dc)
 
 static void decode_insn_mop3(CPUUBICOM32State *env, DisasContext *dc)
 {
-	uint32_t dest_reg_index = (dc->opcode >> 16) & 3; 
+	uint32_t dest_reg_index = (dc->opcode >> 16) & 3;
 	uint32_t src1_reg_index = (dc->opcode >>  1) & 0x1f;
-	uint32_t src2_reg_index = (dc->opcode >> 12) & 0x1f; 
+	uint32_t src2_reg_index = (dc->opcode >> 12) & 0x1f;
 	uint32_t opcode_extension = (dc->opcode >> 21) & 0x1f;
 	struct auto_increment s1_inc;
 
@@ -2799,7 +2792,7 @@ static void decode_insn_mop3(CPUUBICOM32State *env, DisasContext *dc)
 			/* Setup src1 and get it range checked */
 
 			gen_src1_address(dc, dc->opcode, 4, &s1_inc);
-	    
+
 			/* Move src1 into env->src1_data, and set up src2_data */
 
 			gen_src1(dc, dc->opcode, 4);
@@ -2832,7 +2825,7 @@ static void decode_insn_mop3(CPUUBICOM32State *env, DisasContext *dc)
 			/* Setup src1 and get it range checked */
 
 			gen_src1_address(dc, dc->opcode, 4, &s1_inc);
-	    
+
 			/* Move src1 into env->src1_data */
 
 			gen_src1(dc, dc->opcode, 4);
@@ -2864,7 +2857,7 @@ static void decode_insn_mop3(CPUUBICOM32State *env, DisasContext *dc)
 			/* Setup src1 and get it range checked */
 
 			gen_src1_address(dc, dc->opcode, 4, &s1_inc);
-	    
+
 			/* Move src1 into env->src1_data */
 
 			gen_src1(dc, dc->opcode, 4);
@@ -2896,7 +2889,7 @@ static void decode_insn_mop3(CPUUBICOM32State *env, DisasContext *dc)
 			/* Setup src1 and get it range checked */
 
 			gen_src1_address(dc, dc->opcode, 4, &s1_inc);
-	    
+
 			/* Move src1 into env->src1_data, and set up src2_data */
 
 			gen_src1(dc, dc->opcode, 4);
@@ -3061,15 +3054,15 @@ static void decode_insn_mop1e(CPUUBICOM32State *env, DisasContext *dc)
 			indirect_areg_index = ((dc->opcode >> 5) & 0x7) + 0x20;
 			offset = dc->opcode & 0x1f; /* Extract 0-4 bits of the offset. */
 			return_address = dc->pc + 4;
-	    
+
 			/* Extract bits 5-7 of the offset.  */
 
 			offset |= (dc->opcode >> 3) & (0x7 << 5);
-	    
+
 			/* Extract bits 8-12 of the offset.  */
 
 			offset |= (dc->opcode >> 8) & (0x1f << 8);
-	    
+
 			/* Extract bits 12 - 15 of the offset.  */
 
 			offset |= (dc->opcode >> 11) & (0x7 << 13);
@@ -3086,12 +3079,12 @@ static void decode_insn_mop1e(CPUUBICOM32State *env, DisasContext *dc)
 			/* Convert to 18 bit word address.  */
 
 			offset <<= 2;
-	    
+
 			/* Sign extend.  */
 
 			if (offset & 0x20000)
 				offset |= 0xfffc0000;
-	    
+
 			/* dest_address = offset + indirect register.  */
 
 			tcg_gen_add_i32(dest_address, tcg_const_i32(offset), ubicom32_regs.thread_regs[indirect_areg_index]);
@@ -3112,28 +3105,28 @@ static void decode_insn_mop1e(CPUUBICOM32State *env, DisasContext *dc)
 			dest_areg_index = ((dc->opcode >> 21) & 7) + 32;
 			src_areg_index =  ((dc->opcode >> 5) & 0x7) + 0x20;
 			offset = dc->opcode & 0x1f; /* Extract 0-4 bits of the offset. */
- 
+
 			/* Extract bits 5-7 of the offset.  */
 
 			offset |= (dc->opcode >> 3) & (0x7 << 5);
-	    
+
 			/* Extract bits 8-12 of the offset.  */
 
 			offset |= (dc->opcode >> 8) & (0x1f << 8);
-	    
+
 			/* Extract bits 12 - 15 of the offset.  */
 
 			offset |= (dc->opcode >> 11) & (0x7 << 13);
-	    
+
 			/* Convert to 18 bit word address.  */
 
 			offset <<= 2;
-	    
+
 			/* Sign extend.  */
 
 			if (offset & 0x20000)
 				offset |= 0xfffc0000;
-	   
+
 			
 
 			tcg_gen_add_i32(ubicom32_regs.thread_regs[dest_areg_index],
@@ -3195,7 +3188,7 @@ static void decode_insn (CPUUBICOM32State *env, DisasContext *dc)
 	     *
 	     */
 	    int src2_reg_index = (dc->opcode >> 11) & 0xf;
-	    
+
 	    /*
 	     * Figure out the opsize.
 	     */
@@ -3208,28 +3201,28 @@ static void decode_insn (CPUUBICOM32State *env, DisasContext *dc)
 	    } else {
 		opsize = 4;
 	    }
-	    
+
 	    /*
 	     * Setup src1 and get it range checked.
 	     */
 	    gen_src1_address(dc, dc->opcode, opsize, &s1_inc);
-	    
+
 	    /*
 	     * Setup dest and get it range checked.
 	     */
 	    gen_dest_address(dc, dc->opcode, opsize, &dest_inc);
 	    gen_address_check(dc, opsize);
-	    
+
 	    /*
 	     * Move src1 into src1_data in env.
 	     */
 	    gen_src1(dc, dc->opcode, opsize);
-	    
+
 	    /*
 	     * Move src2 to src2_data in env.
 	     */
 	    tcg_gen_mov_i32(src2_data, ubicom32_regs.thread_regs[src2_reg_index]);
-	    
+
 	    switch(major_opcode) {
 	    case 8:
 	    case 9:
@@ -3253,17 +3246,17 @@ static void decode_insn (CPUUBICOM32State *env, DisasContext *dc)
 		tcg_gen_xor_i32(dest_data, src1_data, src2_data);
 		break;
 	    }
-	    
+
 	    /*
 	     * Run the NZ flag settings via a helper.
 	     */
 	    gen_helper_nzflag(cpu_env, tcg_const_i32(opsize));
-	    
+
 	    /*
 	     * Move the dest_data to final destination.
 	     */
 	    gen_dest(dc, dc->opcode, opsize);
-	    
+
 	    /*
 	     * Generate the post increments.
 	     */
@@ -3296,38 +3289,38 @@ static void decode_insn (CPUUBICOM32State *env, DisasContext *dc)
 	    } else {
 		opsize = 4;
 	    }
-	    
+
 	    /*
 	     * Setup src1 and get it range checked.
 	     */
 	    gen_src1_address(dc, dc->opcode, opsize, &s1_inc);
-	    
+
 	    /*
 	     * Setup dest and get it range checked.
 	     */
 	    gen_dest_address(dc, dc->opcode, opsize, &dest_inc);
 	    gen_address_check(dc, opsize);
-	    
+
 	    /*
 	     * Move src1 into src1_data in env.
 	     */
 	    gen_src1(dc, dc->opcode, opsize);
-	    
+
 	    /*
 	     * Move src2 to src2_data in env.
 	     */
 	    tcg_gen_mov_i32(src2_data, ubicom32_regs.thread_regs[src2_reg_index]);
-	    
+
 	    /*
 	     * Run the computation via the helper function.
 	     */
 	    gen_helper_add(cpu_env, tcg_const_i32(opsize), tcg_const_i32(operation));
-	    
+
 	    /*
 	     * Move the dest_data to final destination.
 	     */
 	    gen_dest(dc, dc->opcode, opsize);
-	    
+
 	    /*
 	     * Generate the post increments.
 	     */
@@ -3343,7 +3336,7 @@ static void decode_insn (CPUUBICOM32State *env, DisasContext *dc)
 	     */
 	    uint32_t areg_index = ((dc->opcode >> 21) & 0x7) + 0x20;
 	    uint32_t offset = (((dc->opcode >> 3) & (0xf << 21)) | (dc->opcode & 0x1fffff)) << 7;
-	    
+
 	    /*
 	     * Generate instruction to store it into the address register
 	     */
@@ -3359,7 +3352,7 @@ static void decode_insn (CPUUBICOM32State *env, DisasContext *dc)
 	    /*
 	     * SUB/SUBC The bits are 5 opc, 11 dest, 1 sub.1 sub.2 selector, 4 s2 d reg, 11 src1.
 	     */
-	    
+
 	    /*
 	     * Figure out the opsize.
 	     */
@@ -3372,38 +3365,38 @@ static void decode_insn (CPUUBICOM32State *env, DisasContext *dc)
 	    } else {
 		opsize = 4;
 	    }
-	    
+
 	    /*
 	     * Setup src1 and get it range checked.
 	     */
 	    gen_src1_address(dc, dc->opcode, opsize, &s1_inc);
-	    
+
 	    /*
 	     * Setup dest and get it range checked.
 	     */
 	    gen_dest_address(dc, dc->opcode, opsize, &dest_inc);
 	    gen_address_check(dc, opsize);
-	    
+
 	    /*
 	     * Move src1 into src1_data in env.
 	     */
 	    gen_src1(dc, dc->opcode, opsize);
-	    
+
 	    /*
 	     * Move src2 to src2_data in env.
 	     */
 	    tcg_gen_mov_i32(src2_data, ubicom32_regs.thread_regs[src2_reg_index]);
-	    
+
 	    /*
 	     * Run the computation via the helper function.
 	     */
 	    gen_helper_sub(cpu_env, tcg_const_i32(opsize), tcg_const_i32(operation));
-	    
+
 	    /*
 	     * Move the dest_data to final destination.
 	     */
 	    gen_dest(dc, dc->opcode, opsize);
-	    
+
 	    /*
 	     * Generate the post increments.
 	     */
@@ -3418,36 +3411,36 @@ static void decode_insn (CPUUBICOM32State *env, DisasContext *dc)
 	     */
 	    uint32_t immediate_data = (dc->opcode >>11) & 0xffff;
 	    opsize = 2;
-	    
+
 	    /*
 	     * Sign extend it to 32 bits.
 	     */
 	    if (immediate_data & 0x8000) {
 		immediate_data |= 0xffff0000;
 	    }
-	    
+
 	    /*
 	     * Setup src1 and get it range checked.
 	     */
 	    gen_src1_address(dc, dc->opcode, opsize, &s1_inc);
 	    gen_address_check(dc, opsize);
-	    
+
 	    /*
 	     * Move src1 into src1_data in env.
 	     */
 	    gen_src1(dc, dc->opcode, opsize);
-	    
+
 	    /*
 	     * Move immediate_data  to src2_data in env.
 	     */
 	    tcg_gen_movi_i32(src2_data, immediate_data);
-	    
+
 	    /*
 	     * Call the sub helper to set condition codes and forget the result.
 	     * The operation field is set 2 for cmpi.
 	     */
 	    gen_helper_sub(cpu_env, tcg_const_i32(opsize), tcg_const_i32(2));
-	    
+
 	    /*
 	     * Generate the post increments.
 	     */
@@ -3486,36 +3479,36 @@ static void decode_insn (CPUUBICOM32State *env, DisasContext *dc)
 	     * BCLR = 5
 	     * Coding:  5 bits opcode: 11 bit dest: 5 bit immediate bit number: 11 bit s1
 	     */
-	    
+
 	    uint32_t bit_num;
-	    
+
 	    /*
 	     * Setup src1 and get it range checked.
 	     */
 	    opsize = 4;
 	    gen_src1_address(dc, dc->opcode, opsize, &s1_inc);
-	    
+
 	    /*
 	     * Setup dest and get it range checked.
 	     */
 	    gen_dest_address(dc, dc->opcode, opsize, &dest_inc);
 	    gen_address_check(dc, opsize);
-	    
+
 	    /*
 	     * Move src1 into src1_data in env.
 	     */
 	    gen_src1(dc, dc->opcode, opsize);
-	    
+
 	    /*
 	     * Extract the immediate bit number field from bits 11 - 15
 	     */
 	    bit_num = (dc->opcode >> 11) & 0x1f;
-	    
+
 	    /*
 	     * Bit # is an immediate value. Mask = 1 << immediate value.
 	     */
 	    tcg_gen_shli_i32(bset_clr_tmp, tcg_const_i32(1), bit_num);
-	    
+
 	    if (major_opcode == 5) {
 		/*
 		 * BCLR
@@ -3527,18 +3520,18 @@ static void decode_insn (CPUUBICOM32State *env, DisasContext *dc)
 		 */
 		gen_helper_btst_clr_set(cpu_env, tcg_const_i32(2), tcg_const_i32(dc->opcode));
 	    }
-	    
-	    
+
+
 	    /*
 	     * Write back stage: Move the dest_data to final destination.
 	     */
 	    gen_dest(dc, dc->opcode, opsize);
-	    
+
 	    /*
 	     * Generate the post increments.
 	     */
 	    gen_store_auto_inc(dc, &s1_inc);
-	    gen_store_auto_inc(dc, &dest_inc);	    
+	    gen_store_auto_inc(dc, &dest_inc);
 	    break;
 	}
     case 0x19:
@@ -3548,7 +3541,7 @@ static void decode_insn (CPUUBICOM32State *env, DisasContext *dc)
 	     */
 	    uint32_t immediate_data = dc->opcode & 0xffff;
 	    opsize = 2;
-	    
+
 	    /*
 	     * Sign extend it to 32 bits.
 	     */
@@ -3566,12 +3559,12 @@ static void decode_insn (CPUUBICOM32State *env, DisasContext *dc)
 	     * Move the immediate_data to dest_data.
 	     */
 	    tcg_gen_mov_i32(dest_data, tcg_const_i32(immediate_data));
-	    
+
 	    /*
 	     * Move the dest_data to final destination.
 	     */
 	    gen_dest(dc, dc->opcode, opsize);
-	    
+
 	    /*
 	     * Generate the post increments.
 	     */
@@ -3588,9 +3581,9 @@ static void decode_insn (CPUUBICOM32State *env, DisasContext *dc)
 	    int32_t offset = (dc->opcode & 0x1fffff) << 2;
 	    int32_t base = (int32_t)dc->pc;
 	    int l1;
-	    
+
 	    l1 = gen_new_label();
-	    
+
 	    /*
 	     * The offset now a signed byte offset. We have to ultimately end up with a sign extended byte offset.
 	     * Check bit 22. If it is set we have to sign extend.
@@ -3601,14 +3594,14 @@ static void decode_insn (CPUUBICOM32State *env, DisasContext *dc)
 		 */
 		offset |= 0xff800000;
 	    }
-	    
+
 	    /*
 	     * Ultimate jump address is base + offset
 	     */
 	    base += offset;
-	    
+
 	    gen_helper_jmpcc(cpu_env, tcg_const_i32(cc), tcg_const_i32(flag_32));
-	    
+
 	    /*
 	     * The helper will set dest_data to 1 if the jump is taken. O means PC = pc+4
 	     * previous_pc = current_pc (Instructin has finished execution.)
@@ -3630,31 +3623,31 @@ static void decode_insn (CPUUBICOM32State *env, DisasContext *dc)
 	    int32_t offset = (dc->opcode >> 3) & ( 0x7 << 21); /* Extract bit 21 - 23 bits of the offset. */
 	    int32_t base = dc->pc;
 	    int32_t return_address = dc->pc + 4;
-	    
+
 	    /*
 	     * Extract the remaining bits of the offset and then convert to a 26 bit word offset.
 	     */
 	    offset = (offset | (dc->opcode & 0x1fffff)) << 2;
-	    
+
 	    /*
 	     * Sign extend the address.
 	     */
 	    if (offset & 0x02000000) {
 		offset |= 0xfc000000;
 	    }
-	    
+
 	    /*
 	     * Generate the final call address.
 	     */
 	    base += offset;
-	    
+
 	    /*
 	     * Execution:
 	     *    An = PC + 4
 	     *    PC = new address.
 	     */
 	    tcg_gen_mov_i32(ubicom32_regs.thread_regs[areg_index], tcg_const_i32(return_address));
-	    
+
 	    /*
 	     * Set PC to new address and exit this block.
 	     */
@@ -3669,13 +3662,13 @@ static void decode_insn (CPUUBICOM32State *env, DisasContext *dc)
     case 0x16:	/* PXADDS */
 	{
 		int bit_15 = (dc->opcode >> 15) & 1;
- 
+
 //		printf("PXADD instruction\n");
 
 		/* Setup src1 and get it range checked */
 
 		gen_src1_address(dc, dc->opcode, 4, &s1_inc);
-	    
+
 		/* Setup dest and get it range checked */
 
 		gen_dest_address(dc, dc->opcode, 2, &dest_inc);
@@ -3693,7 +3686,7 @@ static void decode_insn (CPUUBICOM32State *env, DisasContext *dc)
 		/* Move the dest_data to final destination */
 
 		gen_dest(dc, dc->opcode, 2);
-	    
+
 		/* Generate the post increments */
 
 		gen_store_auto_inc(dc, &s1_inc);
@@ -3704,13 +3697,13 @@ static void decode_insn (CPUUBICOM32State *env, DisasContext *dc)
     case 0x14:	/* PXBLEND */
 	{
 		int bit_15 = (dc->opcode >> 15) & 1;
- 
+
 //		printf("PXBLEND instruction\n");
 
 		/* Setup src1 and get it range checked */
 
 		gen_src1_address(dc, dc->opcode, 4, &s1_inc);
-	    
+
 		/* Setup dest and get it range checked */
 
 		gen_dest_address(dc, dc->opcode, 4, &dest_inc);
@@ -3728,7 +3721,7 @@ static void decode_insn (CPUUBICOM32State *env, DisasContext *dc)
 		/* Move the dest_data to final destination */
 
 		gen_dest(dc, dc->opcode, 4);
-	    
+
 		/* Generate the post increments */
 
 		gen_store_auto_inc(dc, &s1_inc);
@@ -3739,13 +3732,13 @@ static void decode_insn (CPUUBICOM32State *env, DisasContext *dc)
     case 0x15:	/* PXVI */
 	{
 		int bit_15 = (dc->opcode >> 15) & 1;
- 
+
 //		printf("PXVI instruction\n");
 
 		/* Setup src1 and get it range checked */
 
 		gen_src1_address(dc, dc->opcode, 4, &s1_inc);
-	    
+
 		/* Setup dest and get it range checked */
 
 		gen_dest_address(dc, dc->opcode, 4, &dest_inc);
@@ -3763,7 +3756,7 @@ static void decode_insn (CPUUBICOM32State *env, DisasContext *dc)
 		/* Move the dest_data to final destination */
 
 		gen_dest(dc, dc->opcode, 4);
-	    
+
 		/* Generate the post increments */
 
 		gen_store_auto_inc(dc, &s1_inc);
@@ -3783,14 +3776,14 @@ static void decode_insn (CPUUBICOM32State *env, DisasContext *dc)
 	generate_trap(env, dc->env->cpu_index, TRAP_CAUSE_ILLEGAL_INST);
 	dc->is_jmp = DISAS_UPDATE;
     }
-    
+
     if (dc->is_jmp == DISAS_NEXT) {
 	/*
 	 * Move previous PC to Previous PC and set PC to PC + 4.
 	 */
 	tcg_gen_movi_i32(ubicom32_regs.thread_regs[0x38], dc->pc);
     }
-    
+
 }
 
 /* generate intermediate code for basic block 'tb'.  */
@@ -3805,14 +3798,14 @@ gen_intermediate_code_internal(CPUUBICOM32State *env, TranslationBlock *tb,
     target_ulong pc_start;
     int num_insns;
     int max_insns;
-    
+
     /* generate intermediate code */
     pc_start = tb->pc;
-    
+
     dc->tb = tb;
-    
+
     gen_opc_end = gen_opc_buf + OPC_MAX_SIZE;
-    
+
     dc->env = env;
     dc->is_jmp = DISAS_NEXT;
     dc->pc = pc_start;
@@ -3822,20 +3815,19 @@ gen_intermediate_code_internal(CPUUBICOM32State *env, TranslationBlock *tb,
      * This needs to change for the 8k XXXXXXXXX
      */
     dc->user = 0;
-    
+
     num_insns = 0;
     max_insns = tb->cflags & CF_COUNT_MASK;
     if (max_insns == 0)
         max_insns = CF_COUNT_MASK;
-    
+
     lj = -1;
     dc->is_mem = 0;
-    
+
     /*
      * Range check the PC.
      */
     if (env->global_regs[0] == UBICOM32_7K_CHIP_ID) {
-	uint32_t thread_mask = 1 << env->cpu_index;
 	if (ip7k_instruction_range_check(env, dc->pc) == 0) {
 	    /*
 	     * Not in any valid range. Triger I_RANGE_ERR trap
@@ -3847,7 +3839,7 @@ gen_intermediate_code_internal(CPUUBICOM32State *env, TranslationBlock *tb,
 	    goto done_generating;
 	    return;
 	}
-	
+
 	/*
 	 * The range check passes. Make sure the access isn't happening to a hole
 	 * in the address Map.
@@ -3877,7 +3869,6 @@ gen_intermediate_code_internal(CPUUBICOM32State *env, TranslationBlock *tb,
 	    }
 	}
     } else {
-	uint32_t thread_mask = 1 << env->cpu_index;
 	if (ip8k_instruction_range_check(env, dc->pc) == 0) {
 	    /*
 	     * Not in any valid range. Triger I_RANGE_ERR trap
@@ -3889,7 +3880,7 @@ gen_intermediate_code_internal(CPUUBICOM32State *env, TranslationBlock *tb,
 	    goto done_generating;
 	    //return;
 	}
-	
+
 	/*
 	 * The range check passes. Make sure the access isn't happening to a hole
 	 * in the address Map.
@@ -3919,7 +3910,7 @@ gen_intermediate_code_internal(CPUUBICOM32State *env, TranslationBlock *tb,
 	    }
 	}
     }
-    
+
     gen_icount_start();
     while(dc->is_jmp == DISAS_NEXT) {
         if (unlikely(!QTAILQ_EMPTY(&env->breakpoints))) {
@@ -3953,13 +3944,13 @@ gen_intermediate_code_internal(CPUUBICOM32State *env, TranslationBlock *tb,
         if (num_insns + 1 == max_insns && (tb->cflags & CF_LAST_IO)) {
             gen_io_start();
 	}
-	
+
 	/*
 	 * Read instruction.
 	 */
 	dc->opcode = cpu_ldl_code(env, dc->pc);
         if (qemu_debug & DEBUG_TRANSLATE) printf ("translate %8.8x: %8.8x\n", dc->pc, dc->opcode);
-	
+
 	/*
 	 * Decode instruction.
 	 */
@@ -3971,21 +3962,21 @@ gen_intermediate_code_internal(CPUUBICOM32State *env, TranslationBlock *tb,
 	
         if (env->singlestep_enabled || singlestep)
             break;
-	
+
         if ((dc->pc & (TARGET_PAGE_SIZE - 1)) == 0)
             break;
-	
+
         if (gen_opc_ptr >= gen_opc_end)
             break;
-	
+
         if (num_insns >= max_insns)
             break;
     }
-    
+
     if (tb->cflags & CF_LAST_IO) {
         gen_io_end();
     }
-    
+
     if (env->singlestep_enabled) {
 	if (!dc->is_jmp) {
 	    tcg_gen_mov_i32(ubicom32_regs.thread_regs[0x34], tcg_const_i32(dc->pc));
