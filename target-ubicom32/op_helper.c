@@ -594,7 +594,7 @@ uint32_t ip8k_data_range_check(CPUUBICOM32State *env, uint32_t address)
     /* If traps are disabled for this thread, then the range registers are not active,
        and all memory is accessible. */
 
-    if (!(env->global_regs[REGISTER_MT_TRAP_EN] & (1 << env->thread_number)))
+    if (!(env->global_regs[GLOBAL_REG(REGISTER_MT_TRAP_EN)] & (1 << env->thread_number)))
 	return 1;
 
     
@@ -747,7 +747,7 @@ static uint32_t src1_check(CPUUBICOM32State *env, uint32_t opsize)
     uint32_t mask = opsize -1;
     uint32_t thread_mask = 1 << env->cpu_index;
    
-	if (env->global_regs[REGISTER_MT_TRAP_EN] & thread_mask) {
+	if (env->global_regs[GLOBAL_REG(REGISTER_MT_TRAP_EN)] & thread_mask) {
 
 		/* Do alignment check first. */
 
@@ -838,7 +838,7 @@ static uint32_t dest_check(CPUUBICOM32State *env, uint32_t opsize)
     uint32_t mask = opsize -1;
     uint32_t thread_mask = 1 << env->cpu_index;
 
-	if (env->global_regs[REGISTER_MT_TRAP_EN] & thread_mask) {
+	if (env->global_regs[GLOBAL_REG(REGISTER_MT_TRAP_EN)] & thread_mask) {
  
 		/* Do alignment check first. */
 
@@ -929,7 +929,7 @@ void HELPER(src1_check)(CPUUBICOM32State *env, uint32_t opsize)
     uint32_t mask = opsize -1;
     uint32_t thread_mask = 1 << env->cpu_index;
    
-	if (env->global_regs[REGISTER_MT_TRAP_EN] & thread_mask) {
+	if (env->global_regs[GLOBAL_REG(REGISTER_MT_TRAP_EN)] & thread_mask) {
 
 		/* Do alignment check first. */
 
@@ -1008,7 +1008,7 @@ void HELPER(dest_check)(CPUUBICOM32State *env, uint32_t opsize)
     uint32_t mask = opsize -1;
     uint32_t thread_mask = 1 << env->cpu_index;
   
-	if (env->global_regs[REGISTER_MT_TRAP_EN] & thread_mask) {
+	if (env->global_regs[GLOBAL_REG(REGISTER_MT_TRAP_EN)] & thread_mask) {
 
 		/* Do alignment check first. */
 
@@ -3105,7 +3105,7 @@ void HELPER(direct_register_privilege_check)(CPUUBICOM32State *env, uint32_t reg
 
 	/* Write to a global register is allowed (even in user mode) if traps are disabled. */
 
-    	if (!(env->global_regs[REGISTER_MT_TRAP_EN] & (1 << env->thread_number)))
+	if (!(env->global_regs[GLOBAL_REG(REGISTER_MT_TRAP_EN)] & (1 << env->thread_number)))
 		return;
 
     if (reg_index < 0x10) {
