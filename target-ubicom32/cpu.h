@@ -269,7 +269,7 @@ bool ubicom32_cpu_has_work(CPUUBICOM32State *env);
 static inline uint32_t ubicom32_range_check(uint32_t low, uint32_t size, uint32_t address) 
 {
   /* Subtract low from address to avoid overflow. */
-  return ((address >= low) && ((address - low) <= size));
+  return (((address & 0xfffffffc) >= low) && (((address & 0xfffffffc)- low) <= size));
 };
 
 uint32_t ip7k_hole_check(CPUUBICOM32State *env, uint32_t address);
