@@ -735,6 +735,18 @@ QemuOptsList qemu_mapfile_opts = {
         }, {
             .name = "reset_vector",
             .type = QEMU_OPT_NUMBER,
+        }, {
+            .name = "num_dranges",
+            .type = QEMU_OPT_NUMBER,
+        }, {
+            .name = "num_iranges",
+            .type = QEMU_OPT_NUMBER,
+        }, {
+            .name = "ddr_check_base",
+            .type = QEMU_OPT_NUMBER,
+        }, {
+            .name = "ddr_check_size",
+            .type = QEMU_OPT_NUMBER,
         },
         { /*End of list */ }
     },
@@ -758,6 +770,7 @@ static QemuOptsList *vm_config_groups[32] = {
     &qemu_sandbox_opts,
     &qemu_mapfile_opts,
     NULL,
+
 };
 
 static QemuOptsList *find_list(QemuOptsList **lists, const char *group,

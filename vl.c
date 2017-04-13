@@ -169,6 +169,10 @@ int main(int argc, char **argv)
 
 #include "ui/qemu-spice.h"
 
+#ifdef CONFIG_ARCHREFCOMPARE
+#include "target-ubicom32/archrefcompare.h"
+#endif
+
 //#define DEBUG_NET
 //#define DEBUG_SLIRP
 
@@ -2319,26 +2323,6 @@ static const QEMUOption *lookup_opt(int argc, char **argv,
     return popt;
 }
 
-static gpointer malloc_and_trace(gsize n_bytes)
-{
-    void *ptr = malloc(n_bytes);
-    trace_g_malloc(n_bytes, ptr);
-    return ptr;
-}
-
-static gpointer realloc_and_trace(gpointer mem, gsize n_bytes)
-{
-    void *ptr = realloc(mem, n_bytes);
-    trace_g_realloc(mem, n_bytes, ptr);
-    return ptr;
-}
-
-static void free_and_trace(gpointer mem)
-{
-    trace_g_free(mem);
-    free(mem);
-}
-
 void qemu_set_rc (int rc)
 {
     qemu_rc = rc;
@@ -2386,13 +2370,11 @@ int vl_main(int ignore_sigint, int no_sdl, int no_gui_timer,
     bool userconfig = true;
     const char *log_mask = NULL;
     const char *log_file = NULL;
-    GMemVTable mem_trace = {
-        .malloc = malloc_and_trace,
-        .realloc = realloc_and_trace,
-        .free = free_and_trace,
-    };
     const char *trace_events = NULL;
     const char *trace_file = NULL;
+#ifdef CONFIG_ARCHREFCOMPARE
+    int archrefcompare = 0;
+#endif
 
     atexit(qemu_run_exit_notifiers);
     error_set_progname(argv[0]);
@@ -3311,6 +3293,15 @@ int vl_main(int ignore_sigint, int no_sdl, int no_gui_timer,
 	    case QEMU_OPTION_debug:
 		qemu_debug = strtoul (optarg, NULL, 0);
 		break;
+#ifdef CONFIG_ARCHREFCOMPARE
+	    case QEMU_OPTION_archrefcompare:
+                display_type = DT_NOGRAPHIC;	/* -archrefcompare sets -nographic */
+                archrefcompare = 1;
+                break;
+            case QEMU_OPTION_arc_debug:
+                archrefcompare_debug = 1;
+                break;
+#endif
             default:
                 os_parse_cmd_args(popt->index, optarg);
             }
@@ -3358,6 +3349,11 @@ int vl_main(int ignore_sigint, int no_sdl, int no_gui_timer,
     if (!trace_backend_init(trace_events, trace_file)) {
         exit(1);
     }
+
+#ifdef CONFIG_ARCHREFCOMPARE
+    if (archrefcompare)
+        archrefcompare_init(archrefcompare_debug);
+#endif
 
     /* If no data_dir is specified then try to find it relative to the
        executable path.  */

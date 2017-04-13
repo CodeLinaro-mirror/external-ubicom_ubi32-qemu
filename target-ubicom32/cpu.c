@@ -22,6 +22,7 @@
 #include "cpu.h"
 #include "qemu-common.h"
 #include "qemu-config.h"
+#include "qemu-debug.h"
 
 /* FIXME: Should be dynamic - see ubicom32_board_t:num_threads.  */
 CPUUBICOM32State *threads[NUM_CONTEXTS];
@@ -103,11 +104,14 @@ static void ubicom32_cpu_reset (CPUState *s)
      */
     env->thread_regs[0x2e] = env->cpu_index << 2;
 
-/* FIXME */
     /*
-     * Set pc to flash_base
+     * Set pc to reset_vector if set, otherwise flash base address.
      */
-    env->thread_regs[0x34] = env->def->flash_base;
+    if (env->def->reset_vector) {
+      env->thread_regs[0x34] = env->def->reset_vector;
+    } else {
+      env->thread_regs[0x34] = env->def->flash_base;
+    }
 
     /*
      * Setup chip_id from cpu->env.dev
@@ -192,6 +196,7 @@ typedef struct UBICOM32CPUInfo {
 static const UBICOM32CPUInfo ubicom32_cpus[] = {
     { .name = "ubicom32v5",  .initfn = ubicom32v5_initfn },
     { .name = "ubicom32v6",  .initfn = ubicom32v6_initfn },
+    { .name = "ubicom32v61",  .initfn = ubicom32v6_initfn },
 };
 
 static void ubicom32_cpu_class_init(ObjectClass *oc, void *data)
@@ -281,8 +286,9 @@ UBICOM32CPU *cpu_ubicom32_init(const char *cpu_name)
 
 bool ubicom32_cpu_has_work(CPUUBICOM32State *env)
 {
-    printf ("ubicom32_cpu_has_work: cpu_index = %d, MT_EN = %d\n", env->cpu_index, 
-    ubicom32_global_registers[0x53 - 0x40]);
+    if (qemu_debug & DEBUG_CPU_EXEC)
+        printf ("ubicom32_cpu_has_work: cpu_index = %d, MT_EN = %d\n", env->cpu_index,
+		ubicom32_global_registers[0x53 - 0x40]);
     return (ubicom32_global_registers[0x53 - 0x40] << env->cpu_index) == 1;
 }
 

@@ -36,6 +36,9 @@
 #include "exec-memory.h"
 #include "ubicom32_ocp.h"
 
+extern void ubicom32_ocp_init (MemoryRegion *address_space, CPUUBICOM32State *env,
+			       const struct ubicom32_board_t *def);
+
 static struct _loaderparams {
     int ram_size;
     const char *kernel_filename;
@@ -147,6 +150,10 @@ static int ubicom32_set_mapfile (QemuOpts *opts, void *opaque)
 							    ubicom32_board_config.mapped_size);
     ubicom32_board_config.reset_vector = qemu_opt_get_number (opts, "reset_vector",
 							      ubicom32_board_config.reset_vector);
+    ubicom32_board_config.ddr_check_base = qemu_opt_get_number (opts, "ddr_check_base",
+							      ubicom32_board_config.ddr_check_base);
+    ubicom32_board_config.ddr_check_size = qemu_opt_get_number (opts, "ddr_check_size",
+							      ubicom32_board_config.ddr_check_size);
     return 0;
 }
 

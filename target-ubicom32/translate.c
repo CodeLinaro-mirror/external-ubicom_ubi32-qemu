@@ -336,6 +336,17 @@ static uint32 ubicom32v6_valid_insn[32] = {
    /* mop 1c */  0x00000001, /* mop 1d */  0x00000001, /* mop 1e */  0x00000007, /* mop 1f */  0x00000000,
   };
 
+static uint32 ubicom32v61_valid_insn[32] = {
+   /* mop  0 */  0xf3fffffe, /* mop  1 */  0x0000003f, /* mop  2 */  0xd57f1d40, /* mop  3 */  0x00000000,
+   /* mop  4 */  0x00000001, /* mop  5 */  0x00000001, /* mop  6 */  0x00000500, /* mop  7 */  0x00000000,
+   /* mop  8 */  0x00000001, /* mop  9 */  0x00000001, /* mop  a */  0x00000001, /* mop  b */  0x00000001,
+   /* mop  c */  0x00000001, /* mop  d */  0x00000001, /* mop  e */  0x00000001, /* mop  f */  0x00000001,
+   /* mop 10 */  0x00000001, /* mop 11 */  0x00000001, /* mop 12 */  0x00000001, /* mop 13 */  0x00000001,
+   /* mop 14 */  0x00000000, /* mop 15 */  0x00000000, /* mop 16 */  0x00000000, /* mop 17 */  0x00000000,
+   /* mop 18 */  0x00000001, /* mop 19 */  0x00000001, /* mop 1a */  0x00000001, /* mop 1b */  0x00000001,
+   /* mop 1c */  0x00000001, /* mop 1d */  0x00000001, /* mop 1e */  0x00000007, /* mop 1f */  0x00000000,
+  };
+
 struct ubicom32_valid_insn_t ubicom32_valid_insn[] = {
     { "ubicom32v1", ubicom32v1_valid_insn}, 
     { "ubicom32v2", ubicom32v2_valid_insn}, 
@@ -343,6 +354,7 @@ struct ubicom32_valid_insn_t ubicom32_valid_insn[] = {
     { "ubicom32v4", ubicom32v4_valid_insn}, 
     { "ubicom32v5", ubicom32v5_valid_insn}, 
     { "ubicom32v6", ubicom32v6_valid_insn}, 
+    { "ubicom32v61", ubicom32v61_valid_insn},
     { 0, 0 } 
 };
 
@@ -619,12 +631,12 @@ static void gen_src1_address(DisasContext *s, uint32_t insn, int opsize, struct 
 		 */
 		increment |= 0xfffffff0;
 	    }
-      
+
 	    /*
 	     * Scale the increment.
 	     */
 	    increment *= opsize;
-	    
+
 	    if (insn & 0x10) {
 		/*
 		 * Need to preincrement the address.

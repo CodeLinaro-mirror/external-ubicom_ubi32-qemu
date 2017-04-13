@@ -2831,6 +2831,15 @@ ETEXI
 DEF("debug", HAS_ARG, QEMU_OPTION_debug,
     "-debug <value>  specify debug value\n",
     QEMU_ARCH_ALL)
+#if defined(CONFIG_ARCHREFCOMPARE)
+DEF("archrefcompare", 0, QEMU_OPTION_archrefcompare,
+    "-archrefcompare read trace file and run in archrefcompare mode.\n",
+    QEMU_ARCH_UBICOM32)
+DEF("arc-debug", 0, QEMU_OPTION_arc_debug,
+    "-arc-debug      enable archrefcompare debug output.\n",
+    QEMU_ARCH_UBICOM32)
+#endif
+
 HXCOMM This is the last statement. Insert new options before this line!
 STEXI
 @end table

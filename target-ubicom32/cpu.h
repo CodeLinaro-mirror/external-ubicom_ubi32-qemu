@@ -77,6 +77,13 @@ extern uint32_t ubicom32_global_registers[192];
 #define TRAP_CAUSE_I_DECODE_ERR		0
 
 /*
+ * Number of hardware threads
+ */
+
+/* FIXME -- use mapfile. */
+#define HW_THREADS_NUM	12
+
+/*
  * Board description structure will contain information describing the 
  * board or processor.  
  * Start addresses of the various blocks of memory OCM/DDR etc.
@@ -114,6 +121,8 @@ struct ubicom32_board_t {
     uint32_t reset_vector;
     uint32_t num_dranges;
     uint32_t num_iranges;
+    uint32_t ddr_check_base;
+    uint32_t ddr_check_size;
     uint32_t *valid_insn;
 };
 
@@ -151,7 +160,7 @@ typedef struct CPUUBICOM32State {
 } CPUUBICOM32State;
 
 struct ubicom32_valid_insn_t {
-    char *name;
+    const char *name;
     uint32_t *valid_insn;
 };
 
@@ -203,6 +212,35 @@ enum {
     CC_V,
 };
 
+/* Instruction formats */
+
+typedef enum {
+	INSN_FORMAT_1A,
+	INSN_FORMAT_1B,
+	INSN_FORMAT_1C,
+	INSN_FORMAT_1D,
+	INSN_FORMAT_2,
+	INSN_FORMAT_3,
+	INSN_FORMAT_4A,
+	INSN_FORMAT_4B,
+	INSN_FORMAT_5,
+	INSN_FORMAT_6,
+	INSN_FORMAT_7,
+	INSN_FORMAT_8,
+	INSN_FORMAT_9,
+	INSN_FORMAT_10A,
+	INSN_FORMAT_10B,
+	INSN_FORMAT_11A,
+	INSN_FORMAT_11B,
+	INSN_FORMAT_11C,
+	INSN_FORMAT_11D,
+	INSN_FORMAT_12A,
+	INSN_FORMAT_12B,
+	INSN_FORMAT_12C,
+	INSN_FORMAT_12D
+} INSN_FORMAT;
+
+
 void ubicom32_tcg_init(void);
 UBICOM32CPU *cpu_ubicom32_init(const char *cpu_name);
 bool ubicom32_cpu_has_work(CPUUBICOM32State *env);
@@ -226,6 +264,8 @@ void create_fault(uint32_t tnum, uint32_t vpn, uint32_t asid, uint32_t type,
 const struct ubicom32_board_t *ubicom32_find_board_by_name(const char *name);
 void ubicom32_cpu_reset_global (void);
 extern void ubicom32_init_config (void);
+void Ubicom32_dump_env (CPUArchState *s);
+bool ubicom32_cpu_has_work(CPUUBICOM32State *env);
 static inline uint32_t ubicom32_range_check(uint32_t low, uint32_t size, uint32_t address) 
 {
   /* Subtract low from address to avoid overflow. */
@@ -266,14 +306,16 @@ int cpu_ubicom32_handle_mmu_fault(CPUUBICOM32State *env, target_ulong address, i
 
 void ubicom32_cpu_list(FILE *f, int (*cpu_fprintf)(FILE *f, const char *fmt, ...));
 
+#ifndef NO_CPU_IO_DEFS
 static inline CPUUBICOM32State *cpu_init(const char *cpu_model)
 {
     UBICOM32CPU *cpu = cpu_ubicom32_init(cpu_model);
-    if (cpu) {
-        return &cpu->env;
+    if (cpu == NULL) {
+        return NULL;
     }
-    return NULL;
+    return &cpu->env;
 }
+#endif
 
 #include "cpu-all.h"
 
@@ -405,8 +447,8 @@ static inline void cpu_get_tb_cpu_state(CPUUBICOM32State *env, target_ulong *pc,
 #define REGISTER_MAC_HI REGISTER_ACC0_HI
 #define REGISTER_MAC_LO REGISTER_ACC0_LO
 
+/* FIXME -- Register list incomplete. */
 typedef enum {
-
 	REGISTER_D0		= 0,
 	REGISTER_D1,
 	REGISTER_D2,
@@ -556,4 +598,96 @@ typedef enum {
 
 } UBICOM32_REGISTER;
 
+/* FIXME: Delete obsolete code. */
+#if 0
+/* you can call this signal handler from your SIGBUS and SIGSEGV
+   signal handlers to inform the virtual CPU of exceptions. non zero
+   is returned if the signal was handled by the virtual CPU.  */
+int cpu_ubicom32_signal_handler(int host_signum, void *pinfo,
+                           void *puc);
+void cpu_ubicom32_flush_flags(CPUUBICOM32State *, int);
+
+enum {
+    CC_OP_DYNAMIC, /* Use env->cc_op  */
+    CC_OP_FLAGS, /* CC_DEST = CVZN, CC_SRC = unused */
+    CC_OP_LOGIC, /* CC_DEST = result, CC_SRC = unused */
+    CC_OP_ADD,   /* CC_DEST = result, CC_SRC = source */
+    CC_OP_SUB,   /* CC_DEST = result, CC_SRC = source */
+    CC_OP_CMPB,  /* CC_DEST = result, CC_SRC = source */
+    CC_OP_CMPW,  /* CC_DEST = result, CC_SRC = source */
+    CC_OP_ADDX,  /* CC_DEST = result, CC_SRC = source */
+    CC_OP_SUBX,  /* CC_DEST = result, CC_SRC = source */
+    CC_OP_SHIFT, /* CC_DEST = result, CC_SRC = carry */
+};
+
+#define SR_I_SHIFT 8
+#define SR_I  0x0700
+#define SR_M  0x1000
+#define SR_S  0x2000
+#define SR_T  0x8000
+
+#define UBICOM32_SSP    0
+#define UBICOM32_USP    1
+
+/* CACR fields are implementation defined, but some bits are common.  */
+#define UBICOM32_CACR_EUSP  0x10
+
+#define MACSR_PAV0  0x100
+#define MACSR_OMC   0x080
+#define MACSR_SU    0x040
+#define MACSR_FI    0x020
+#define MACSR_RT    0x010
+#define MACSR_N     0x008
+#define MACSR_Z     0x004
+#define MACSR_V     0x002
+#define MACSR_EV    0x001
+
+void ubicom32_set_irq_level(CPUUBICOM32State *env, int level, uint8_t vector);
+void ubicom32_set_macsr(CPUUBICOM32State *env, uint32_t val);
+void ubicom32_switch_sp(CPUUBICOM32State *env);
+
+#define UBICOM32_FPCR_PREC (1 << 6)
+
+void do_ubicom32_semihosting(CPUUBICOM32State *env, int nr);
+
+
+void cpu_ubicom32_list(FILE *f, int (*cpu_fprintf)(FILE *f, const char *fmt, ...));
+
+void register_ubicom32_insns (CPUUBICOM32State *env);
+
+#ifdef CONFIG_USER_ONLY
+/* Linux uses 8k pages.  */
+#define TARGET_PAGE_BITS 13
+#else
+/* Smallest TLB entry size is 1k.  */
+#define TARGET_PAGE_BITS 10
+#endif
+
+#define cpu_exec cpu_ubicom32_exec
+#define cpu_gen_code cpu_ubicom32_gen_code
+#define cpu_signal_handler cpu_ubicom32_signal_handler
+#define cpu_list cpu_ubicom32_list
+
+/* MMU modes definitions */
+#define MMU_MODE0_SUFFIX _kernel
+#define MMU_MODE1_SUFFIX _user
+#define MMU_USER_IDX 1
+static inline int cpu_mmu_index (CPUState *env)
+{
+    return (env->sr & SR_S) == 0 ? 1 : 0;
+}
+
+int cpu_ubicom32_handle_mmu_fault(CPUState *env, target_ulong address, int rw,
+                              int mmu_idx, int is_softmmu);
+
+#if defined(CONFIG_USER_ONLY)
+static inline void cpu_clone_regs(CPUState *env, target_ulong newsp)
+{
+    if (newsp)
+        env->aregs[7] = newsp;
+    env->dregs[0] = 0;
+}
+#endif
+
+#endif /* if 0 */
 #endif /* CPU_UBICOM32_H */

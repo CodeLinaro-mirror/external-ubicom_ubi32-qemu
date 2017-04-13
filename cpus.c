@@ -43,6 +43,11 @@
 #include "compatfd.h"
 #endif
 
+#ifdef CONFIG_ARCHREFCOMPARE
+#include "target-ubicom32/archrefcompare.h"
+extern CPUArchState *archrefcompare_step (void);
+#endif
+
 #ifdef CONFIG_LINUX
 
 #include <sys/prctl.h>
@@ -1095,6 +1100,7 @@ void vm_stop_force_state(RunState state)
     }
 }
 
+
 static int tcg_cpu_exec(CPUArchState *env)
 {
     int ret;
@@ -1136,6 +1142,21 @@ static int tcg_cpu_exec(CPUArchState *env)
 static void tcg_exec_all(void)
 {
     int r;
+#ifdef CONFIG_ARCHREFCOMPARE
+    if (archrefcompare)
+    {
+        CPUArchState *env = archrefcompare_step();
+
+	/* Call the QEMU core to single-step the instruction */
+
+        tcg_cpu_exec(env);
+
+	if (!archrefcompare_verify_changes()) {
+            printf("archrefcompare_verify_changes() failed\n");
+            abort();
+	}
+    } else {
+#endif
 
     /* Account partial waits to the vm_clock.  */
     qemu_clock_warp(vm_clock);
@@ -1159,6 +1180,9 @@ static void tcg_exec_all(void)
             break;
         }
     }
+#ifdef CONFIG_ARCHREFCOMPARE
+    }
+#endif
     if(tlm_sync) tlm_sync(tlm_opaque, qemu_get_clock_ns(vm_clock));
     exit_request = 0;
 }

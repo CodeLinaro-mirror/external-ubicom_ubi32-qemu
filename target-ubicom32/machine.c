@@ -21,6 +21,7 @@
 
 #include "hw/hw.h"
 #include "hw/boards.h"
+#include "cpus.h"
 
 static const VMStateDescription vmstate_cpu = {
     .name = "cpu",
@@ -41,4 +42,22 @@ void cpu_save(QEMUFile *f, void *opaque)
 int cpu_load(QEMUFile *f, void *opaque, int version_id)
 {
     return vmstate_load_state(f, &vmstate_cpu, opaque, version_id);
+}
+
+void Ubicom32_dump_env (CPUUBICOM32State *env)
+{
+   int i;
+
+   printf ("   Ubicom32 state:  Current PC = 0x%8.8x\n", env->current_pc);
+   for (i = 0; i < 16; i++)
+     printf ("\tD%2.2d = 0x%8.8x%c", i, env->thread_regs[REGISTER_D0 + i], ((i + 1) % 4) ? ' ' : '\n');
+   for (i = 0; i < 8; i++)
+     printf ("\tA%2.2d = 0x%8.8x%c", i, env->thread_regs[REGISTER_A0 + i], ((i + 1) % 4) ? ' ' : '\n');
+   printf ("\tACC0 = 0x%8.8x:%8.8x, ACC1 = 0x%8.8x:%8.8x\n", env->thread_regs[REGISTER_ACC0_HI],
+     env->thread_regs[REGISTER_ACC0_LO], env->thread_regs[REGISTER_ACC1_HI], env->thread_regs[REGISTER_ACC1_LO]);
+   printf ("\tPC = 0x%8.8x, PREVIOUS_PC = 0x%8.8x, UCSR = 0x%8.8x\n",
+     env->thread_regs[REGISTER_PC], env->thread_regs[REGISTER_PREVIOUS_PC], env->thread_regs[REGISTER_UCSR]);
+   printf ("\tCHIPID = 0x%8.8x, MT_TRAP_EN = 0x%8.8x, MT_TRAP = 0x%8.8x\n",
+     env->global_regs[GLOBAL_REG(REGISTER_CHIP_ID)], env->global_regs[GLOBAL_REG(REGISTER_MT_TRAP_EN)],
+     env->global_regs[GLOBAL_REG(REGISTER_MT_TRAP)]);
 }

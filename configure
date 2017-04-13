@@ -220,6 +220,7 @@ libiscsi=""
 coroutine=""
 seccomp=""
 tlmu="no"
+archrefcompare="no"
 
 # parse CC options first
 for opt do
@@ -874,6 +875,8 @@ for opt do
   ;;
   --enable-tlmu) tlmu="yes"
   ;;
+  --enable-archrefcompare) archrefcompare="yes"
+  ;;
   *) echo "ERROR: unknown option $opt"; show_help="yes"
   ;;
   esac
@@ -1174,6 +1177,7 @@ echo "  --enable-guest-agent     enable building of the QEMU Guest Agent"
 echo "  --disable-seccomp        disable seccomp support"
 echo "  --enable-seccomp         enables seccomp support"
 echo "  --enable-tlmu            enable TLMu support"
+echo "  --enable-archrefcompare  enables Archrefcompar funtionality"
 echo "  --with-coroutine=BACKEND coroutine backend. Supported options:"
 echo "                           gthread, ucontext, sigaltstack, windows"
 echo ""
@@ -3180,6 +3184,7 @@ echo "libiscsi support  $libiscsi"
 echo "build guest agent $guest_agent"
 echo "seccomp support   $seccomp"
 echo "coroutine backend $coroutine_backend"
+echo "archrefcompare    $archrefcompare"
 
 if test "$sdl_too_old" = "yes"; then
 echo "-> Your SDL version is too old - please upgrade to have SDL support"
@@ -3477,6 +3482,10 @@ fi
 
 if test "$seccomp" = "yes"; then
   echo "CONFIG_SECCOMP=y" >> $config_host_mak
+fi
+
+if test "$archrefcompare" = "yes"; then
+  echo "CONFIG_ARCHREFCOMPARE=y" >> $config_host_mak
 fi
 
 # XXX: suppress that
