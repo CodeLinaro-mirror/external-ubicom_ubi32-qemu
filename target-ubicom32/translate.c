@@ -2382,10 +2382,14 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 
 	    break;
 	}
+    case 0x6:
+    case 0x10:
     case 0x13:
     case 0x14:
 	{
 	    /*
+	     * TBTST = 0x6
+	     * TBREST = 0x10
 	     * TBSET = 0x13
 	     * TBCLR = 0x14
 	     * Coding:  5 bits opcode: 11 bit dest: 5 bit opcode extension: 11 bit s1
@@ -2408,17 +2412,30 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 	     */
 	    gen_src1(dc, dc->opcode, opsize);
 
-	    if (opcode_extension == 0x14) {
-		/*
-		 * TBCLR
-		 */
-		gen_helper_btst_clr_set(cpu_env, tcg_const_i32(3), tcg_const_i32(dc->opcode));
-	    } else {
-		/*
-		 * TBSET
-		 */
+            switch (opcode_extension)
+	    {
+	      case 0x06:		/* TBTST */
+		gen_helper_btst_clr_set(cpu_env, tcg_const_i32(5), tcg_const_i32(dc->opcode));
+		break;
+	      case 0x10:		/* TBREST */
+		gen_helper_btst_clr_set(cpu_env, tcg_const_i32(6), tcg_const_i32(dc->opcode));
+		break;
+	      case 0x13:		/* TBSET */
 		gen_helper_btst_clr_set(cpu_env, tcg_const_i32(4), tcg_const_i32(dc->opcode));
+		break;
+	      case 0x14:		/* TBCLR */
+		gen_helper_btst_clr_set(cpu_env, tcg_const_i32(3), tcg_const_i32(dc->opcode));
+		break;
 	    }
+
+            if (opcode_extension == 0x10)
+	      {
+		/*
+		 * TBSET restores flag from source3[0]
+		 */
+
+		tcg_gen_andi_i32(src2_data, ubicom32_regs.thread_regs[0x2b], 0x01);
+	      }
 
 
 	    /*

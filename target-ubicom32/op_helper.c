@@ -1842,17 +1842,19 @@ void HELPER(btst_clr_set)(CPUUBICOM32State *env, uint32 operation, uint32 opcode
 	 *           2 = BSET
 	 *           3 = TBCLR
 	 *           4 = TBSET
+	 *           5 = TBTST
+	 *           6 = TBREST
 	 *
 	 * env->bset_clr_tmp holds the mask.
 	 *
-	 * BTST only changes the state of the flags.
+	 * BTST & TBTST only change the state of the flags.
 	 *
 	 * Find the current state of the bit.
 	 */
 
-	/* If the operation is TBCLR or TBSET then set the mask using the cpu_index.  */
+	/* If the operation is TB* then set the mask using the cpu_index.  */
 
-	if ((operation == 3) || (operation == 4))
+	if ((operation >= 3) && (operation <= 6))
 		env->bset_clr_tmp = 1 << env->cpu_index;
 
 	/* The sequence of operations is very important.
@@ -1866,6 +1868,8 @@ void HELPER(btst_clr_set)(CPUUBICOM32State *env, uint32 operation, uint32 opcode
 		env->dest_data = env->src1_data | env->bset_clr_tmp;
 	else if(operation == 1 || operation == 3)			/* BCLR or TBLCR */
 		env->dest_data = env->src1_data & ~env->bset_clr_tmp;	
+	else if (operation == 6)					/* TBREST */
+		env->dest_data = env->src1_data & ~env->bset_clr_tmp | env->src2_data << env->cpu_index;
 
 	/* If the dest is the UCSR, then set the bits in env->dest_data instead because
 	   the caller will overwrite env->thread_regs[UCSR] with env->dest_data after returning. */
