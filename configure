@@ -219,6 +219,7 @@ guest_agent="yes"
 libiscsi=""
 coroutine=""
 seccomp=""
+tlmu="no"
 
 # parse CC options first
 for opt do
