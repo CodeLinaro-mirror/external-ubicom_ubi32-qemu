@@ -274,6 +274,8 @@ UBICOM32CPU *cpu_ubicom32_init(const char *cpu_name)
 	tcg_inited = 1;
     }
 
+    threads[cpu->env.cpu_index] = &cpu->env;
+
     return cpu;
 }
 

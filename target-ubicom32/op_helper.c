@@ -99,7 +99,10 @@ void HELPER(src1_direct)(CPUUBICOM32State *env, uint32_t register_index)
     /*
      * Just move the per thread register into src1_data and get out.
      */
-    env->src1_data = src_env->thread_regs[register_index];
+    if (src_env)
+        env->src1_data = src_env->thread_regs[register_index];
+    else
+        env->src1_data = 0;
 }
 
 /*

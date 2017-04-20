@@ -219,8 +219,6 @@ void ubicom32_board_common_init (ram_addr_t ram_size,
 
 	env = &cpu->env;
 	
-	threads[i] = env;
-	
 	if (i == 0) {
 	    qemu_register_reset(main_cpu_reset, cpu);
 	} else {
