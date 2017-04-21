@@ -52,6 +52,8 @@ struct ubicom32_board_t ubicom32_board_config = {
     .mailbox_offset	= 0x00000300,
     .mmu_offset		= 0x00000000,
     .pll_offset		= 0x00000000,
+    .hash0_offset	= 0x00000000,
+    .hash1_offset	= 0x00000000,
     .num_threads	= 1,
     .num_timers		= 12,
     .num_interrupts	= 64,
@@ -173,6 +175,10 @@ int ubicom32_parse_mapfile_option (const char *name, const char *value, void *op
       ubicom32_board_config.mmu_offset = larg;
     else if (strcmp (name, "pll_offset") == 0)
       ubicom32_board_config.pll_offset = larg;
+    else if (strcmp (name, "hash0_offset") == 0)
+      ubicom32_board_config.hash0_offset = larg;
+    else if (strcmp (name, "hash1_offset") == 0)
+      ubicom32_board_config.hash1_offset = larg;
     else if (strcmp (name, "num_threads") == 0)
       ubicom32_board_config.num_threads = larg;
     else if (strcmp (name, "num_timers") == 0)

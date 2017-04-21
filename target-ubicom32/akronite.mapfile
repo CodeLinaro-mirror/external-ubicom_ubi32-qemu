@@ -23,6 +23,8 @@
   mailbox_offset  = "0x00000300"
   mmu_offset      = "0x00000e00"
   pll_offset      = "0x00000e00"
+  hash0_offset	  = "0x00000b00"
+  hash1_offset	  = "0x00000c00"
   num_threads     = "1"
   num_timers      = "12"
   num_interrupts  = "128"

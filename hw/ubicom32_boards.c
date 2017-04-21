@@ -136,6 +136,10 @@ static int ubicom32_set_mapfile (QemuOpts *opts, void *opaque)
 							    ubicom32_board_config.mmu_offset);
     ubicom32_board_config.pll_offset = qemu_opt_get_number (opts, "pll_offset",
 							    ubicom32_board_config.pll_offset);
+    ubicom32_board_config.hash0_offset = qemu_opt_get_number (opts, "hash0_offset",
+							    ubicom32_board_config.hash0_offset);
+    ubicom32_board_config.hash1_offset = qemu_opt_get_number (opts, "hash1_offset",
+							    ubicom32_board_config.hash1_offset);
     ubicom32_board_config.num_threads = qemu_opt_get_number (opts, "num_threads",
 							     ubicom32_board_config.num_threads);
     ubicom32_board_config.num_timers = qemu_opt_get_number (opts, "num_timers",

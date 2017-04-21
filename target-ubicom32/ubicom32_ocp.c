@@ -27,6 +27,7 @@
  *    mailbox interface
  *    timer block
  *    MMU block.
+ *    hash blocks
  *
  * We will make this 4k block look like a piece of memory on the IO bus. We will set up read and write interfaces
  * to this block.
@@ -100,6 +101,12 @@ struct serial_in_data {
 } qemu_in_data;
 
 uint32_t ocp_general[0x40];
+
+
+/* Hash blocks -- currently modeled as plain memory areas.  */
+uint32_t ocp_hash0[0x40];
+uint32_t ocp_hash1[0x40];
+
 
 /*
  * OCP MMU block.
@@ -623,8 +630,8 @@ static void ubicom32_ocp_qemu_writeb (void *opaque, target_phys_addr_t addr,
     struct ocp_info *ocp = opaque;
 
     addr &= 0xfff;
-    if (addr < 0x100) {
-	uint32_t word_address = addr & ~0x3;
+    if ((addr >= ocp->def->pll_offset) && addr < ocp->def->pll_offset + 0x100) {
+	uint32_t word_address;
 	uint32_t sub_byte = addr & 0x3;
 	uint64_t now, next;
 	uint32_t shift = 3 - sub_byte;
@@ -632,6 +639,8 @@ static void ubicom32_ocp_qemu_writeb (void *opaque, target_phys_addr_t addr,
 	
 	val <<= shift;
 
+	addr -= ocp->def->pll_offset;
+	word_address = addr & ~0x3;
 	/*
 	 * Convert word address into an index
 	 */
@@ -683,13 +692,16 @@ static void ubicom32_ocp_qemu_writew (void *opaque, target_phys_addr_t addr,
 {
     //printf("Word access at address 0x%03x val = 0x%08x\n", addr&0xfff, val);
     struct ocp_info *ocp = opaque;
-
-    uint32_t word_address = addr & ~0x3;
+    uint32_t word_address;
     uint32_t sub_byte = addr & 0x3;
     addr &= 0xfff;
-    if (addr < 0x100) {
+    word_address = addr & ~0x3;
+
+    if ((addr >= ocp->def->pll_offset) && addr < ocp->def->pll_offset + 0x100) {
 	uint64_t now, next;
 
+	addr -= ocp->def->pll_offset;
+        word_address = addr & ~0x3;
 	/*
 	 * Convert word address into an index
 	 */
@@ -742,7 +754,7 @@ static void ubicom32_ocp_qemu_writew (void *opaque, target_phys_addr_t addr,
 	}
     } else if ((addr >= ocp->def->timer_offset) && addr < ocp->def->timer_offset + 0x100) {
 
-	printf("Word write to timer\n");
+	//printf("Word write to timer\n");
 	if (word_address == ocp->def->timer_offset + 0x4) {
 	    /*
 	     * Write to timer rtcom register.
@@ -800,7 +812,8 @@ static void ubicom32_ocp_qemu_writel (void *opaque, target_phys_addr_t addr,
 
     addr &= 0xfff;
 
-    if (addr < 0x100) {
+    if ((addr >= ocp->def->pll_offset) && addr < ocp->def->pll_offset + 0x100) {
+	addr -= ocp->def->pll_offset;
 	if (addr == 0) {
 	    uint64_t now, next;
 	    /*
@@ -1032,6 +1045,16 @@ static void ubicom32_ocp_qemu_writel (void *opaque, target_phys_addr_t addr,
 	    ocp_mmu[addr] = val;
 	    return;
 	}
+    } else if ((addr >= ocp->def->hash0_offset) && addr < ocp->def->hash0_offset + 0x100) {
+	addr -= ocp->def->hash0_offset;
+	addr /= 4;
+	ocp_hash0[addr] = val;
+	return;
+    } else if ((addr >= ocp->def->hash1_offset) && addr < ocp->def->hash1_offset + 0x100) {
+	addr -= ocp->def->hash1_offset;
+	addr /= 4;
+	ocp_hash1[addr] = val;
+	return;
     }
 }
 
@@ -1054,7 +1077,8 @@ static uint64_t ubicom32_ocp_read (void *opaque, target_phys_addr_t addr, unsign
     uint32_t val;
     addr &= 0xfff;
 
-    if (addr < 0x100) {
+    if ((addr >= ocp->def->pll_offset) && addr < ocp->def->pll_offset + 0x100) {
+	addr -= ocp->def->pll_offset;
 	addr /= 4;
 	return ocp_general[addr];
     } else if ((addr >= ocp->def->timer_offset) && addr < ocp->def->timer_offset + 0x100) {
@@ -1152,6 +1176,14 @@ static uint64_t ubicom32_ocp_read (void *opaque, target_phys_addr_t addr, unsign
 	}
 
 	return 0;
+    } else if ((addr >= ocp->def->hash0_offset) && addr < ocp->def->hash0_offset + 0x100) {
+	addr -= ocp->def->hash0_offset;
+	addr /= 4;
+	return ocp_hash0[addr];
+    } else if ((addr >= ocp->def->hash1_offset) && addr < ocp->def->hash1_offset + 0x100) {
+	addr -= ocp->def->hash1_offset;
+	addr /= 4;
+	return ocp_hash1[addr];
     } else if (addr == 0x510 || addr == 0x610) {
 	/*
 	 * Read of the cache control registers. Return 1.Fake it as if the done bit is set

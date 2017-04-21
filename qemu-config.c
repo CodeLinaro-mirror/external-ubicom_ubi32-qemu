@@ -715,6 +715,12 @@ QemuOptsList qemu_mapfile_opts = {
             .name = "pll_offset",
             .type = QEMU_OPT_NUMBER,
         }, {
+            .name = "hash0_offset",
+            .type = QEMU_OPT_NUMBER,
+        }, {
+            .name = "hash1_offset",
+            .type = QEMU_OPT_NUMBER,
+        }, {
             .name = "num_threads",
             .type = QEMU_OPT_NUMBER,
         }, {

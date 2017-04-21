@@ -112,6 +112,8 @@ struct ubicom32_board_t {
     uint32_t mailbox_offset;
     uint32_t mmu_offset;
     uint32_t pll_offset;
+    uint32_t hash0_offset;
+    uint32_t hash1_offset;
     uint32_t num_threads;
     uint32_t num_timers;
     uint32_t num_interrupts;
