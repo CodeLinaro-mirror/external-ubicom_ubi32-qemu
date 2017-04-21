@@ -433,7 +433,7 @@ void generate_trap(CPUUBICOM32State *env, uint32_t thread_no, uint32_t trap_no)
 #endif
 	{
             /* Force QEMU shutdown on trap rather than emulate it. */
-	    printf ("exiting with trap %d\n", trap_no);
+	    printf ("exiting with trap %d at PC=0x%x\n", trap_no, env->current_pc);
 	    exit(-1);
 	}
     }

@@ -1260,6 +1260,7 @@ static void ubicom32_mptval_timer_cb (void *opaque)
     struct ocp_info *ocp = opaque;
     uint64_t now, next;
 
+    //printf ("ubicom32_mptval_timer_cb called\n");
     ubicom32_timer.mptval++;
 
     /*
@@ -1285,6 +1286,8 @@ static void ubicom32_sysval_timer_cb (void *opaque)
     uint32_t i;
     //int32_t old_time = (int32_t) ubicom32_timer.sysval;
     //uint32_t new_time = ubicom32_timer.sysval + 1000;
+
+    //printf ("ubicom32_sysval_timer_cb called\n");
 
     /*
      * Restart the timer for another tick.
@@ -1340,12 +1343,6 @@ static void serial_event(void *opaque, int event)
     printf("serial: event %x\n", event);
 #endif
 }
-
-static const MemoryRegionOps ubicom32_opc_ops = {
-    .read = ubicom32_ocp_read,
-    .write = ubicom32_ocp_write,
-    .endianness = DEVICE_NATIVE_ENDIAN,
-};
 
 void ubicom32_ocp_init (MemoryRegion *address_space, CPUUBICOM32State *env,
 		        const struct ubicom32_board_t *def)
