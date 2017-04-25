@@ -4058,7 +4058,7 @@ for i in $ARCH $TARGET_BASE_ARCH ; do
     echo "CONFIG_SPARC_DIS=y"  >> $config_target_mak
     echo "CONFIG_SPARC_DIS=y"  >> $libdis_config_mak
   ;;
-  or32)
+  ubicom32)
     echo "CONFIG_UBICOM32_DIS=y"  >> $config_target_mak
     echo "CONFIG_UBICOM32_DIS=y"  >> $libdis_config_mak
   ;;

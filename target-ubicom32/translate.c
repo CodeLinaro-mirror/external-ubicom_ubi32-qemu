@@ -3984,6 +3984,16 @@ gen_intermediate_code_internal(CPUUBICOM32State *env, TranslationBlock *tb,
  done_generating:
     gen_icount_end(tb, num_insns);
     *gen_opc_ptr = INDEX_op_end;
+
+#ifdef DEBUG_DISAS
+    if (qemu_loglevel_mask(CPU_LOG_TB_IN_ASM)) {
+        qemu_log("----------------\n");
+        qemu_log("IN: %s\n", lookup_symbol(pc_start));
+        log_target_disas(pc_start, dc->pc - pc_start, 0);
+        qemu_log("\n");
+    }
+#endif
+
     if (search_pc) {
         j = gen_opc_ptr - gen_opc_buf;
         lj++;

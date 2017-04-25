@@ -223,6 +223,14 @@ enum bfd_architecture
 #define bfd_mach_ia64_elf32    32
   bfd_arch_lm32,       /* Lattice Mico32 */
 #define bfd_mach_lm32 1
+  bfd_arch_ubicom32,
+#define bfd_mach_ubicom32          0
+#define bfd_mach_ubicom32dsp       1
+#define bfd_mach_ubicom32ver4      2
+#define bfd_mach_ubicom32posix     3
+#define bfd_mach_ubicom32ver5      4
+#define bfd_mach_ubicom32ver6      5
+#define bfd_mach_ubicom32ver61     6
   bfd_arch_last
   };
 #define bfd_mach_s390_31 31
@@ -407,6 +415,7 @@ int print_insn_crisv10          (bfd_vma, disassemble_info*);
 int print_insn_microblaze       (bfd_vma, disassemble_info*);
 int print_insn_ia64             (bfd_vma, disassemble_info*);
 int print_insn_lm32             (bfd_vma, disassemble_info*);
+int print_insn_ubicom32		(bfd_vma, disassemble_info*);
 
 #if 0
 /* Fetch the disassembler for a given BFD, if that support is available.  */
