@@ -4222,43 +4222,46 @@ void cpu_io_recompile(CPUArchState *env, uintptr_t retaddr)
     /* Calculate how many instructions had been executed before the fault
        occurred.  */
     n = n - env->icount_decr.u16.low;
-    /* Generate a new TB ending on the I/O insn.  */
-    n++;
+
+    /* Generate a new TB for already executed instructions.  */
+    if (n > 0) {
+        cflags = n;
+        pc = tb->pc;
+        cs_base = tb->cs_base;
+        flags = tb->flags;
+        tb_gen_code(env, pc, cs_base, flags, cflags);
+    }
+
+    n = 1;
     /* On MIPS and SH, delay slot instructions can only be restarted if
        they were already the first instruction in the TB.  If this is not
        the first instruction in a TB then re-execute the preceding
        branch.  */
 #if defined(TARGET_MIPS)
-    if ((env->hflags & MIPS_HFLAG_BMASK) != 0 && n > 1) {
+    if ((env->hflags & MIPS_HFLAG_BMASK) != 0) {
         env->active_tc.PC -= 4;
         env->icount_decr.u16.low++;
         env->hflags &= ~MIPS_HFLAG_BMASK;
+	n++;
     }
 #elif defined(TARGET_SH4)
-    if ((env->flags & ((DELAY_SLOT | DELAY_SLOT_CONDITIONAL))) != 0
-            && n > 1) {
+    if ((env->flags & ((DELAY_SLOT | DELAY_SLOT_CONDITIONAL))) != 0) {
         env->pc -= 2;
         env->icount_decr.u16.low++;
         env->flags &= ~(DELAY_SLOT | DELAY_SLOT_CONDITIONAL);
+	n++;
     }
 #endif
-    /* This should never happen.  */
-    if (n > CF_COUNT_MASK)
-        cpu_abort(env, "TB too big during recompile");
 
+    /* Generate a new TB containing only the I/O insn.  */
     cflags = n | CF_LAST_IO;
-    pc = tb->pc;
+    pc = env->pc;
     cs_base = tb->cs_base;
     flags = tb->flags;
     tb_phys_invalidate(tb, -1);
     /* FIXME: In theory this could raise an exception.  In practice
        we have already translated the block once so it's probably ok.  */
     tb_gen_code(env, pc, cs_base, flags, cflags);
-    /* TODO: If env->pc != tb->pc (i.e. the faulting instruction was not
-       the first in the TB) then we end up generating a whole new TB and
-       repeating the fault, which is horribly inefficient.
-       Better would be to execute just this insn uncached, or generate a
-       second new TB.  */
     cpu_resume_from_signal(env, NULL);
 }
 
