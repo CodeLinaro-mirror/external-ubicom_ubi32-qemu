@@ -1992,6 +1992,7 @@ static void decode_insn_mop2 (CPUUBICOM32State *env, DisasContext *dc)
      * Move previous PC to Previous PC and set PC to PC + 4.
      */
     tcg_gen_movi_i32(ubicom32_regs.thread_regs[0x38], dc->pc);
+    tcg_gen_mov_i32(ubicom32_regs.thread_regs[0x34], tcg_const_i32(dc->pc+4));
 }
 
 static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
@@ -2195,6 +2196,7 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 	     * Exit out of this block.
 	     */
 	    tcg_gen_movi_i32(ubicom32_regs.thread_regs[0x38], dc->pc);
+	    tcg_gen_mov_i32(ubicom32_regs.thread_regs[0x34], tcg_const_i32(dc->pc+4));
 	    dc->is_jmp = DISAS_JUMP;
 	    break;
 	}
@@ -2708,6 +2710,7 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 	 * Move previous PC to Previous PC and set PC to PC + 4.
 	 */
 	tcg_gen_movi_i32(ubicom32_regs.thread_regs[0x38], dc->pc);
+	tcg_gen_mov_i32(ubicom32_regs.thread_regs[0x34], tcg_const_i32(dc->pc+4));
     }
 }
 
