@@ -59,21 +59,6 @@ void pic_info(Monitor *mon);
 MemoryRegion ubicom32_ocp_mem;
 
 /*
- * ubicom32_io_timer
- */
-struct ubicom32_io_timer {
-    volatile uint32_t mptval;
-    volatile uint32_t rtcom;
-    volatile uint32_t tkey;
-    volatile uint32_t wdcom;
-    volatile uint32_t wdcfg;
-    volatile uint32_t sysval;
-    volatile uint32_t syscom[64 - 6];
-    volatile uint32_t rsgcfg;
-    volatile uint32_t trn;
-} ubicom32_timer;
-
-/*
  * ubicom32_mailbox
  */
 struct ubicom32_mailbox {
@@ -752,56 +737,6 @@ static void ubicom32_ocp_qemu_writew (void *opaque, target_phys_addr_t addr,
 	    qemu_mod_timer(ocp->sysval_timer, next);
 	    return;
 	}
-    } else if ((addr >= ocp->def->timer_offset) && addr < ocp->def->timer_offset + 0x100) {
-
-	//printf("Word write to timer\n");
-	if (word_address == ocp->def->timer_offset + 0x4) {
-	    /*
-	     * Write to timer rtcom register.
-	     */
-	    if (sub_byte) {
-		/*
-		 * Write to lower half.
-		 */
-		ubicom32_timer.rtcom &= ~0xffff;
-		ubicom32_timer.rtcom |= val & 0xffff;
-	    } else {
-		/*
-		 * Write to the upper half.
-		 */
-		ubicom32_timer.rtcom &= ~0xffff0000;
-		ubicom32_timer.rtcom |= (val & 0xffff) <<16;
-	    }
-	    return ;
-	}
-
-	if (word_address < ocp->def->timer_offset + 0x18) {
-	    /*
-	     * Write to watchdog. Currently not implemented.
-	     */
-	    return;
-	}
-
-	/*
-	 * Write to a syscom register. Convert the address to an index.
-	 */
-	word_address -= (ocp->def->timer_offset + 0x18);
-	addr >>= 2;
-
-	if (sub_byte) {
-	    /*
-	     * Write to lower half.
-	     */
-	    ubicom32_timer.syscom[word_address] &= ~0xffff;
-	    ubicom32_timer.syscom[word_address] |= val & 0xffff;
-	} else {
-	    /*
-	     * Write to the upper half.
-	     */
-	    ubicom32_timer.syscom[word_address] &= ~0xffff0000;
-	    ubicom32_timer.syscom[word_address] |= (val & 0xffff) <<16;
-	}
-	return;
     }
 }
 
@@ -864,30 +799,6 @@ static void ubicom32_ocp_qemu_writel (void *opaque, target_phys_addr_t addr,
 	const uint8_t output = val & 0xff;
 
 	(void) qemu_chr_fe_write(ocp->chr, &output, 1);
-	return;
-    } else if ((addr >= ocp->def->timer_offset) && addr < ocp->def->timer_offset + 0x100) {
-	if (addr == ocp->def->timer_offset + 0x4) {
-	    /*
-	     * Write to timer rtcom register.
-	     */
-	    ubicom32_timer.rtcom = val;
-	    return ;
-	}
-
-	if (addr < ocp->def->timer_offset + 0x18) {
-	    /*
-	     * Write to watchdog. Currently not implemented.
-	     */
-	    return;
-	}
-
-	/*
-	 * Write to a syscom register. Convert the address to an index.
-	 */
-	addr -= (ocp->def->timer_offset + 0x18);
-	addr >>= 2;
-
-	ubicom32_timer.syscom[addr] = val;
 	return;
     } else if ((addr >= ocp->def->mmu_offset) && addr < ocp->def->mmu_offset + 0x200) {
 	uint32_t tnum;
@@ -1045,6 +956,17 @@ static void ubicom32_ocp_qemu_writel (void *opaque, target_phys_addr_t addr,
 	    ocp_mmu[addr] = val;
 	    return;
 	}
+    }
+}
+
+static void ubicom32_ocp_write (void *opaque, target_phys_addr_t addr,
+			      uint64_t val, unsigned size)
+{
+    struct ocp_info *ocp = opaque;
+
+    if ((addr >= ocp->def->timer_offset) && (addr < (ocp->def->timer_offset + 0x100))) {
+	ubicom32_ocp_timer_write (opaque, addr - ocp->def->timer_offset, val, size);
+	return;
     } else if ((addr >= ocp->def->hash0_offset) && addr < ocp->def->hash0_offset + 0x100) {
 	addr -= ocp->def->hash0_offset;
 	addr /= 4;
@@ -1056,11 +978,7 @@ static void ubicom32_ocp_qemu_writel (void *opaque, target_phys_addr_t addr,
 	ocp_hash1[addr] = val;
 	return;
     }
-}
 
-static void ubicom32_ocp_write (void *opaque, target_phys_addr_t addr,
-			      uint64_t val, unsigned size)
-{
    if (size == 1)
      ubicom32_ocp_qemu_writeb (opaque, addr, val);
    else if (size == 2)
@@ -1081,14 +999,8 @@ static uint64_t ubicom32_ocp_read (void *opaque, target_phys_addr_t addr, unsign
 	addr -= ocp->def->pll_offset;
 	addr /= 4;
 	return ocp_general[addr];
-    } else if ((addr >= ocp->def->timer_offset) && addr < ocp->def->timer_offset + 0x100) {
-	volatile uint32_t *ptr = &ubicom32_timer.mptval;
-	/*
-	 * Read from a timer register. Convert the address to an index.
-	 */
-	addr -= (ocp->def->timer_offset);
-	addr >>= 2;
-	return ptr[addr];
+    } else if ((addr >= ocp->def->timer_offset) && (addr < (ocp->def->timer_offset + 0x100))) {
+        return ubicom32_ocp_timer_read (opaque, addr - ocp->def->timer_offset, size);
     } else if ((addr >= ocp->def->mailbox_offset) && addr < ocp->def->mailbox_offset + 0x100) {
 	/*
 	 * Read from mailbox. 0 is data from the qemu_in_data. 8 is mail stat.
@@ -1255,6 +1167,7 @@ static void cpu_ubicom32_irq_request(void *opaque, int irq, int level)
     }
 }
 
+#if 0
 static void ubicom32_mptval_timer_cb (void *opaque)
 {
     struct ocp_info *ocp = opaque;
@@ -1312,6 +1225,7 @@ static void ubicom32_sysval_timer_cb (void *opaque)
     }    
     ubicom32_timer.sysval++;
 }
+#endif
 
 static int serial_can_receive(void *opaque)
 {
@@ -1347,7 +1261,9 @@ static void serial_event(void *opaque, int event)
 void ubicom32_ocp_init (MemoryRegion *address_space, CPUUBICOM32State *env,
 		        const struct ubicom32_board_t *def)
 {
+#if 0
     uint64_t now, next;
+#endif
 
     if (!ubicom32_ocp_qemu_iomemtype) {
       memory_region_init_io (&ubicom32_ocp_mem, &ubicom32_ocp_ops, &ubicom32_ocp_info, "OCP", def->ocp_size);
@@ -1373,6 +1289,7 @@ void ubicom32_ocp_init (MemoryRegion *address_space, CPUUBICOM32State *env,
     ocp_general[7] = 0x00000000;
     ocp_general[0x21] = 0x00000001; /* External Reset */
 
+#if 0
     /*
      * Zero the timer block.
      */
@@ -1387,6 +1304,9 @@ void ubicom32_ocp_init (MemoryRegion *address_space, CPUUBICOM32State *env,
     next = now + muldiv64(1, get_ticks_per_sec(), ubicom32_ocp_info.mptval_frequency);
     qemu_mod_timer(ubicom32_ocp_info.mptval_timer, next);
     qemu_mod_timer(ubicom32_ocp_info.sysval_timer, next);
+#else
+    ubicom32_ocp_timer_init(def);
+#endif
 
     /*
      * Hook up QEMU serial_hds[0] to the qemu_in_data.

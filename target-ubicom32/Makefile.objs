@@ -1,6 +1,7 @@
 obj-$(CONFIG_SOFTMMU) += machine.o
 obj-$(CONFIG_ARCHREFCOMPARE) += archrefcompare.o archref_mmu.o
 obj-y += cpu.o translate.o mmu.o mmu_helper.o 
-obj-y += helper.o op_helper.o ubicom32_ocp.o
+obj-y += helper.o op_helper.o
+obj-y += ubicom32_ocp.o ubicom32_ocp_timer.o
 obj-y += ubicom32_gdb.o
 obj-y += ubicom32-semi.o
