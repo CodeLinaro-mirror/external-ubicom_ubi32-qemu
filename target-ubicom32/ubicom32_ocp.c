@@ -969,13 +969,11 @@ static void ubicom32_ocp_write (void *opaque, target_phys_addr_t addr,
 	return;
     } else if ((addr >= ocp->def->hash0_offset) && addr < ocp->def->hash0_offset + 0x100) {
 	addr -= ocp->def->hash0_offset;
-	addr /= 4;
-	ocp_hash0[addr] = val;
+	ubicom32_ocp_hash_write (ocp, 0, addr, val, size);
 	return;
     } else if ((addr >= ocp->def->hash1_offset) && addr < ocp->def->hash1_offset + 0x100) {
 	addr -= ocp->def->hash1_offset;
-	addr /= 4;
-	ocp_hash1[addr] = val;
+	ubicom32_ocp_hash_write (ocp, 1, addr, val, size);
 	return;
     }
 
@@ -1090,12 +1088,10 @@ static uint64_t ubicom32_ocp_read (void *opaque, target_phys_addr_t addr, unsign
 	return 0;
     } else if ((addr >= ocp->def->hash0_offset) && addr < ocp->def->hash0_offset + 0x100) {
 	addr -= ocp->def->hash0_offset;
-	addr /= 4;
-	return ocp_hash0[addr];
+	return ubicom32_ocp_hash_read (ocp, 0, addr, size);
     } else if ((addr >= ocp->def->hash1_offset) && addr < ocp->def->hash1_offset + 0x100) {
 	addr -= ocp->def->hash1_offset;
-	addr /= 4;
-	return ocp_hash1[addr];
+	return ubicom32_ocp_hash_read (ocp, 1, addr, size);
     } else if (addr == 0x510 || addr == 0x610) {
 	/*
 	 * Read of the cache control registers. Return 1.Fake it as if the done bit is set
@@ -1307,6 +1303,11 @@ void ubicom32_ocp_init (MemoryRegion *address_space, CPUUBICOM32State *env,
 #else
     ubicom32_ocp_timer_init(def);
 #endif
+
+    /*
+     * Initialize hash blocks.
+     */
+    ubicom32_ocp_hash_init(def);
 
     /*
      * Hook up QEMU serial_hds[0] to the qemu_in_data.
