@@ -864,8 +864,12 @@ static void qemu_cpu_kick_thread(CPUArchState *env)
 {
     CPUState *cpu = ENV_GET_CPU(env);
 #ifndef _WIN32
-    int err;
+    int err = 0;
 
+#ifdef CONFIG_ARCHREFCOMPARE
+/* Don't send signal to cpu if running Archrefcompare. */
+    if (!archrefcompare)
+#endif
     err = pthread_kill(cpu->thread->thread, SIG_IPI);
     if (err) {
         fprintf(stderr, "qemu:%s: %s", __func__, strerror(err));
