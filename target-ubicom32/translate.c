@@ -3807,6 +3807,7 @@ static void decode_insn (CPUUBICOM32State *env, DisasContext *dc)
 	 * Move previous PC to Previous PC and set PC to PC + 4.
 	 */
 	tcg_gen_movi_i32(ubicom32_regs.thread_regs[0x38], dc->pc);
+        tcg_gen_mov_i32(ubicom32_regs.thread_regs[0x34], tcg_const_i32(dc->pc+4));
     }
 
 }
