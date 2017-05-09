@@ -88,8 +88,19 @@ printf ("\t -- return 0x%8.8lx\n", val);
 
 static void put_bytes (uint32_t *target, uint64_t val, unsigned offset, unsigned size)
 {
-    assert (size == 4);
-    *target = val;
+#ifdef TARGET_WORDS_BIGENDIAN
+    unsigned char *dest = (unsigned char *)target + (3 - offset);
+    while (size--) {
+        *dest-- = val & 0x000000ff;
+        val >>= 8;
+    }
+#else
+    unsigned char *dest = (unsigned char *)target + offset;
+    while (size--) {
+        *dest++ = val & 0x000000ff;
+        val >>= 8;
+    }
+#endif
 }
 
 void ubicom32_ocp_timer_write (void *opaque, target_phys_addr_t addr,
