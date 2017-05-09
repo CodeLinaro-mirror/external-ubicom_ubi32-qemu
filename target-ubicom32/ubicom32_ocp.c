@@ -732,9 +732,11 @@ static void ubicom32_ocp_qemu_writew (void *opaque, target_phys_addr_t addr,
 	    /*
 	     * Readjust the sysval timer to the new frequency.
 	     */
+#if 0
 	    now = qemu_get_clock_ms(vm_clock);
 	    next = now + muldiv64(1, get_ticks_per_sec(), ocp->sysval_frequency);
 	    qemu_mod_timer(ocp->sysval_timer, next);
+#endif
 	    return;
 	}
     }
