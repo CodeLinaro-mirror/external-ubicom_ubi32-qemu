@@ -29,4 +29,4 @@
   has_mmu         = "0"
   mapped_base     = "0"
   mapped_size     = "0xb0000000"
-  reset_vector    = "0x60000000"
+  reset_vector    = "0xb0000000"
