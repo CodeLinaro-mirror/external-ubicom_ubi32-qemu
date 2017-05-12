@@ -3524,6 +3524,7 @@ if test "$tlmu" = "yes"; then
   echo "TLMU_CFLAGS=-fPIC" >> $config_host_mak
   libraries+=libtlmu.a
   headers+="tlmu/tlmu-qemuif.h tlmu/tlmu.h"
+  QEMU_CFLAGS="-fPIC $QEMU_CFLAGS"
 fi
 
 # USB host support
