@@ -36,9 +36,6 @@
 #include "exec-memory.h"
 #include "ubicom32_ocp.h"
 
-extern void ubicom32_ocp_init (MemoryRegion *address_space, CPUUBICOM32State *env,
-			       const struct ubicom32_board_t *def);
-
 static struct _loaderparams {
     int ram_size;
     const char *kernel_filename;
@@ -334,7 +331,6 @@ void ubicom32_board_init (ram_addr_t ram_size,
     // memory_region_add_subregion(address_space_mem, 0, ram);
 #endif
 }
-
 
 static QEMUMachine ubicom32_board_machine = {
     .name = "ubicom32",

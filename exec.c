@@ -1893,7 +1893,7 @@ void *qemu_map_paddr_to_host(target_phys_addr_t *paddr_p, int *len)
     }
 #else
     char * host_base;
-    host_base = *paddr_p;
+    host_base = (char *)paddr_p;
 #endif
     return host_base;
 }
@@ -3567,7 +3567,7 @@ static int cpu_physical_memory_rw_internal(target_phys_addr_t addr, uint8_t *buf
 int cpu_physical_memory_rw(target_phys_addr_t addr, uint8_t *buf,
                             int len, int is_write)
 {
-    cpu_physical_memory_rw_internal(addr, buf, len, is_write, 0);
+    return cpu_physical_memory_rw_internal(addr, buf, len, is_write, 0);
 }
 
 /* FIXME - debug not implemented */
