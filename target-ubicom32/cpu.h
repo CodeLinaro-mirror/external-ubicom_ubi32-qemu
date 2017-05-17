@@ -39,6 +39,7 @@
 
 #define TARGET_HAS_ICE 1
 #define TYPE_UBICOM32_CPU "ubicom32-cpu"
+#define NR_IRQS 128
 
 #define UBICOM32_7K_CHIP_ID 0x0003ffff
 #define UBICOM32_8K_CHIP_ID 0x0004ffff

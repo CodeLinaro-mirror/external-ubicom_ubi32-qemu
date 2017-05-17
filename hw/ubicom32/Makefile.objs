@@ -1,4 +1,4 @@
-obj-y := ubicom32_boards.o 
+obj-y := ubicom32_boards.o ubicom32_pic.o
 obj-y += tlm_mach.o
 obj-y += tlm_mem.o
 

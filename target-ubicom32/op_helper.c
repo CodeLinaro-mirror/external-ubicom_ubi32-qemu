@@ -36,7 +36,7 @@
 
 void do_interrupt(CPUUBICOM32State *env)
 {
-    printf("In interrupt\n");
+    //printf("do_interrupt(env->pc = 0x%8.8x)\n", env->pc);
     env->exception_index = -1;
 }
 
@@ -44,6 +44,10 @@ void do_interrupt(CPUUBICOM32State *env)
 
 void do_interrupt(CPUUBICOM32State *env)
 {
+    //printf("do_interrupt(env->pc = 0x%8.8x)\n", env->pc);
+
+    /* Should something be done for semihosting?  */
+
     env->exception_index = -1;
 }
 #endif
