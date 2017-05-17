@@ -210,8 +210,6 @@
 /* MMU page size - 1 = 8kbytes, 3 = 16kbytes */
 #define PAGE_MASK	(ocp_mmu[0] & 3)
 
-int archrefcompare;			// Enable archrefcompare
-int archrefcompare_debug;		// Enable debug prints
 #if 0
 uint64_t archrefcompare_pass_flag, archrefcompare_fail_flag;
 int DRAM_check_flag = 1;
@@ -3318,7 +3316,7 @@ void archrefcompare_abort(void)
 	exit(1);
 }
 
-void archrefcompare_init(int debug)
+void ubicom32_archrefcompare_init(int debug)
 {
    archrefcompare = 1;
    archrefcompare_debug = debug;

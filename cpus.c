@@ -43,7 +43,7 @@
 #include "compatfd.h"
 #endif
 
-#ifdef CONFIG_ARCHREFCOMPARE
+#if defined(CONFIG_ARCHREFCOMPARE) & defined(TARGET_UBICOM32)
 #include "target-ubicom32/archrefcompare.h"
 extern CPUArchState *archrefcompare_step (void);
 #endif
@@ -866,7 +866,7 @@ static void qemu_cpu_kick_thread(CPUArchState *env)
 #ifndef _WIN32
     int err = 0;
 
-#ifdef CONFIG_ARCHREFCOMPARE
+#if defined(CONFIG_ARCHREFCOMPARE) & defined(TARGET_UBICOM32)
 /* Don't send signal to cpu if running Archrefcompare. */
     if (!archrefcompare)
 #endif
@@ -1146,7 +1146,7 @@ static int tcg_cpu_exec(CPUArchState *env)
 static void tcg_exec_all(void)
 {
     int r;
-#ifdef CONFIG_ARCHREFCOMPARE
+#if defined(CONFIG_ARCHREFCOMPARE) & defined(TARGET_UBICOM32)
     if (archrefcompare)
     {
         CPUArchState *env = archrefcompare_step();
@@ -1184,7 +1184,7 @@ static void tcg_exec_all(void)
             break;
         }
     }
-#ifdef CONFIG_ARCHREFCOMPARE
+#if defined(CONFIG_ARCHREFCOMPARE) & defined(TARGET_UBICOM32)
     }
 #endif
     if(tlm_sync) tlm_sync(tlm_opaque, qemu_get_clock_ns(vm_clock));
@@ -1373,3 +1373,12 @@ void qmp_inject_nmi(Error **errp)
     error_set(errp, QERR_UNSUPPORTED);
 #endif
 }
+
+#ifdef CONFIG_ARCHREFCOMPARE
+void archrefcompare_init (int debug)
+{
+#ifdef TARGET_UBICOM32
+    ubicom32_archrefcompare_init (debug);
+#endif
+}
+#endif

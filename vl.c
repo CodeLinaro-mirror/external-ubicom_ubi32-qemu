@@ -169,8 +169,10 @@ int main(int argc, char **argv)
 
 #include "ui/qemu-spice.h"
 
-#ifdef CONFIG_ARCHREFCOMPARE
+#if defined(CONFIG_ARCHREFCOMPARE)
 #include "target-ubicom32/archrefcompare.h"
+int archrefcompare;			// Enable archrefcompare
+int archrefcompare_debug;		// Enable debug prints
 #endif
 
 //#define DEBUG_NET
@@ -2372,7 +2374,7 @@ int vl_main(int ignore_sigint, int no_sdl, int no_gui_timer,
     const char *log_file = NULL;
     const char *trace_events = NULL;
     const char *trace_file = NULL;
-#ifdef CONFIG_ARCHREFCOMPARE
+#if defined(CONFIG_ARCHREFCOMPARE)
     int archrefcompare = 0;
 #endif
 
@@ -3293,7 +3295,7 @@ int vl_main(int ignore_sigint, int no_sdl, int no_gui_timer,
 	    case QEMU_OPTION_debug:
 		qemu_debug = strtoul (optarg, NULL, 0);
 		break;
-#ifdef CONFIG_ARCHREFCOMPARE
+#if defined(CONFIG_ARCHREFCOMPARE)
 	    case QEMU_OPTION_archrefcompare:
                 display_type = DT_NOGRAPHIC;	/* -archrefcompare sets -nographic */
                 archrefcompare = 1;
@@ -3350,7 +3352,7 @@ int vl_main(int ignore_sigint, int no_sdl, int no_gui_timer,
         exit(1);
     }
 
-#ifdef CONFIG_ARCHREFCOMPARE
+#if defined(CONFIG_ARCHREFCOMPARE)
     if (archrefcompare)
         archrefcompare_init(archrefcompare_debug);
 #endif

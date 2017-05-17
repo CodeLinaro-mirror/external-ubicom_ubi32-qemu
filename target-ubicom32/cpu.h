@@ -27,6 +27,7 @@
 #define ELF_MACHINE  EM_UBICOM32
 
 #define CPUArchState struct CPUUBICOM32State
+#define ARCHREFCOMPARE_INIT ubicom32_archrefcompare_init
 
 #include "config.h"
 #include "qemu-common.h"
@@ -267,7 +268,6 @@ const struct ubicom32_board_t *ubicom32_find_board_by_name(const char *name);
 void ubicom32_cpu_reset_global (void);
 extern void ubicom32_init_config (void);
 void Ubicom32_dump_env (CPUArchState *s);
-bool ubicom32_cpu_has_work(CPUUBICOM32State *env);
 static inline uint32_t ubicom32_range_check(uint32_t low, uint32_t size, uint32_t address) 
 {
   /* Subtract low from address to avoid overflow. */
