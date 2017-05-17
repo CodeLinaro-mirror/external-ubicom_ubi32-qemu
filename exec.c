@@ -4255,7 +4255,11 @@ void cpu_io_recompile(CPUArchState *env, uintptr_t retaddr)
 
     /* Generate a new TB containing only the I/O insn.  */
     cflags = n | CF_LAST_IO;
+#if defined(TARGET_ARM)
+    pc = env->regs[15];
+#else
     pc = env->pc;
+#endif
     cs_base = tb->cs_base;
     flags = tb->flags;
     tb_phys_invalidate(tb, -1);
