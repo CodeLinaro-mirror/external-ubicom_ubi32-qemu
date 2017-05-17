@@ -46,6 +46,11 @@
 #include "openrisc_pic.h"
 #endif
 
+#ifdef TARGET_UBICOM32
+qemu_irq *ubicom32_pic_init_cpu(UBICOM32CPU *cpu);
+#endif
+
+
 #include "tlm.h"
 #include "tlm_mem.h"
 
@@ -142,8 +147,8 @@ void tlm_mach_init_common (ram_addr_t ram_size,
             tlm_sync_period_ns, cpu_irq, NR_IRQS, NULL);
     is_bigendian = 1;
 #elif defined(TARGET_UBICOM32)
-    cpu_irq = NULL;
-    tlm_map(env_, 0x0ULL, 0xffffffffULL, tlm_sync_period_ns, cpu_irq, 0, NULL);
+    cpu_irq = ubicom32_pic_init_cpu(ubicom32_env_get_cpu(env_));
+    tlm_map(env_, 0x0ULL, 0xffffffffULL, tlm_sync_period_ns, cpu_irq, NR_IRQS, NULL);
 #endif
 
     tlm_register_rams();
