@@ -55,7 +55,6 @@ uint64_t ubicom32_ocp_timer_read (void *opaque, target_phys_addr_t addr, unsigne
     struct ocp_info *ocp = opaque;
     uint64_t val;
 
-printf ("ubicom32_ocp_timer_read (addr = 0x%8.8x, size = %d", addr, size);
     switch (addr)
     {
 	case MPT_VAL:
