@@ -1060,6 +1060,11 @@ void cpu_dump_state(CPUUBICOM32State *env, FILE *f,
 	cpu_fprintf (f, "trap_cause = %08x\n",
 		     env->thread_regs[0x35]);
     }
+
+    /*
+     * Print inst_cnt
+     */
+    cpu_fprintf (f, "inst_cnt = %08x\n", env->thread_regs[0x2c]);
 }
 
 void gen_pc_load(CPUUBICOM32State *env, TranslationBlock *tb,
@@ -3165,10 +3170,6 @@ static void decode_insn (CPUUBICOM32State *env, DisasContext *dc)
     struct auto_increment s1_inc, dest_inc;
     uint32_t opsize;
    
-    /* Increment instruction count register. */
-    tcg_gen_add_i32(ubicom32_regs.thread_regs[0x2c], ubicom32_regs.thread_regs[0x2c],
-		    tcg_const_i32(1));
-
     /* Increment instruction count register. */
     tcg_gen_add_i32(ubicom32_regs.thread_regs[0x2c], ubicom32_regs.thread_regs[0x2c],
 		    tcg_const_i32(1));
