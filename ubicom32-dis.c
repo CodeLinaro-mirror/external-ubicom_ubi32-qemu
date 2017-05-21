@@ -131,7 +131,7 @@ static const char *op_fmt11_12[32] =
 static const char *areg_names[8] =
   { "a0", "a1", "a2", "a3", "a4", "a5", "a6", "sp" };
 
-static const char *reg_names[256] =					/*  Reg No */
+static const char *reg_names[256] =				/*  Reg No */
   { "d0", "d1", "d2", "d3", "d4", "d5", "d6", "d7",		/* 00 - 07 */
     "d8", "d9", "d10", "d11", "d12", "d13", "d14", "d15",	/* 08 - 0f */
     "res", "res", "res", "res", "res", "res", "res", "res",	/* 10 - 17 */
@@ -494,7 +494,7 @@ print_insn_fmt7 (bfd_vma pc, unsigned int insn,
   unsigned int p = (insn >> 22) & 0x01;
   unsigned int cc = (insn >> 23) & 0x0f;
 
-  (*info->fprintf_func) (info->stream, "jmp%s%s%s #%x", cond[cc],
+  (*info->fprintf_func) (info->stream, "jmp%s%s%s #0x%x\t; ", cond[cc],
 			 (c ? "" : ".s"),
 			 (p ? ".t" : ".f"), offset);
   (*info->print_address_func) (offset, info);
