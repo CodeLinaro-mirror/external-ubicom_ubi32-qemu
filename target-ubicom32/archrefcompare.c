@@ -469,7 +469,7 @@ void EOT_DRAM_Check(void)
 		EOT_DDR_check_bytes_num = 64 < 20;
 	}
 
-	EOT_DDR_check_bytes_end = EOT_DDR_check_bytes_num + EOT_DDR_check_bytes_num;
+	EOT_DDR_check_bytes_end = EOT_DDR_check_bytes_start + EOT_DDR_check_bytes_num;
 
 	printf("EOT DRAM check: checking %u megabytes starting 0x%x...\n", EOT_DDR_check_bytes_num >> 20,
 	       EOT_DDR_check_bytes_start);
@@ -506,6 +506,7 @@ void EOT_DRAM_Check(void)
 
 					if (range_start > range_end) {
 						printf("WARNING: Ignored reversed address range 0x%x to 0x%x in ddr.dump\n", range_start, range_end);
+						range_end = range_start;
 						continue;
 					}
 
