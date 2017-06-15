@@ -27,6 +27,7 @@
 #include "flash.h"
 #include "boards.h"
 #include "sysemu.h"
+#include "exec-memory.h"
 #ifdef TARGET_CRIS
 #include "etraxfs.h"
 #endif
@@ -47,6 +48,7 @@
 #endif
 
 #ifdef TARGET_UBICOM32
+#include "ubicom32_ocp.h"
 qemu_irq *ubicom32_pic_init_cpu(UBICOM32CPU *cpu);
 #endif
 
@@ -147,8 +149,13 @@ void tlm_mach_init_common (ram_addr_t ram_size,
             tlm_sync_period_ns, cpu_irq, NR_IRQS, NULL);
     is_bigendian = 1;
 #elif defined(TARGET_UBICOM32)
-    cpu_irq = ubicom32_pic_init_cpu(ubicom32_env_get_cpu(env_));
-    tlm_map(env_, 0x0ULL, 0xffffffffULL, tlm_sync_period_ns, cpu_irq, NR_IRQS, NULL);
+    {
+        const struct ubicom32_board_t *def = &ubicom32_board_config;
+        MemoryRegion *address_space_mem = get_system_memory();
+        cpu_irq = ubicom32_pic_init_cpu(ubicom32_env_get_cpu(env_));
+        tlm_map(env_, 0x0ULL, 0xffffffffULL, tlm_sync_period_ns, cpu_irq, NR_IRQS, NULL);
+        ubicom32_ocp_init(address_space_mem, env_, def);
+    }
 #endif
 
     tlm_register_rams();
