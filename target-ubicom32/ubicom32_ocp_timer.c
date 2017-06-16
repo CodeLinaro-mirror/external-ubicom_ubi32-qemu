@@ -47,6 +47,7 @@ void ubicom32_ocp_timer_init (const struct ubicom32_board_t *def)
 {
     memset(&ubicom32_timer, 0, sizeof(ubicom32_timer));
     ubicom32_timer.sys_com = calloc (def->num_timers, sizeof (uint32_t));
+    ubicom32_timer.wd_cfg = 0x4D3C2B1A;
 }
 
 
@@ -81,7 +82,6 @@ uint64_t ubicom32_ocp_timer_read (void *opaque, target_phys_addr_t addr, unsigne
 		else
 		    val = 0;
     }
-printf ("\t -- return 0x%8.8lx\n", val);
     return val;
 }
 
@@ -118,10 +118,12 @@ void ubicom32_ocp_timer_write (void *opaque, target_phys_addr_t addr,
 		put_bytes (&ubicom32_timer.tkey, val, addr % 4, size);
 		break;
 	case WD_COM:
-		put_bytes (&ubicom32_timer.wd_com, val, addr % 4, size);
+		if (ubicom32_timer.tkey == 0xA1B2C3D4)
+		  put_bytes (&ubicom32_timer.wd_com, val, addr % 4, size);
 		break;
 	case WD_CFG:
-		put_bytes (&ubicom32_timer.wd_cfg, val, addr % 4, size);
+		if (ubicom32_timer.tkey == 0xA1B2C3D4)
+		  put_bytes (&ubicom32_timer.wd_cfg, val, addr % 4, size);
 		break;
 	case SYS_VAL:	/* Read only register */
 		break;
