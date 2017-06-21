@@ -471,8 +471,8 @@ void EOT_DRAM_Check(void)
 
 	EOT_DDR_check_bytes_end = EOT_DDR_check_bytes_start + EOT_DDR_check_bytes_num;
 
-	printf("EOT DRAM check: checking %u megabytes starting 0x%x...\n", EOT_DDR_check_bytes_num >> 20,
-	       EOT_DDR_check_bytes_start);
+	printf("EOT DRAM check: checking %u megabytes from 0x%x to 0x%x\n", EOT_DDR_check_bytes_num >> 20,
+	       EOT_DDR_check_bytes_start, EOT_DDR_check_bytes_end);
 
 	range_start = range_end = 0xffffffff;
 
@@ -503,6 +503,9 @@ void EOT_DRAM_Check(void)
 				if (!feof(dumpFile)) {
 
 					sscanf(dfLine, "%x:%x/%2s;", &range_start, &range_end, dfDataS);
+					/* ddr.dump values are offsets from ddr_base.  */
+					range_start += ubicom32_board_config.ddr_base;
+					range_end += ubicom32_board_config.ddr_base;
 
 					if (range_start > range_end) {
 						printf("WARNING: Ignored reversed address range 0x%x to 0x%x in ddr.dump\n", range_start, range_end);
@@ -553,6 +556,9 @@ void EOT_DRAM_Check(void)
 		}
 	}
 
+	if (!feof(dumpFile)) {
+		printf("WARNING: DRAM verification incomplete\n");
+	}
 	fclose(dumpFile);
 
 	printf("EOT DRAM check finished\n");
