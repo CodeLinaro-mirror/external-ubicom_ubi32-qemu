@@ -3601,7 +3601,7 @@ void cpu_physical_memory_write_rom(target_phys_addr_t addr,
             if(memory_region_is_tlmu_ramd(section->mr)){
                 if(section->offset_within_address_space <= addr
                         && (addr + len) < (section->offset_within_address_space + section->size)){
-                    cpu_physical_memory_rw_debug(addr, (uint8_t *)buf, len, 1);// buf is treated read-only in cpu_physical_memory_rw_debug()
+                    cpu_physical_memory_rw_debug(addr, (uint8_t *)buf, l, 1);// buf is treated read-only in cpu_physical_memory_rw_debug()
                 }
                 else{
                     fprintf(stderr, "boot code must be stored in 1 memory region section\n");
