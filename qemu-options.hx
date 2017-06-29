@@ -2831,6 +2831,9 @@ ETEXI
 DEF("debug", HAS_ARG, QEMU_OPTION_debug,
     "-debug <value>  specify debug value\n",
     QEMU_ARCH_ALL)
+DEF("verilog", HAS_ARG, QEMU_OPTION_verilog,
+    "-verilog file   set the filename for the run image in Verilog $readmemh format.\n",
+    QEMU_ARCH_UBICOM32)
 #if defined(CONFIG_ARCHREFCOMPARE)
 DEF("archrefcompare", 0, QEMU_OPTION_archrefcompare,
     "-archrefcompare read trace file and run in archrefcompare mode.\n",

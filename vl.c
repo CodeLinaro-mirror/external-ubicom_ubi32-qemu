@@ -241,6 +241,7 @@ int boot_splash_filedata_size;
 uint8_t qemu_extra_params_fw[2];
 int qemu_rc = 0;
 unsigned int qemu_debug = 0;
+const char *verilog_name;
 
 typedef struct FWBootEntry FWBootEntry;
 
@@ -3295,6 +3296,9 @@ int vl_main(int ignore_sigint, int no_sdl, int no_gui_timer,
 	    case QEMU_OPTION_debug:
 		qemu_debug = strtoul (optarg, NULL, 0);
 		break;
+            case QEMU_OPTION_verilog:
+                verilog_name = optarg;
+                break;
 #if defined(CONFIG_ARCHREFCOMPARE)
 	    case QEMU_OPTION_archrefcompare:
                 display_type = DT_NOGRAPHIC;	/* -archrefcompare sets -nographic */

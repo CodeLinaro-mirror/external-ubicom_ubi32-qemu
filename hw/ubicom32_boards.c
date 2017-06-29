@@ -43,6 +43,171 @@ static struct _loaderparams {
     //const char *initrd_filename;
 } loaderparams;
 
+struct _verilog_load {
+    FILE * fp;
+    uint32_t remaining;
+    char *ptr;
+    char buffer[4096];
+} v_load;
+
+static void read_vlog_data(void)
+{
+    if (v_load.remaining) {
+	/*
+	 * There is some unused data in the buffer. Move it to the head
+	 * of the buffer.
+	 */
+	memcpy(v_load.buffer, v_load.ptr, v_load.remaining);
+
+	v_load.ptr = v_load.buffer + v_load.remaining;
+    } else {
+	v_load.ptr = v_load.buffer;
+    }
+
+    /*
+     * Read data from file.
+     */
+    v_load.remaining += fread(v_load.ptr, 1, (4096 - v_load.remaining), v_load.fp);
+    v_load.ptr = v_load.buffer;
+}
+
+static void load_verilog(const char *verilog_filename)
+{
+    uint32_t data;
+    uint32_t address = 0xffffffff;
+    /*
+     * Open the verilog file and start consuming the data.
+     */
+    v_load.fp = fopen(verilog_filename, "rb");
+    if (!v_load.fp) {
+	printf("Unable top open %s for verilog input. Bye.\n", verilog_filename);
+	exit(1);
+    }
+
+    /*
+     * Read the first 4k of data.
+     */
+    v_load.ptr = v_load.buffer;
+    v_load.remaining = 0;
+    read_vlog_data();
+
+    while (v_load.remaining) {
+	/*
+	 * Scan the buffer looking for @, /, or 0-9, a-f, A-F.
+	 */
+	if (('0' <= *v_load.ptr &&  *v_load.ptr <= '9') ||
+	    ('a' <= *v_load.ptr &&  *v_load.ptr <= 'f') ||
+	    ('A' <= *v_load.ptr &&  *v_load.ptr <= 'F')) {
+	    /*
+	     * Start of a hexadecimal string. There should be at least 8 bytes in the buffer.
+	     */
+	    if (v_load.remaining < 8) {
+		/*
+		 * get more data
+		 */
+		read_vlog_data();
+	    }
+
+	    sscanf(v_load.ptr, "%8x", &data);
+	    v_load.ptr += 8;
+	    v_load.remaining -= 8;
+
+	    if (v_load.remaining == 0) {
+		read_vlog_data();
+
+		if (v_load.remaining == 0) {
+		    break;
+		}
+	    }
+
+	    if (address == 0xffffffff) {
+		/*
+		 * No valid address to put the data into. Ignore the input.
+		 */
+		printf("No valid address to put data into. Skipping.\n");
+		continue;
+	    }
+
+	    /*
+	     * Store the data to the given address.
+	     */
+	    stl_phys(address, data);
+	    address += 4;
+	} else if (*v_load.ptr == '@') {
+	    /*
+	     * Start of a @ + hexadecimal string. There should be at least 9 bytes in the buffer.
+	     */
+	    if (v_load.remaining < 9) {
+		/*
+		 * get more data
+		 */
+		read_vlog_data();
+		if (v_load.remaining == 0) {
+		    break;
+		}
+	    }
+
+	    sscanf(&v_load.ptr[1], "%8x", &address);
+	    v_load.ptr += 9;
+	    v_load.remaining -= 9;
+	    if (v_load.remaining == 0) {
+		read_vlog_data();
+
+		if (v_load.remaining == 0) {
+		    break;
+		}
+	    }
+	} else if (*v_load.ptr == '/') {
+	    int found_new_line = 0;
+	    /*
+	     * Start of a comment string. There should be at least 2 bytes in the buffer.
+	     */
+	    if (v_load.remaining < 2) {
+		/*
+		 * get more data
+		 */
+		read_vlog_data();
+		if (v_load.remaining == 0) {
+		    break;
+		}
+	    }
+
+	    /*
+	     * Hunt looking for \n.
+	     */
+	find_new_line:
+	    while (v_load.remaining) {
+		v_load.remaining--;
+		if (*v_load.ptr++ == '\n') {
+		    found_new_line = 1;
+		    break;
+		}
+	    }
+
+	    if (v_load.remaining == 0) {
+		read_vlog_data();
+
+		if (v_load.remaining == 0) {
+		    break;
+		}
+		if (found_new_line == 0) {
+		    goto find_new_line;
+		}
+	    }
+	} else {
+	    v_load.remaining--;
+	    v_load.ptr++;
+	    if (v_load.remaining == 0) {
+		read_vlog_data();
+
+		if (v_load.remaining == 0) {
+		    break;
+		}
+	    }
+	}
+    }
+}
+
 static void load_kernel (CPUUBICOM32State *env)
 {
     int64_t entry, kernel_low, kernel_high;
@@ -265,7 +430,14 @@ void ubicom32_board_common_init (ram_addr_t ram_size,
     }
     
     /*
-     * Load kernel if there is onle.
+     * Load a verilog image it the user has provided it.
+     */
+    if (verilog_name) {
+	load_verilog(verilog_name);
+    }
+
+    /*
+     * Load kernel if there is one.
      */
     if (kernel_filename) {
 	loaderparams.ram_size = ram_size;
