@@ -286,10 +286,11 @@ UBICOM32CPU *cpu_ubicom32_init(const char *cpu_name)
 
 bool ubicom32_cpu_has_work(CPUUBICOM32State *env)
 {
+    int enabled = (ubicom32_global_registers[0x53 - 0x40] << env->cpu_index) == 1;
     if (qemu_debug & DEBUG_CPU_EXEC)
         printf ("ubicom32_cpu_has_work: cpu_index = %d, MT_EN = %d\n", env->cpu_index,
 		ubicom32_global_registers[0x53 - 0x40]);
-    return (ubicom32_global_registers[0x53 - 0x40] << env->cpu_index) == 1;
+    return (enabled && !env->halted);
 }
 
 
