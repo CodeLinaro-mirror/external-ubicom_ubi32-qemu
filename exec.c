@@ -1711,10 +1711,12 @@ static void tcg_handle_interrupt(CPUArchState *env, int mask)
 
     if (use_icount) {
         env->icount_decr.u16.high = 0xffff;
+#if 0
         if (!can_do_io(env)
             && (mask & ~old_mask) != 0) {
             cpu_abort(env, "Raised interrupt while not in I/O function");
         }
+#endif
     } else {
         cpu_unlink_tb(env);
     }
