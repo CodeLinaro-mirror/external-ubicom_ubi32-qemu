@@ -171,8 +171,9 @@ int main(int argc, char **argv)
 
 #if defined(CONFIG_ARCHREFCOMPARE)
 #include "target-ubicom32/archrefcompare.h"
-int archrefcompare;			// Enable archrefcompare
-int archrefcompare_debug;		// Enable debug prints
+    int archrefcompare = 0;			// Enable archrefcompare
+    int archrefcompare_debug = 0;		// Enable debug prints
+    int archrefcompare_pc_miscompare_check_flag = 1;
 #endif
 
 //#define DEBUG_NET
@@ -2375,9 +2376,6 @@ int vl_main(int ignore_sigint, int no_sdl, int no_gui_timer,
     const char *log_file = NULL;
     const char *trace_events = NULL;
     const char *trace_file = NULL;
-#if defined(CONFIG_ARCHREFCOMPARE)
-    int archrefcompare = 0;
-#endif
 
     atexit(qemu_run_exit_notifiers);
     error_set_progname(argv[0]);
@@ -3307,6 +3305,9 @@ int vl_main(int ignore_sigint, int no_sdl, int no_gui_timer,
             case QEMU_OPTION_arc_debug:
                 archrefcompare_debug = 1;
                 break;
+	    case QEMU_OPTION_no_pc_miscompare_check:
+		archrefcompare_pc_miscompare_check_flag = 0;
+		break;
 #endif
             default:
                 os_parse_cmd_args(popt->index, optarg);

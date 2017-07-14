@@ -2838,6 +2838,9 @@ DEF("verilog", HAS_ARG, QEMU_OPTION_verilog,
 DEF("archrefcompare", 0, QEMU_OPTION_archrefcompare,
     "-archrefcompare read trace file and run in archrefcompare mode.\n",
     QEMU_ARCH_UBICOM32)
+DEF("no-pc-miscompare-check", 0, QEMU_OPTION_no_pc_miscompare_check,
+    "-no-pc-miscompare-check  disable PC miscompare check\n",
+    QEMU_ARCH_UBICOM32)
 DEF("arc-debug", 0, QEMU_OPTION_arc_debug,
     "-arc-debug      enable archrefcompare debug output.\n",
     QEMU_ARCH_UBICOM32)

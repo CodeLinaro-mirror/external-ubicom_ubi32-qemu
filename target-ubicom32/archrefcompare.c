@@ -217,7 +217,6 @@ int OCM_check_flag = 1;
 int insn_check_flag = 1;
 int TLB_value_check_flag = 1;
 int flash_write_check_flag = 1;
-int pc_miscompare_check_flag = 1;
 uint32_t init_pc;
 #endif
 
@@ -3212,7 +3211,8 @@ int archrefcompare_get_next_instruction(int *thread, uint32_t *pc)
 
 		has_pc_update_flag = state_change_find_pc(&cycle, thread, pc);
 
-		if (has_pc_update_flag && decode_dest_register(*thread, opcode, &dest_thread, &dest_reg)
+		if (archrefcompare_pc_miscompare_check_flag 
+		    && has_pc_update_flag && decode_dest_register(*thread, opcode, &dest_thread, &dest_reg)
 		    && (*thread == dest_thread) && (dest_reg == REGISTER_PC)) {
 			printf("ERROR: This test manually modifies the PC of the current thread (MOVE.4 PC,x) which is not architecturally defined.\n");
 			archrefcompare_abort();
@@ -3222,7 +3222,7 @@ int archrefcompare_get_next_instruction(int *thread, uint32_t *pc)
 
 			ref_pc = get_register_value(threads[*thread], REGISTER_PC);
 
-			if (ref_pc != *pc) {
+			if (archrefcompare_pc_miscompare_check_flag && ref_pc != *pc) {
 				printf("WARNING: Trace file PC (0x%08x) does not match reference model PC (0x%08x)\n", *pc, ref_pc);
 				printf("         If instruction was skipped, the instruction may have caused a trap while traps are not enabled.\n");
 				archrefcompare_abort();

@@ -4,6 +4,7 @@ void archrefcompare_init(int debug);
 
 extern int archrefcompare;
 extern int archrefcompare_debug;
+extern int archrefcompare_pc_miscompare_check_flag;
 
 #ifdef IN_ARCHREFCOMPARE
 
