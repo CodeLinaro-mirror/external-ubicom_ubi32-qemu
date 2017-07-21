@@ -1044,23 +1044,6 @@ void do_smbios_option(const char *optarg)
 #endif
 }
 
-int do_parse_mapfile(QemuOptsList *opts_list, const char *optarg)
-{
-#ifdef TARGET_UBICOM32
-  QemuOpts *opts;
-
-  opts = qemu_opts_parse(opts_list, optarg, 0);
-  if (!opts)
-    return -1;
-
-  if (qemu_opt_foreach(opts, ubicom32_parse_mapfile_option, NULL, 1))
-    exit (1);
-  
-#endif
-  return 0;
-}
-
-
 void cpudef_init(void)
 {
 #if defined(cpudef_setup)

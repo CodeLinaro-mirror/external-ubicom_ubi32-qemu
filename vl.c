@@ -3286,11 +3286,6 @@ int vl_main(int ignore_sigint, int no_sdl, int no_gui_timer,
                     exit(0);
                 }
                 break;
-            case QEMU_OPTION_mapfile:
-                if (do_parse_mapfile(qemu_find_opts("mapfile"), optarg) == -1) {
-                    exit(1);
-                }
-                break;
 	    case QEMU_OPTION_debug:
 		qemu_debug = strtoul (optarg, NULL, 0);
 		break;

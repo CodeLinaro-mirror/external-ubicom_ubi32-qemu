@@ -2820,9 +2820,6 @@ STEXI
 Enable FIPS 140-2 compliance mode.
 ETEXI
 
-DEF("mapfile", HAS_ARG, QEMU_OPTION_mapfile,
-    "-mapfile <path>  specify memory map\n",
-    QEMU_ARCH_UBICOM32)
 STEXI
 @item -debug
 @findex -debug
