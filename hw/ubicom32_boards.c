@@ -316,6 +316,10 @@ static int ubicom32_set_mapfile (QemuOpts *opts, void *opaque)
 							    ubicom32_board_config.mapped_size);
     ubicom32_board_config.reset_vector = qemu_opt_get_number (opts, "reset_vector",
 							      ubicom32_board_config.reset_vector);
+    ubicom32_board_config.num_dranges = qemu_opt_get_number (opts, "num_dranges",
+							      ubicom32_board_config.num_dranges);
+    ubicom32_board_config.num_iranges = qemu_opt_get_number (opts, "num_iranges",
+							      ubicom32_board_config.num_iranges);
     ubicom32_board_config.ddr_check_base = qemu_opt_get_number (opts, "ddr_check_base",
 							      ubicom32_board_config.ddr_check_base);
     ubicom32_board_config.ddr_check_size = qemu_opt_get_number (opts, "ddr_check_size",
