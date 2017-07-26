@@ -242,7 +242,6 @@ int boot_splash_filedata_size;
 uint8_t qemu_extra_params_fw[2];
 int qemu_rc = 0;
 unsigned int qemu_debug = 0;
-const char *verilog_name;
 
 typedef struct FWBootEntry FWBootEntry;
 
@@ -2353,6 +2352,7 @@ int vl_main(int ignore_sigint, int no_sdl, int no_gui_timer,
     const char *icount_option = NULL;
     const char *initrd_filename;
     const char *kernel_filename, *kernel_cmdline;
+    const char *verilog_filename;
     char boot_devices[33] = "cad"; /* default to HD->floppy->CD-ROM */
     DisplayState *ds;
     DisplayChangeListener *dcl;
@@ -3290,7 +3290,7 @@ int vl_main(int ignore_sigint, int no_sdl, int no_gui_timer,
 		qemu_debug = strtoul (optarg, NULL, 0);
 		break;
             case QEMU_OPTION_verilog:
-                verilog_name = optarg;
+                qemu_opts_set(qemu_find_opts("machine"), 0, "verilog", optarg);
                 break;
 #if defined(CONFIG_ARCHREFCOMPARE)
 	    case QEMU_OPTION_archrefcompare:
@@ -3479,6 +3479,11 @@ int vl_main(int ignore_sigint, int no_sdl, int no_gui_timer,
         kernel_filename = qemu_opt_get(machine_opts, "kernel");
         initrd_filename = qemu_opt_get(machine_opts, "initrd");
         kernel_cmdline = qemu_opt_get(machine_opts, "append");
+        verilog_filename = qemu_opt_get(machine_opts, "verilog");
+	if (kernel_filename && verilog_filename) {
+            fprintf(stderr, "WARNING: -verilog ignored\n");
+            qemu_opts_set(qemu_find_opts("machine"), 0, "verilog", NULL);
+	}
     } else {
         kernel_filename = initrd_filename = kernel_cmdline = NULL;
     }

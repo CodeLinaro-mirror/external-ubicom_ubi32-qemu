@@ -35,6 +35,7 @@
 #include "memory.h"
 #include "exec-memory.h"
 #include "ubicom32_ocp.h"
+#include "qemu-config.h"
 
 static struct _loaderparams {
     int ram_size;
@@ -382,6 +383,8 @@ void ubicom32_board_common_init (ram_addr_t ram_size,
     MemoryRegion *ocm_ram = g_new(MemoryRegion, 1);
     uint32_t i;
     int bios_size;
+    QemuOpts *machine_opts;
+    const char *verilog_filename;
 
     /* Read board configuration file. */
     ubicom32_init_config ();
@@ -434,13 +437,6 @@ void ubicom32_board_common_init (ram_addr_t ram_size,
     }
     
     /*
-     * Load a verilog image it the user has provided it.
-     */
-    if (verilog_name) {
-	load_verilog(verilog_name);
-    }
-
-    /*
      * Load kernel if there is one.
      */
     if (kernel_filename) {
@@ -449,6 +445,15 @@ void ubicom32_board_common_init (ram_addr_t ram_size,
 	loaderparams.kernel_cmdline = kernel_cmdline;
 	//loaderparams.initrd_filename = initrd_filename;
 	load_kernel(env);
+    }
+
+    /*
+     * Load a verilog image it the user has provided it.
+     */
+    machine_opts = qemu_opts_find(qemu_find_opts("machine"), 0);
+    verilog_filename = qemu_opt_get(machine_opts, "verilog");
+    if (verilog_filename) {
+	load_verilog(verilog_filename);
     }
 }
 

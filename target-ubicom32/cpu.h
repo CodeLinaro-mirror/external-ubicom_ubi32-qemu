@@ -288,7 +288,6 @@ int ubicom32_validate_instruction (CPUUBICOM32State *env, unsigned int opcode);
 
 extern CPUUBICOM32State *threads[NUM_CONTEXTS];
 extern struct ubicom32_valid_insn_t ubicom32_valid_insn[];
-extern const char *verilog_name;
 
 #ifdef CONFIG_USER_ONLY
 /* Linux uses 8k pages.  */
