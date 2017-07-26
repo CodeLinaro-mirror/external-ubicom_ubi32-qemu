@@ -2426,6 +2426,8 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 		gen_helper_btst_clr_set(cpu_env, tcg_const_i32(5), tcg_const_i32(dc->opcode));
 		break;
 	      case 0x10:		/* TBREST */
+		/* TBSET restores flag from source3[0]. */
+		tcg_gen_andi_i32(src2_data, ubicom32_regs.thread_regs[0x2b], 0x01);
 		gen_helper_btst_clr_set(cpu_env, tcg_const_i32(6), tcg_const_i32(dc->opcode));
 		break;
 	      case 0x13:		/* TBSET */
@@ -2435,15 +2437,6 @@ static void decode_insn_mop0 (CPUUBICOM32State *env, DisasContext *dc)
 		gen_helper_btst_clr_set(cpu_env, tcg_const_i32(3), tcg_const_i32(dc->opcode));
 		break;
 	    }
-
-            if (opcode_extension == 0x10)
-	      {
-		/*
-		 * TBSET restores flag from source3[0]
-		 */
-
-		tcg_gen_andi_i32(src2_data, ubicom32_regs.thread_regs[0x2b], 0x01);
-	      }
 
 
 	    /*
