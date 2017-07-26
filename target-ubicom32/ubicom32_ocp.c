@@ -1350,12 +1350,7 @@ void pic_info(Monitor *mon)
 
 void ubicom32_raise_interrupt(uint32_t int_num)
 {
-#if 0
-/* FIXME */
     qemu_irq_raise(ubicom32_ocp_info.ubi_irq[int_num]);
-#else
-assert(0);
-#endif
 }
 
 void ubicom32_lower_interrupt(uint32_t int_num)
