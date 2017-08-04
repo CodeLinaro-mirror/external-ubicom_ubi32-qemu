@@ -3066,7 +3066,7 @@ void HELPER(iprivilege_check)(CPUUBICOM32State *env)
     if (env->thread_regs[0x2d] & (1 << CSR_PRIV_BIT)) {
 	env->thread_regs[0x34] = env->current_pc;
 	generate_trap(env, env->cpu_index, TRAP_CAUSE_PRIVILEGE);
-	cpu_loop_exit(env);
+	raise_exception (EXCP_INTERRUPT);
     }
     return;
 }
