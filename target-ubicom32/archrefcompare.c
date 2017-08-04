@@ -468,7 +468,7 @@ void EOT_DRAM_Check(void)
 		EOT_DDR_check_bytes_num = 64 < 20;
 	}
 
-	EOT_DDR_check_bytes_end = EOT_DDR_check_bytes_start + EOT_DDR_check_bytes_num;
+	EOT_DDR_check_bytes_end = EOT_DDR_check_bytes_start + EOT_DDR_check_bytes_num - 1;
 
 	printf("EOT DRAM check: checking %u megabytes from 0x%x to 0x%x\n", EOT_DDR_check_bytes_num >> 20,
 	       EOT_DDR_check_bytes_start, EOT_DDR_check_bytes_end);
@@ -522,6 +522,10 @@ void EOT_DRAM_Check(void)
 						printf("ERROR: Address range %x to %x in ddr.dump overlaps previous address range!\n", range_start >> 1, range_end >> 1);
 						archrefcompare_abort();
 					}
+				} else {
+					range_start = range_end = 0xffffffff;
+					if (i < EOT_DDR_check_bytes_end) 
+						printf("WARNING: Check specification larger than data file.\n");
 				}
 
 			/* If the current address range is invalid, then keep retrying until we get a valid one. */
@@ -530,6 +534,8 @@ void EOT_DRAM_Check(void)
 		}
 
 		/* The current address is equal to the start address of the range, so set the expected value to the value in the address range. */
+
+		if (range_start == 0xffffffff) break;
 
 		if (i == range_start)
 			Data_Value_Convert(dfDataS, &data);
@@ -554,6 +560,10 @@ void EOT_DRAM_Check(void)
 			read_next_range_flag = 1;
 		}
 	}
+
+	do {
+		fgets(dfLine, 255, dumpFile);
+	} while (!feof(dumpFile) && (*dfLine == '#'));
 
 	if (!feof(dumpFile)) {
 		printf("WARNING: DRAM verification incomplete\n");
