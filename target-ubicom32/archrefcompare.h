@@ -1,6 +1,7 @@
 int archrefcompare_get_next_instruction(int *thread, uint32_t *pc);
 int archrefcompare_verify_changes(void);
 void archrefcompare_init(int debug);
+void ubicom32_archrefcompare_init(int debug);
 
 extern int archrefcompare;
 extern int archrefcompare_debug;
