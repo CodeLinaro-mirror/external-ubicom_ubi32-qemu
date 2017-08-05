@@ -444,14 +444,14 @@ void Data_Value_Convert(char *string, DATA_VALUE *data)
 void EOT_DRAM_Check(void)
 {
 	char dfDataS[5], dfLine[256];
-	int read_next_range_flag;
-	unsigned int i, range_start, range_end;
+	unsigned int range_start, range_end;
 	uint16_t qemu_value;
 	unsigned int EOT_DDR_check_bytes_start = ubicom32_board_config.ddr_check_base;
 	unsigned int EOT_DDR_check_bytes_num = ubicom32_board_config.ddr_check_size;
 	unsigned int EOT_DDR_check_bytes_end;
 	FILE *dumpFile;
 	DATA_VALUE data;
+	unsigned int addr;
 
 	if (EOT_DDR_check_bytes_num == 0) {
 		printf("EOT DRAM check disabled\n");
@@ -473,101 +473,56 @@ void EOT_DRAM_Check(void)
 	printf("EOT DRAM check: checking %u megabytes from 0x%x to 0x%x\n", EOT_DDR_check_bytes_num >> 20,
 	       EOT_DDR_check_bytes_start, EOT_DDR_check_bytes_end);
 
-	range_start = range_end = 0xffffffff;
+	while (fgets (dfLine, 255, dumpFile)) {
+		if (*dfLine == '#') 
+			continue;
 
-	/* Force the code to read the first address range from the file. */
+		sscanf(dfLine, "%x:%x/%2s;", &range_start, &range_end, dfDataS);
 
-	read_next_range_flag = 1;
+		if (range_start > range_end) {
+			printf("WARNING: Ignored reversed address range 0x%x to 0x%x in ddr.dump\n", range_start, range_end);
+			continue;
+		}
 
-	/* Set the expected data value to be UNINITIALIZED_VALUE in case the file contains no valid address ranges. */
+		/* ddr.dump values are offsets from ddr_base.  */
+		range_start += ubicom32_board_config.ddr_base;
+		range_end += ubicom32_board_config.ddr_base;
 
-	data.value = 0;
-	data.mask = 0xff;
+		if (range_start < EOT_DDR_check_bytes_start) {
+			static int warn_range_start = 0;
+			if (!warn_range_start)
+				printf ("WARNING: DDR data before Check Start not verified.\n");
+			warn_range_start = 1;
+			range_start = EOT_DDR_check_bytes_start;
+		}
 
-	/* Step through the DDR RAM as 8-bit values, because the ddr.dump contains 8-bit values */
+		if (range_start > EOT_DDR_check_bytes_end || range_end > EOT_DDR_check_bytes_end) {
+			static int warn_range_end = 0;
+			if (!warn_range_end)
+				printf ("WARNING: DDR data after Check End not verified.\n");
+			warn_range_end = 1;
+			range_end = EOT_DDR_check_bytes_end;
+		}
 
-	for (i=EOT_DDR_check_bytes_start; i<EOT_DDR_check_bytes_end; i+=1) {
+		Data_Value_Convert(dfDataS, &data);
 
-		if (read_next_range_flag) {
+		if (data.mask != 0) {
+			for (addr = range_start; addr <= range_end; addr++) {
+			cpu_physical_memory_read(addr, (uint8_t *)&qemu_value, 1);
 
-			read_next_range_flag = 0;
+			if ((qemu_value & data.mask) != data.value) {
+				printf("ERROR: Data miscompare at address: 0x%08x, RTL value: 0x%02x, "
+				        "QEMU value: 0x%02x with mask %02x\n", addr, data.value, qemu_value, data.mask);
 
-			do {
-				/* Keep reading lines from the file while they are comments and it's not the end-of-file */
-
-				do {
-					fgets(dfLine, 255, dumpFile);
-				} while (!feof(dumpFile) && (*dfLine == '#'));
-
-				if (!feof(dumpFile)) {
-
-					sscanf(dfLine, "%x:%x/%2s;", &range_start, &range_end, dfDataS);
-					/* ddr.dump values are offsets from ddr_base.  */
-					range_start += ubicom32_board_config.ddr_base;
-					range_end += ubicom32_board_config.ddr_base;
-
-					if (range_start > range_end) {
-						printf("WARNING: Ignored reversed address range 0x%x to 0x%x in ddr.dump\n", range_start, range_end);
-						range_end = range_start;
-						continue;
-					}
-
-
-					if (range_start < EOT_DDR_check_bytes_start) {
-						printf ("Skipping DDR check from 0x%x to 0x%0x.\n", range_start, EOT_DDR_check_bytes_start);
-						range_start = EOT_DDR_check_bytes_start;
-					}
-
-					if (i > range_start) {
-						printf("ERROR: Address range %x to %x in ddr.dump overlaps previous address range!\n", range_start >> 1, range_end >> 1);
-						archrefcompare_abort();
-					}
-				} else {
-					range_start = range_end = 0xffffffff;
-					if (i < EOT_DDR_check_bytes_end) 
-						printf("WARNING: Check specification larger than data file.\n");
+				archrefcompare_abort();
 				}
-
-			/* If the current address range is invalid, then keep retrying until we get a valid one. */
-
-			} while (range_start > range_end);
-		}
-
-		/* The current address is equal to the start address of the range, so set the expected value to the value in the address range. */
-
-		if (range_start == 0xffffffff) break;
-
-		if (i == range_start)
-			Data_Value_Convert(dfDataS, &data);
-
-		cpu_physical_memory_read(i, (uint8_t *)&qemu_value, 1);
-
-		/* qemu_value = htons(qemu_value); */
-
-		if ((qemu_value & data.mask) != data.value) {
-			printf("ERROR: Data miscompare at address: 0x%08x, RTL value: 0x%02x, QEMU value: 0x%02x with mask %02x\n",
-				i, data.value, qemu_value, data.mask);
-
-			archrefcompare_abort();
-		}
-
-		/* The current address is equal to the end address of the range, so set the expected value to the uninitialized value
-		   in case the next address range is not contiguous to this address range and/or this is the last address range. */
-
-		if (i == range_end) {
-			data.value = 0;
-			data.mask = 0xff;
-			read_next_range_flag = 1;
+			}
 		}
 	}
 
-	do {
-		fgets(dfLine, 255, dumpFile);
-	} while (!feof(dumpFile) && (*dfLine == '#'));
+	if (range_end < EOT_DDR_check_bytes_end)
+		printf ("WARNING: Data between 0x%x and Check End not verified.\n", range_end);
 
-	if (!feof(dumpFile)) {
-		printf("WARNING: DRAM verification incomplete\n");
-	}
 	fclose(dumpFile);
 
 	printf("EOT DRAM check finished\n");
