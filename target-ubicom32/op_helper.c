@@ -598,7 +598,7 @@ uint32_t ip8k_data_range_check(CPUUBICOM32State *env, uint32_t address)
     /* If traps are disabled for this thread, then the range registers are not active,
        and all memory is accessible. */
 
-    if (!(env->global_regs[GLOBAL_REG(REGISTER_MT_TRAP_EN)] & (1 << env->thread_number)))
+    if (!(env->global_regs[GLOBAL_REG(REGISTER_MT_TRAP_EN)] & (1 << env->cpu_index)))
 	return 1;
 
     
@@ -3109,7 +3109,7 @@ void HELPER(direct_register_privilege_check)(CPUUBICOM32State *env, uint32_t reg
 
 	/* Write to a global register is allowed (even in user mode) if traps are disabled. */
 
-	if (!(env->global_regs[GLOBAL_REG(REGISTER_MT_TRAP_EN)] & (1 << env->thread_number)))
+	if (!(env->global_regs[GLOBAL_REG(REGISTER_MT_TRAP_EN)] & (1 << env->cpu_index)))
 		return;
 
     if (reg_index < 0x10) {
