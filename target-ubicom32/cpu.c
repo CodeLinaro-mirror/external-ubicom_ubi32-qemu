@@ -23,6 +23,7 @@
 #include "qemu-common.h"
 #include "qemu-config.h"
 #include "qemu-debug.h"
+#include "hw/hw.h"
 
 /* FIXME: Should be dynamic - see ubicom32_board_t:num_threads.  */
 CPUUBICOM32State *threads[NUM_CONTEXTS];
@@ -241,12 +242,27 @@ static void ubicom32_cpu_register_types(void)
     }
 }
 
-UBICOM32CPU *cpu_ubicom32_init(const char *cpu_name)
+static void main_cpu_reset(void *opaque)
+{
+/* FIXME -- anything else needed to reset cpu? */
+    UBICOM32CPU *cpu = opaque;
+    cpu_reset(CPU(cpu));
+}
+
+static void secondary_cpu_reset(void *opaque)
+{
+    UBICOM32CPU *cpu = (UBICOM32CPU *) opaque;
+    CPUUBICOM32State *env = &cpu->env;
+
+    main_cpu_reset(opaque);
+    env->stopped = 1;
+    env->halted = 1;
+}
+
+static UBICOM32CPU *cpu_ubicom32_init_one (const char *cpu_name)
 {
     UBICOM32CPU *cpu;
     static int tcg_inited = 0;
-
-    ubicom32_init_config ();
 
     if (!object_class_by_name(cpu_name)) {
         return NULL;
@@ -280,6 +296,33 @@ UBICOM32CPU *cpu_ubicom32_init(const char *cpu_name)
     }
 
     threads[cpu->env.cpu_index] = &cpu->env;
+
+    return cpu;
+}
+
+UBICOM32CPU *cpu_ubicom32_init (const char *cpu_name)
+{
+    int thread_no;
+    UBICOM32CPU *cpu = NULL;
+    const struct ubicom32_board_t *def = &ubicom32_board_config;
+
+    /* Read board configuration file. */
+    ubicom32_read_board_config ();
+
+    for (thread_no=0; thread_no < def->num_threads; thread_no++) {
+	cpu = cpu_ubicom32_init_one (def->cpu_name);
+
+	if (!cpu) {
+	    fprintf(stderr, "qemu: Unable to find Ubicom32 CPU %s definition\n", def->cpu_name);
+	    exit(1);
+	}
+
+	if (thread_no == 0) {
+	    qemu_register_reset(main_cpu_reset, cpu);
+	} else {
+	    qemu_register_reset(secondary_cpu_reset, cpu);
+	}
+    }
 
     return cpu;
 }

@@ -236,22 +236,6 @@ static void load_kernel (CPUUBICOM32State *env)
      * Ubicom32 will not have a initrd for the time being.
      */
 }
-static void main_cpu_reset(void *opaque)
-{
-/* FIXME -- anything else needed to reset cpu? */
-    UBICOM32CPU *cpu = opaque;
-    cpu_reset(CPU(cpu));
-}
-
-static void secondary_cpu_reset(void *opaque)
-{
-    UBICOM32CPU *cpu = (UBICOM32CPU *) opaque;
-    CPUUBICOM32State *env = &cpu->env;
-
-    main_cpu_reset(opaque);
-    env->stopped = 1;
-    env->halted = 1;
-}
 
 static int ubicom32_set_mapfile (QemuOpts *opts, void *opaque)
 {
@@ -339,7 +323,7 @@ static uint32_t *find_valid_insn (const char *cpu_name)
     return NULL;
 }
 
-void ubicom32_init_config (void)
+void ubicom32_read_board_config (void)
 {
     static int ubicom32_config_initialized = 0;
 
@@ -373,9 +357,12 @@ void ubicom32_board_common_init (ram_addr_t ram_size,
 				 const char *kernel_filename, const char *kernel_cmdline,
 			   	 const char *initrd_filename)
 {
-    UBICOM32CPU *cpu = NULL;
     CPUUBICOM32State *env = NULL;
     const struct ubicom32_board_t *def = &ubicom32_board_config;
+
+    /* Initialize CPUs.  */
+    env = cpu_init("ubicom32");
+
 /* FIXME - multiple memory regions? */
     MemoryRegion *address_space_mem = get_system_memory();
     MemoryRegion *ddr_ram = g_new(MemoryRegion, 1);
@@ -385,30 +372,6 @@ void ubicom32_board_common_init (ram_addr_t ram_size,
     int bios_size;
     QemuOpts *machine_opts;
     const char *verilog_filename;
-
-    /* Read board configuration file. */
-    ubicom32_init_config ();
- 
-    for (i=0; i < def->num_threads; i++) {
-	cpu = cpu_ubicom32_init(def->cpu_name);
-
-	if (!cpu) {
-	    fprintf(stderr, "qemu: Unable to find Ubicom32 CPU %s definition\n", def->cpu_name);
-	    exit(1);
-	}
-
-	env = &cpu->env;
-	
-	env->thread_number = i;
-	threads[i] = env;
-	
-	if (i == 0) {
-	    qemu_register_reset(main_cpu_reset, cpu);
-	} else {
-	    qemu_register_reset(secondary_cpu_reset, cpu);
-	    env->stopped = 1;
-	}
-    }
 
     memory_region_init_ram(ddr_ram, "ubicom32.ddr_ram", def->ddr_size);
     vmstate_register_ram_global(ddr_ram);
@@ -423,10 +386,10 @@ void ubicom32_board_common_init (ram_addr_t ram_size,
     memory_region_add_subregion(address_space_mem, def->ocm_base, ocm_ram);
 
     /*
-     * Get the off chip peripherals allocated and initialized.
+     * Allocate and initialize on chip peripherals.
      */
     
-    ubicom32_ocp_init(address_space_mem, env, def);
+    ubicom32_ocp_init(address_space_mem, threads[0], def);
     
     /* load the BIOS image. */
     if (bios_name) {

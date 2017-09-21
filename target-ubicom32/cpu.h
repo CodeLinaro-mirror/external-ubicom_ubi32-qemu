@@ -267,7 +267,7 @@ void create_fault(uint32_t tnum, uint32_t vpn, uint32_t asid, uint32_t type,
 		  uint32_t slot, uint32_t dtlb);
 const struct ubicom32_board_t *ubicom32_find_board_by_name(const char *name);
 void ubicom32_cpu_reset_global (void);
-extern void ubicom32_init_config (void);
+extern void ubicom32_read_board_config (void);
 void Ubicom32_dump_env (CPUArchState *s);
 static inline uint32_t ubicom32_range_check(uint32_t low, uint32_t size, uint32_t address) 
 {
