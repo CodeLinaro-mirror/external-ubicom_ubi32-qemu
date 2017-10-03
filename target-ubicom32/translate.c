@@ -3085,13 +3085,11 @@ static void decode_insn_mop1e(CPUUBICOM32State *env, DisasContext *dc)
 
 			offset |= (dc->opcode >> 11) & (0x7 << 13);
 
-			if ((env->def->chip_id == UBICOM32_AKRONITE_CHIP_ID) && (offset != 0)) {
+			if (env->def->chip_id == UBICOM32_AKRONITE_CHIP_ID) {
 			  /*
-			   * This an illegal instruction. Generate the illegal instruction trap.
+			   * For ubicom32v6, offset value is ignored.
 			   */
-			  generate_trap(env, 1 << dc->env->cpu_index, 1 << TRAP_CAUSE_ILLEGAL_INST);
-			  dc->is_jmp = DISAS_UPDATE;
-			  return;
+			  offset = 0;
 			}
 
 			/* Convert to 18 bit word address.  */
