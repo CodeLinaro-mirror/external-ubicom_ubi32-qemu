@@ -830,6 +830,7 @@ static int insn_operand_size(uint32_t opcode)
 		case 0x1a:	/* JMP<cc> */
 		case 0x1b:	/* CALL */
 		case 0x1e:	/* CALLI, LEAI  */
+		case 0x1f:	/* HLT */
 
 			return 0;
 
@@ -966,6 +967,10 @@ static INSN_FORMAT insn_identify_format(uint32_t opcode)
 			}
 
 			break;
+
+		case 0x1f:
+
+			return INSN_FORMAT_9;
 
 		case 0x06:	/* MULS, MULU, MACS, MACU, MACUS */
 				/* MULF, MACF, MSUF */

@@ -333,7 +333,7 @@ static uint32 ubicom32v6_valid_insn[32] = {
    /* mop 10 */  0x00000001, /* mop 11 */  0x00000001, /* mop 12 */  0x00000001, /* mop 13 */  0x00000001,
    /* mop 14 */  0x00000000, /* mop 15 */  0x00000000, /* mop 16 */  0x00000000, /* mop 17 */  0x00000000,
    /* mop 18 */  0x00000001, /* mop 19 */  0x00000001, /* mop 1a */  0x00000001, /* mop 1b */  0x00000001,
-   /* mop 1c */  0x00000001, /* mop 1d */  0x00000001, /* mop 1e */  0x00000007, /* mop 1f */  0x00000000,
+   /* mop 1c */  0x00000001, /* mop 1d */  0x00000001, /* mop 1e */  0x00000007, /* mop 1f */  0x00000001,
   };
 
 static uint32 ubicom32v61_valid_insn[32] = {
@@ -344,7 +344,7 @@ static uint32 ubicom32v61_valid_insn[32] = {
    /* mop 10 */  0x00000001, /* mop 11 */  0x00000001, /* mop 12 */  0x00000001, /* mop 13 */  0x00000001,
    /* mop 14 */  0x00000000, /* mop 15 */  0x00000000, /* mop 16 */  0x00000000, /* mop 17 */  0x00000000,
    /* mop 18 */  0x00000001, /* mop 19 */  0x00000001, /* mop 1a */  0x00000001, /* mop 1b */  0x00000001,
-   /* mop 1c */  0x00000001, /* mop 1d */  0x00000001, /* mop 1e */  0x00000007, /* mop 1f */  0x00000000,
+   /* mop 1c */  0x00000001, /* mop 1d */  0x00000001, /* mop 1e */  0x00000007, /* mop 1f */  0x00000001,
   };
 
 struct ubicom32_valid_insn_t ubicom32_valid_insn[] = {
@@ -3152,6 +3152,24 @@ static void decode_insn_mop1e(CPUUBICOM32State *env, DisasContext *dc)
 	}
 }
 
+static void decode_insn_mop1f(CPUUBICOM32State *env, DisasContext *dc)
+{
+	int32_t offset, return_address;
+	uint32_t dest_areg_index, indirect_areg_index, src_areg_index;
+
+	switch ((dc->opcode >> 11) & 0x1f) {
+		case 0:			/* HLT - dummy instruction to terminate QEMU.  */
+			offset = dc->opcode & 0x1f; /* Extract 0-4 bits of the offset. */
+
+			gen_helper_hlt (cpu_env, tcg_const_i32(offset));
+			/*
+			 * Exit this block.
+			 */
+			 dc->is_jmp = DISAS_JUMP;
+			break;
+	}
+}
+
 uint32_t num_insns_decoded;
 
 static void decode_insn (CPUUBICOM32State *env, DisasContext *dc)
@@ -3673,6 +3691,10 @@ static void decode_insn (CPUUBICOM32State *env, DisasContext *dc)
 	}
     case 0x1e:
 	decode_insn_mop1e(env, dc);
+	break;
+
+    case 0x1f:
+	decode_insn_mop1f(env, dc);
 	break;
 
     case 0x16:	/* PXADDS */

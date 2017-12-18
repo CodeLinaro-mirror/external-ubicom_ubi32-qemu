@@ -3150,6 +3150,14 @@ void HELPER(debug3)(CPUUBICOM32State *env, uint32_t opsize)
     printf("At debug3\n");
 }
 
+void HELPER(hlt)(CPUUBICOM32State *env, uint32_t exitcode)
+{
+    // Replace with graceful exit.
+    if (qemu_debug & DEBUG_CPU_EXEC)
+      printf("HLT %d @ 0x%8.8x\n", exitcode, env->current_pc);
+    exit (exitcode);
+}
+
 /*
  * This is called for i_fetch cases only
  */
