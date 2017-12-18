@@ -462,8 +462,8 @@ static int cpu_can_run(CPUArchState *env)
 {
 #ifdef TARGET_UBICOM32
     if (qemu_debug & DEBUG_CPU_EXEC)
-       printf("cpu_can_run: cpu_index = %d, pc = 0x%8.8x, current_pc = 0x%8.8x, stop = %d, stopped = %d, halted = %d\n",
-	      env->cpu_index, env->pc, env->current_pc, env->stop, env->stopped, env->halted);
+       printf("cpu_can_run: cpu_index = %d, current_pc = 0x%8.8x, stop = %d, stopped = %d, halted = %d\n",
+	      env->cpu_index, env->current_pc, env->stop, env->stopped, env->halted);
 #endif
     if (env->stop) {
         return 0;

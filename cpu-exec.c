@@ -69,7 +69,8 @@ static void cpu_exec_nocache(CPUArchState *env, int max_cycles,
                      max_cycles);
     env->current_tb = tb;
     /* execute the generated code */
-    if (qemu_debug & DEBUG_CPU_EXEC) printf("cpu_exec_nocache: execute @ %8.8x\n", tb->pc);
+    if (qemu_debug & DEBUG_CPU_EXEC) printf("cpu_exec_nocache: CPU #%d execute @ %8.8x\n",
+	env->cpu_index, tb->pc);
     next_tb = tcg_qemu_tb_exec(env, tb->tc_ptr);
     env->current_tb = NULL;
 
@@ -205,10 +206,10 @@ int cpu_exec(CPUArchState *env)
 #define TNUM (0x75 - 0x40)
     /* Set TNUM - thread number register.  */
     env->global_regs[TNUM] = env->cpu_index;
-    if (qemu_debug & DEBUG_CPU_EXEC) 
-      printf ("cpu_exec: thread_number = %d, cpu_index = %d, pc = 0x%8.8x, current_pc = 0x%8.8x\n",  
-	      env->thread_number, env->cpu_index, env->pc, env->current_pc);
 #endif
+    if (qemu_debug & DEBUG_CPU_EXEC)
+      printf ("cpu_exec: cpu_index = %d, current_pc = 0x%8.8x\n",
+	      env->cpu_index, env->current_pc);
 
     if (unlikely(exit_request)) {
         env->exit_request = 1;
@@ -248,6 +249,8 @@ int cpu_exec(CPUArchState *env)
     /* prepare setjmp context for exception handling */
     for(;;) {
         if (setjmp(env->jmp_env) == 0) {
+	    if (qemu_debug & DEBUG_CPU_EXEC) printf("cpu_exec: CPU #%d execute @ %8.8x\n",
+		env->cpu_index, env->current_pc);
             /* if an exception is pending, we execute it here */
             if (env->exception_index >= 0) {
                 if (env->exception_index >= EXCP_INTERRUPT) {
@@ -616,8 +619,11 @@ int cpu_exec(CPUArchState *env)
                 if (likely(!env->exit_request)) {
                     tc_ptr = tb->tc_ptr;
                     /* execute the generated code */
-		    if (qemu_debug & DEBUG_CPU_EXEC) printf("cpu_exec: execute @ %8.8x\n", tb->pc);
+		    if (qemu_debug & DEBUG_CPU_EXEC) printf("cpu_exec start blk: CPU #%d execute @ %8.8x\n",
+			env->cpu_index, tb->pc);
                     next_tb = tcg_qemu_tb_exec(env, tc_ptr);
+		    if (qemu_debug & DEBUG_CPU_EXEC) printf("cpu_exec end blk: CPU #%d execute @ %8.8x\n",
+			env->cpu_index, env->current_pc);
                     if ((next_tb & 3) == 2) {
                         /* Instruction counter expired.  */
                         int insns_left;
