@@ -218,6 +218,7 @@ static void bale_out_dbg(CPUUBICOM32State *env)
 void HELPER(dest_direct)(CPUUBICOM32State *env, uint32_t register_index)
 {
     CPUUBICOM32State *dest_env = env;
+
     if (register_index >= 0x40) {
 	uint32_t r_index = register_index - 0x40;
 	uint32_t threads_mask = (1 <<env->def->num_threads) -1;
@@ -266,7 +267,8 @@ void HELPER(dest_direct)(CPUUBICOM32State *env, uint32_t register_index)
 	    break;
 	case 0x50: /* mt_active_clr */
 	    env->global_regs[GLOBAL_REG(0x4e)] &= ~env->dest_data;
-	    bale_out(env);
+	    if (!ubicom32_cpu_has_work (env))
+	      bale_out(env);
 	    break;
 	case 0x52: /* mt_dbg_active_set */
 	    env->global_regs[GLOBAL_REG(0x51)] |= env->dest_data;
@@ -281,7 +283,8 @@ void HELPER(dest_direct)(CPUUBICOM32State *env, uint32_t register_index)
 	    if (((env->global_regs[GLOBAL_REG(0x51)] & threads_mask) == 0) && (env->global_regs[GLOBAL_REG(0x63)] & 0x1)) {
 		bale_out_dbg (env);
 	    } else {
-		bale_out(env);
+	        if (!ubicom32_cpu_has_work (env))
+		  bale_out(env);
 	    }
 	    break;
 	case 0x5a: /* mt_break_set */
@@ -292,7 +295,8 @@ void HELPER(dest_direct)(CPUUBICOM32State *env, uint32_t register_index)
 	    break;
 	case 0x70: /* mt_trap_set */
 	    env->global_regs[GLOBAL_REG(0x6f)] |= env->dest_data;
-	    bale_out(env);
+            if (!ubicom32_cpu_has_work (env))
+	      bale_out(env);
 	    break;
 	case 0x71: /* mt_trap_clr */
 	    env->global_regs[GLOBAL_REG(0x6f)] &= ~env->dest_data;
@@ -300,7 +304,8 @@ void HELPER(dest_direct)(CPUUBICOM32State *env, uint32_t register_index)
 	case 0x53: /* mt_en */
 	    //printf("MT_EX modified by %d old val 0x%03x new val 0x%03x\n", env->cpu_index, env->global_regs[r_index], env->dest_data);
 	    env->global_regs[r_index] = env->dest_data;
-	    bale_out(env);
+            if (!ubicom32_cpu_has_work (env))
+	      bale_out(env);
 	case 0x61: /* sp1 */
 	    {
 		env->global_regs[r_index] = env->dest_data;
@@ -331,6 +336,12 @@ void HELPER(dest_direct)(CPUUBICOM32State *env, uint32_t register_index)
      * Just move the per thread register into src1_data and get out.
      */
     dest_env->thread_regs[register_index] = env->dest_data;
+
+    /* If the PC is modified, update QEMU's copy. */
+    if (register_index == 0x34) {
+	dest_env->current_pc = dest_env->thread_regs[0x34];
+    }
+
 }
 
 /*
@@ -1564,6 +1575,7 @@ void HELPER(suspend)(CPUUBICOM32State *env)
 	 */
 	ubicom32_global_registers[GLOBAL_REG(0x4e)] &= ~mask;
 	//printf("I am falling asleep %d mask 0x%08x gr = 0x%08x\n", env->cpu_index, mask, env->global_regs[0x4e - 0x40]);
+	env->halted = 1;
     }
 }
 
@@ -1643,7 +1655,7 @@ void HELPER(crcgen)(CPUUBICOM32State *env)
     MYC = env->thread_regs[0x29];
     X = (MYC ^ B) & 0xff;
     F = X;
- 
+
     for (i = 0; i < 8; ++i) {
 	F = (F >> 1)^(F & 1 ? P : 0);
     }

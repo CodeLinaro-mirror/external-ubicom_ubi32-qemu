@@ -329,11 +329,19 @@ UBICOM32CPU *cpu_ubicom32_init (const char *cpu_name)
 
 bool ubicom32_cpu_has_work(CPUUBICOM32State *env)
 {
-    int enabled = (ubicom32_global_registers[0x53 - 0x40] << env->cpu_index) == 1;
+    int mt_active = ubicom32_global_registers[0x4e - 0x40];
+    int mt_dbg_active = ubicom32_global_registers[0x51 - 0x40];
+    int mt_en = ubicom32_global_registers[0x53 - 0x40];
+    /* A thread can be dispatched if all flags are one.  */
+    int enabled = mt_active & mt_dbg_active & mt_en;
+
+    enabled &= (1 << env->cpu_index);
+    enabled = (enabled != 0);
     if (qemu_debug & DEBUG_CPU_EXEC)
-        printf ("ubicom32_cpu_has_work: cpu_index = %d, MT_EN = %d\n", env->cpu_index,
-		ubicom32_global_registers[0x53 - 0x40]);
-    return (enabled && !env->halted);
+        printf ("ubicom32_cpu_has_work: cpu_index = %d, enabled = %d\n", env->cpu_index,
+		enabled);
+    env->halted = !enabled;
+    return enabled;
 }
 
 
