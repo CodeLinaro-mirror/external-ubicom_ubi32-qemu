@@ -263,7 +263,7 @@ int64_t qemu_clock_has_timers(QEMUClock *clock)
 int64_t qemu_clock_expired(QEMUClock *clock)
 {
     return (clock->active_timers &&
-            clock->active_timers->expire_time < qemu_get_clock_ns(clock));
+            clock->active_timers->expire_time <= qemu_get_clock_ns(clock));
 }
 
 int64_t qemu_clock_deadline(QEMUClock *clock)

@@ -20,6 +20,7 @@
 
 
 #include <stdint.h>
+#include "hw/boards.h"
 #include "qemu-timer.h"
 #include "memory.h"
 #include "ubicom32_ocp.h"
@@ -41,17 +42,52 @@ struct ubicom32_io_timer {
 #define SYS_VAL 0x14
 #define SYS_COM 0x18
 
-#define MPT_DIVISOR 16
+#define MPT_CLOCK_DIVISOR 16
 
-void ubicom32_ocp_timer_init (const struct ubicom32_board_t *def)
+static struct QEMUTimer *sysval_timer;
+static int next_syscom;
+static int sys_clock_divisor = 1;
+
+/* Set QEMU timer to next SYS_COM timer value.  */
+static void
+ubicom32_ocp_timer_set (struct ocp_info *ocp)
 {
-    memset(&ubicom32_timer, 0, sizeof(ubicom32_timer));
-    ubicom32_timer.sys_com = calloc (def->num_timers, sizeof (uint32_t));
-    ubicom32_timer.wd_cfg = 0x4D3C2B1A;
+  int i;
+  uint32_t now; 
+  uint32_t next = -1;
+
+  now = qemu_get_clock_ns(vm_clock) / sys_clock_divisor;
+  next_syscom = -1;
+
+  /* Find compare which will trigger next.  */
+  for (i = 0; i < ocp->def->num_timers; i++)
+  {
+	if ((now < ubicom32_timer.sys_com[i]) 
+	    &&  ubicom32_timer.sys_com[i] < next)
+	{
+	  next = ubicom32_timer.sys_com[i];
+	  next_syscom = i;
+	}
+  }
+
+  if (next_syscom != -1)
+  {
+    qemu_mod_timer(sysval_timer, next * sys_clock_divisor);
+  }
+}
+
+static void 
+ubicom32_sysval_timer_cb (void *opaque)
+{
+    struct ocp_info *ocp = opaque;
+
+    qemu_irq_raise(ocp->ubi_irq[32 + next_syscom]);
+    ubicom32_ocp_timer_set(ocp);
 }
 
 
-uint64_t ubicom32_ocp_timer_read (void *opaque, target_phys_addr_t addr, unsigned size)
+uint64_t 
+ubicom32_ocp_timer_read (void *opaque, target_phys_addr_t addr, unsigned size)
 {
     struct ocp_info *ocp = opaque;
     uint64_t val;
@@ -59,7 +95,7 @@ uint64_t ubicom32_ocp_timer_read (void *opaque, target_phys_addr_t addr, unsigne
     switch (addr)
     {
 	case MPT_VAL:
-		val = qemu_get_clock_ns(vm_clock) / MPT_DIVISOR;
+		val = qemu_get_clock_ns(vm_clock) / (MPT_CLOCK_DIVISOR * sys_clock_divisor);
 		break;
 	case RT_COM:
 		val = ubicom32_timer.rt_com;
@@ -74,12 +110,13 @@ uint64_t ubicom32_ocp_timer_read (void *opaque, target_phys_addr_t addr, unsigne
 		val = ubicom32_timer.wd_cfg;
 		break;
 	case SYS_VAL:
-		val = qemu_get_clock_ns(vm_clock);
+		val = qemu_get_clock_ns(vm_clock) / sys_clock_divisor;
 		break;
 	default:
 		if ((addr - SYS_COM)/4 <= ocp->def->num_timers)
 		    val = ubicom32_timer.sys_com[(addr - SYS_COM)/4];
 		else
+		    /* Read from undefined compare register returns zero.  */
 		    val = 0;
     }
     return val;
@@ -129,7 +166,24 @@ void ubicom32_ocp_timer_write (void *opaque, target_phys_addr_t addr,
 		break;
 	default:
 		if ((addr - SYS_COM) < ocp->def->num_timers * 4)
+		{
 		    put_bytes (&ubicom32_timer.sys_com[(addr - SYS_COM)/4], val, addr % 4, size);
-		/* Ignore writes to undefined timers */
+		    ubicom32_ocp_timer_set(ocp);
+		}
+		/* Ignore writes to undefined timer compare registers.  */
     }
+}
+
+void ubicom32_ocp_timer_init (const struct ubicom32_board_t *def)
+{
+    memset(&ubicom32_timer, 0, sizeof(ubicom32_timer));
+    ubicom32_timer.sys_com = calloc (def->num_timers, sizeof (uint32_t));
+    sysval_timer = qemu_new_timer_ns (vm_clock, &ubicom32_sysval_timer_cb, &ubicom32_ocp_info);
+    if (use_icount) 
+    {
+      sys_clock_divisor = 1;
+    } else {
+      sys_clock_divisor = 10000;
+    }
+    ubicom32_timer.wd_cfg = 0x4D3C2B1A;
 }

@@ -683,8 +683,6 @@ static void ubicom32_ocp_qemu_writew (void *opaque, target_phys_addr_t addr,
     word_address = addr & ~0x3;
 
     if ((addr >= ocp->def->pll_offset) && addr < ocp->def->pll_offset + 0x100) {
-	uint64_t now, next;
-
 	addr -= ocp->def->pll_offset;
         word_address = addr & ~0x3;
 	/*
@@ -1155,6 +1153,8 @@ static void cpu_ubicom32_irq_request(void *opaque, int irq, int level)
 		 * Set the mt_active bit.
 		 */
 		ocp->global_regs[0x4e - 0x40] |=  thread_mask;
+		threads[i]->halted = 0;
+		qemu_cpu_kick (threads[i]);
 	    }
 	}
     } else {

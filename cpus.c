@@ -110,6 +110,7 @@ static QEMUTimer *icount_rt_timer;
 static QEMUTimer *icount_vm_timer;
 static QEMUTimer *icount_warp_timer;
 static int64_t vm_clock_warp_start;
+static int qemu_VCPUs_idle;
 int64_t qemu_icount;
 
 typedef struct TimersState {
@@ -249,13 +250,21 @@ static int64_t qemu_icount_round(int64_t count)
 
 static void icount_warp_rt(void *opaque)
 {
-    if (vm_clock_warp_start == -1) {
+    if (vm_clock_warp_start == -1 && !qemu_VCPUs_idle) {
         return;
     }
 
     if (runstate_is_running()) {
         int64_t clock = qemu_get_clock_ns(rtc_clock);
         int64_t warp_delta = clock - vm_clock_warp_start;
+
+	/* If RTC is the VM clock, all VCPUs are idle, and there is a
+           timer pending, then just jump to timer value. */
+	if (vm_clock == rtc_clock && qemu_VCPUs_idle) {
+	    assert (qemu_clock_has_timers(vm_clock));
+	    warp_delta = qemu_clock_deadline(vm_clock);
+	}
+
         if (use_icount == 1) {
             qemu_icount_bias += warp_delta;
         } else {
@@ -343,6 +352,15 @@ void qemu_clock_warp(QEMUClock *clock)
     } else {
         qemu_notify_event();
     }
+}
+
+static void qemu_clock_warp_idle(QEMUClock *clock)
+{
+  qemu_VCPUs_idle = 1;
+
+  qemu_clock_warp(clock);
+
+  qemu_VCPUs_idle = 0;
 }
 
 static const VMStateDescription vmstate_timers = {
@@ -468,7 +486,7 @@ static int cpu_can_run(CPUArchState *env)
     if (env->stop) {
         return 0;
     }
-    if (env->stopped || !runstate_is_running()) {
+    if (env->stopped || env->halted || !runstate_is_running()) {
         return 0;
     }
     return 1;
@@ -719,7 +737,7 @@ static void qemu_tcg_wait_io_event(void)
     while (all_cpu_threads_idle()) {
        /* Start accounting real time to the virtual clock if the CPUs
           are idle.  */
-        qemu_clock_warp(vm_clock);
+        qemu_clock_warp_idle(vm_clock);
         qemu_cond_wait(tcg_halt_cond, &qemu_global_mutex);
     }
 
