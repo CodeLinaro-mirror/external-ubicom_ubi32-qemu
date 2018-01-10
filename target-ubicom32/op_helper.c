@@ -255,6 +255,7 @@ void HELPER(dest_direct)(CPUUBICOM32State *env, uint32_t register_index)
 		    env->global_regs[GLOBAL_REG(0x4e)] |= (1 << i);
 		}
 	    }
+	    ubicom32_update_all_cpu_enable();
 	    break;
 	case 0x49: /* int_clr 0 */
 	case 0x4a: /* int_clr 1 */
@@ -264,17 +265,21 @@ void HELPER(dest_direct)(CPUUBICOM32State *env, uint32_t register_index)
 	    break;
 	case 0x4f: /* mt_active_set */
 	    env->global_regs[GLOBAL_REG(0x4e)] |= env->dest_data;
+	    ubicom32_update_all_cpu_enable();
 	    break;
 	case 0x50: /* mt_active_clr */
 	    env->global_regs[GLOBAL_REG(0x4e)] &= ~env->dest_data;
+	    ubicom32_update_all_cpu_enable();
 	    if (!ubicom32_cpu_has_work (env))
 	      bale_out(env);
 	    break;
 	case 0x52: /* mt_dbg_active_set */
 	    env->global_regs[GLOBAL_REG(0x51)] |= env->dest_data;
+	    ubicom32_update_all_cpu_enable();
 	    break;
 	case 0x5f: /* mt_dbg_active_clr */
 	    env->global_regs[GLOBAL_REG(0x51)] &= ~env->dest_data;
+	    ubicom32_update_all_cpu_enable();
 	    
 	    /*
 	     * If all the threads have been stopped and scratchpad3 is 1 (debuger attached)
@@ -304,6 +309,7 @@ void HELPER(dest_direct)(CPUUBICOM32State *env, uint32_t register_index)
 	case 0x53: /* mt_en */
 	    //printf("MT_EX modified by %d old val 0x%03x new val 0x%03x\n", env->cpu_index, env->global_regs[r_index], env->dest_data);
 	    env->global_regs[r_index] = env->dest_data;
+	    ubicom32_update_all_cpu_enable();
             if (!ubicom32_cpu_has_work (env))
 	      bale_out(env);
 	case 0x61: /* sp1 */

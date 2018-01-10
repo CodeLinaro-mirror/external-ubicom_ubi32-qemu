@@ -248,6 +248,7 @@ typedef enum {
 void ubicom32_tcg_init(void);
 UBICOM32CPU *cpu_ubicom32_init(const char *cpu_name);
 bool ubicom32_cpu_has_work(CPUUBICOM32State *env);
+void ubicom32_update_all_cpu_enable(void);
 int cpu_ubicom32_exec(CPUUBICOM32State *s);
 void cpu_ubicom32_close(CPUUBICOM32State *s);
 void do_interrupt(CPUUBICOM32State *env);

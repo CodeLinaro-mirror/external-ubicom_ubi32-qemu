@@ -344,6 +344,15 @@ bool ubicom32_cpu_has_work(CPUUBICOM32State *env)
     return enabled;
 }
 
+void ubicom32_update_all_cpu_enable(void)
+{
+    CPUUBICOM32State *env;
+
+    for (env = first_cpu; env != NULL; env = env->next_cpu) {
+	ubicom32_cpu_has_work(env);
+    }
+}
+
 
 typedef struct UBICOM32CPUList {
     fprintf_function cpu_fprintf;
