@@ -60,6 +60,7 @@ void pic_info(Monitor *mon);
 MemoryRegion ubicom32_ocp_mem;
 #else
 MemoryRegion ubicom32_ocp_mailbox;
+MemoryRegion ubicom32_ocp_mmu;
 #endif
 
 /*
@@ -808,6 +809,7 @@ static void ubicom32_ocp_qemu_writel (void *opaque, target_phys_addr_t addr,
 	(void) qemu_chr_fe_write(ocp->chr, &output, 1);
 	return;
 #endif
+#if 0
     } else if ((addr >= ocp->def->mmu_offset) && addr < ocp->def->mmu_offset + 0x200) {
 	uint32_t tnum;
 	addr -= ocp->def->mmu_offset;
@@ -964,14 +966,13 @@ static void ubicom32_ocp_qemu_writel (void *opaque, target_phys_addr_t addr,
 	    ocp_mmu[addr] = val;
 	    return;
 	}
+#endif
     }
 }
 
 static void ubicom32_ocp_write (void *opaque, target_phys_addr_t addr,
 			      uint64_t val, unsigned size)
 {
-    struct ocp_info *ocp = opaque;
-
 #if 0
     if ((addr >= ocp->def->timer_offset) && (addr < (ocp->def->timer_offset + 0x100))) {
 	ubicom32_ocp_timer_write (opaque, addr - ocp->def->timer_offset, val, size);
@@ -1000,7 +1001,6 @@ static void ubicom32_ocp_write (void *opaque, target_phys_addr_t addr,
 static uint64_t ubicom32_ocp_read (void *opaque, target_phys_addr_t addr, unsigned size)
 {
     struct ocp_info *ocp = opaque;
-    uint32_t val;
     addr &= 0xfff;
 
     if ((addr >= ocp->def->pll_offset) && addr < ocp->def->pll_offset + 0x100) {
@@ -1039,6 +1039,7 @@ static uint64_t ubicom32_ocp_read (void *opaque, target_phys_addr_t addr, unsign
 	    return mstat;
 	}
 #endif
+#if 0
     } else if ((addr >= ocp->def->mmu_offset) && addr < ocp->def->mmu_offset + 0x200) {
 	/*
 	 * Convert to an index.
@@ -1100,6 +1101,7 @@ static uint64_t ubicom32_ocp_read (void *opaque, target_phys_addr_t addr, unsign
 	}
 
 	return 0;
+#endif
 #if 0
     } else if ((addr >= ocp->def->hash0_offset) && addr < ocp->def->hash0_offset + 0x100) {
 	addr -= ocp->def->hash0_offset;
@@ -1117,10 +1119,234 @@ static uint64_t ubicom32_ocp_read (void *opaque, target_phys_addr_t addr, unsign
     return 0;
 }
 
-static uint64_t ubicom32_ocp_mailbox_read (void *opaque, target_phys_addr_t addr, unsigned size)
+static uint64_t ubicom32_ocp_mmu_read (void *opaque, target_phys_addr_t addr, unsigned size)
+{
+    uint32_t val;
+    addr &= 0xfff;
+
+	/*
+	 * Convert to an index.
+	 */
+	addr >>= 2;
+	val = ocp_mmu[addr];
+
+	if ((/* CONFIG <= addr && */ addr < MISSQW0) || (PTEC_ERR <= addr && addr < 0x80)) {
+	    return val;
+	}
+
+	if (addr == MISSQW0) {
+	    uint32_t tnum = m_t_ix_queue.miss_thread_index[m_t_ix_queue.tail];
+	    if (m_t_ix_queue.tail != m_t_ix_queue.head) {
+		/*
+		 * There is a valid entry. Read the w0 from slot 0
+		 */
+		return m_queue.m_q_entries[tnum].slot[0].w0;
+	    } else {
+		return 0;
+	    }
+	}
+
+	if (addr == MISSQW1) {
+	    uint32_t tnum = m_t_ix_queue.miss_thread_index[m_t_ix_queue.tail];
+	    if (m_t_ix_queue.tail != m_t_ix_queue.head) {
+		/*
+		 * There is a valid entry. Read the w1 from slot 0
+		 */
+		uint32_t w1 = m_queue.m_q_entries[tnum].slot[0].w1;
+
+		/*
+		 * Test the multiple bit in W1
+		 */
+		if (w1 & (1 << 11)) {
+		    /*
+		     * We have to copy slot 1 to slot 0
+		     */
+		    m_queue.m_q_entries[tnum].slot[0] = m_queue.m_q_entries[tnum].slot[1];
+		} else {
+		    /*
+		     * Take the entry off the ring buffer.
+		     */
+		    m_t_ix_queue.tail++;
+		    m_t_ix_queue.tail %= 13;
+
+		    if (m_t_ix_queue.tail == m_t_ix_queue.head) {
+			/*
+			 * The queue is empty lower the interrupt.
+			 */
+			ubicom32_lower_interrupt(29);
+		    }
+		}
+		return w1;
+	    } else {
+		return 0;
+	    }
+	}
+
+	return 0;
+}
+
+static void ubicom32_ocp_mmu_write (void *opaque, target_phys_addr_t addr,
+			      uint64_t val, unsigned size)
 {
     struct ocp_info *ocp = opaque;
-    uint32_t val;
+	uint32_t tnum;
+
+	/*
+	 * Write to MMU block. Convert address into an index.
+	 */
+	addr >>= 2;
+
+	switch (addr) {
+	case CONFIG:
+	    ocp_mmu[CONFIG] = val;
+	    if (PTEC_ENABLED) {
+		ubicom32_mmu.ptec_enabled = 1;
+		ubicom32_mmu.extra_asid_bits = (ubicom32_mmu.ptec_entries_log2 > 10) ? (ubicom32_mmu.ptec_entries_log2 - 10) : 0;
+		ubicom32_mmu.ptec_index_mask = (1 << ubicom32_mmu.ptec_entries_log2) -1;
+	    } else {
+		ubicom32_mmu.ptec_enabled = 0;
+	    }
+
+	    if (PAGE_MASK == 1) {
+		ubicom32_mmu.vpn_bits = 19;
+	    } else if (PAGE_MASK == 3) {
+		ubicom32_mmu.vpn_bits = 18;
+	    } else {
+		ubicom32_mmu.vpn_bits = 20;
+	    }
+
+	    return;
+	    break;
+	case PTEC_CFG0:
+	    ocp_mmu[addr] = val;
+	    ubicom32_mmu.ptec_entries_log2 = PTEC_ENTRIES_LOG2;
+	    ubicom32_mmu.rtag_mask = RTAG_MASK;
+
+	    /*
+	     * Set the extra_asid_bits since we know the ptec_entries_log2.
+	     */
+	    ubicom32_mmu.extra_asid_bits = (ubicom32_mmu.ptec_entries_log2 > 10) ? (ubicom32_mmu.ptec_entries_log2 - 10) : 0;
+	    ubicom32_mmu.ptec_index_mask = (1 << ubicom32_mmu.ptec_entries_log2) -1;
+	    return;
+	    break;
+	case PTEC_CFG1:
+	    ocp_mmu[addr] = val;
+	    ubicom32_mmu.atag_base = ATAG_BASE;
+	    return;
+	    break;
+	case PTEC_CFG2:
+	    ocp_mmu[addr] = val;
+	    ubicom32_mmu.entry_base = ENTRY_BASE;
+	    return;
+	    break;
+	case RESTART:
+	    /*
+	     * Grab the tnum from the sent value and convert it to a mask.
+	     */
+	    tnum = 1 << (val & 0x1f);
+
+	    /*
+	     * Clear the bit in BUS_ST0
+	     */
+	    ocp_mmu[BUS_ST0] &= ~tnum;
+	    return;
+	    break;
+	case INSERTW0:
+	    //printf("INSERTw0 0x%x\n", val);
+	    return;
+	    break;
+	case INSERTW1:
+	    //printf("INSERTw1 0x%x\n", val);
+	    return;
+	    break;
+	case I_PURGE:
+	case D_PURGE:
+	    {
+		/*
+		 * Blow out all the tlb entries.
+		 */
+		uint32_t i;
+		for (i = 0; i < ocp->def->num_threads; i++) {
+		    tlb_flush(threads[i], 1);
+		}
+		break;
+	    }
+	case TLB_IDX:
+	    /*
+	     * Drop the write on the floor. XXXXXX if we write an extensive TLB model then this will have stuff in it.
+	     */
+	    break;
+	    return;
+	case PGD_INDEX(0):
+	    ocp_mmu[addr] = val;
+	    tlb_flush(threads[0], 1);
+	    return;
+	    break;
+	case PGD_INDEX(1):
+	    ocp_mmu[addr] = val;
+	    tlb_flush(threads[1], 1);
+	    return;
+	    break;
+	case PGD_INDEX(2):
+	    ocp_mmu[addr] = val;
+	    tlb_flush(threads[2], 1);
+	    return;
+	    break;
+	case PGD_INDEX(3):
+	    ocp_mmu[addr] = val;
+	    tlb_flush(threads[3], 1);
+	    return;
+	    break;
+	case PGD_INDEX(4):
+	    ocp_mmu[addr] = val;
+	    tlb_flush(threads[4], 1);
+	    return;
+	    break;
+	case PGD_INDEX(5):
+	    ocp_mmu[addr] = val;
+	    tlb_flush(threads[5], 1);
+	    return;
+	    break;
+	case PGD_INDEX(6):
+	    ocp_mmu[addr] = val;
+	    tlb_flush(threads[6], 1);
+	    return;
+	    break;
+	case PGD_INDEX(7):
+	    ocp_mmu[addr] = val;
+	    tlb_flush(threads[7], 1);
+	    return;
+	    break;
+	case PGD_INDEX(8):
+	    ocp_mmu[addr] = val;
+	    tlb_flush(threads[8], 1);
+	    return;
+	    break;
+	case PGD_INDEX(9):
+	    ocp_mmu[addr] = val;
+	    tlb_flush(threads[9], 1);
+	    return;
+	    break;
+	case PGD_INDEX(10):
+	    ocp_mmu[addr] = val;
+	    tlb_flush(threads[10], 1);
+	    return;
+	    break;
+	case PGD_INDEX(11):
+	    ocp_mmu[addr] = val;
+	    tlb_flush(threads[11], 1);
+	    return;
+	    break;
+	default:
+	    //printf("Write to 0x%08x val 0x%08x\n", (ocp->def->mmu_offset + (addr << 2)), val);
+	    fflush(stdout);
+	    ocp_mmu[addr] = val;
+	    return;
+	}
+}
+
+static uint64_t ubicom32_ocp_mailbox_read (void *opaque, target_phys_addr_t addr, unsigned size)
+{
 
 	/*
 	 * Read from mailbox. 0 is data from the qemu_in_data. 8 is mail stat.
@@ -1146,10 +1372,11 @@ static uint64_t ubicom32_ocp_mailbox_read (void *opaque, target_phys_addr_t addr
 
 	    return mstat;
 	}
+    return 0;
 }
 
 static void ubicom32_ocp_mailbox_write (void *opaque, target_phys_addr_t addr,
-			      uint32_t val)
+			      uint64_t val, unsigned size)
 {
     struct ocp_info *ocp = opaque;
 
@@ -1165,6 +1392,12 @@ static void ubicom32_ocp_mailbox_write (void *opaque, target_phys_addr_t addr,
 static const MemoryRegionOps ubicom32_ocp_ops = {
     .read = ubicom32_ocp_read,
     .write = ubicom32_ocp_write,
+    .endianness = DEVICE_NATIVE_ENDIAN,
+};
+
+static const MemoryRegionOps ubicom32_ocp_mmu_ops = {
+    .read = ubicom32_ocp_mmu_read,
+    .write = ubicom32_ocp_mmu_write,
     .endianness = DEVICE_NATIVE_ENDIAN,
 };
 
@@ -1335,8 +1568,11 @@ void ubicom32_ocp_init (MemoryRegion *address_space, CPUUBICOM32State *env,
       memory_region_init_io (&ubicom32_ocp_mem, &ubicom32_ocp_ops, &ubicom32_ocp_info, "OCP", def->ocp_size);
       memory_region_add_subregion(address_space, def->ocp_base, &ubicom32_ocp_mem);
 #else
-      memory_region_init_io (&ubicom32_ocp_mailbox, &ubicom32_ocp_mailbox_ops, &ubicom32_ocp_info, "OCP_MBX", 0x100);
+      memory_region_init_io (&ubicom32_ocp_mailbox, &ubicom32_ocp_mailbox_ops, &ubicom32_ocp_info, "OCP_MBX",
+			     0x100);
       memory_region_add_subregion(address_space, def->ocp_base + def->mailbox_offset, &ubicom32_ocp_mailbox);
+      memory_region_init_io (&ubicom32_ocp_mmu, &ubicom32_ocp_mmu_ops, &ubicom32_ocp_info, "OCP_MMU", 0x200);
+      memory_region_add_subregion(address_space, def->ocp_base + def->mmu_offset, &ubicom32_ocp_mmu);
 #endif
       ubicom32_ocp_qemu_iomemtype = 1;
     }
