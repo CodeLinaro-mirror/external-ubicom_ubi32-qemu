@@ -56,7 +56,11 @@ typedef uint64_t TLB_ENTRY;
 void irq_info(Monitor *mon);
 void pic_info(Monitor *mon);
 
+#if 0
 MemoryRegion ubicom32_ocp_mem;
+#else
+MemoryRegion ubicom32_ocp_mailbox;
+#endif
 
 /*
  * ubicom32_mailbox
@@ -794,6 +798,7 @@ static void ubicom32_ocp_qemu_writel (void *opaque, target_phys_addr_t addr,
 	addr /= 4;
 	ocp_general[addr] = val;
 	return;
+#if 0
     } else if (addr == (ocp->def->mailbox_offset + 4)) {
 	/*
 	 * Write to mailbox output queue. Capture the data and send it to qemu.
@@ -802,6 +807,7 @@ static void ubicom32_ocp_qemu_writel (void *opaque, target_phys_addr_t addr,
 
 	(void) qemu_chr_fe_write(ocp->chr, &output, 1);
 	return;
+#endif
     } else if ((addr >= ocp->def->mmu_offset) && addr < ocp->def->mmu_offset + 0x200) {
 	uint32_t tnum;
 	addr -= ocp->def->mmu_offset;
@@ -1005,6 +1011,7 @@ static uint64_t ubicom32_ocp_read (void *opaque, target_phys_addr_t addr, unsign
     } else if ((addr >= ocp->def->timer_offset) && (addr < (ocp->def->timer_offset + 0x100))) {
         return ubicom32_ocp_timer_read (opaque, addr - ocp->def->timer_offset, size);
 #endif
+#if 0
     } else if ((addr >= ocp->def->mailbox_offset) && addr < ocp->def->mailbox_offset + 0x100) {
 	/*
 	 * Read from mailbox. 0 is data from the qemu_in_data. 8 is mail stat.
@@ -1031,6 +1038,7 @@ static uint64_t ubicom32_ocp_read (void *opaque, target_phys_addr_t addr, unsign
 
 	    return mstat;
 	}
+#endif
     } else if ((addr >= ocp->def->mmu_offset) && addr < ocp->def->mmu_offset + 0x200) {
 	/*
 	 * Convert to an index.
@@ -1109,9 +1117,60 @@ static uint64_t ubicom32_ocp_read (void *opaque, target_phys_addr_t addr, unsign
     return 0;
 }
 
+static uint64_t ubicom32_ocp_mailbox_read (void *opaque, target_phys_addr_t addr, unsigned size)
+{
+    struct ocp_info *ocp = opaque;
+    uint32_t val;
+
+	/*
+	 * Read from mailbox. 0 is data from the qemu_in_data. 8 is mail stat.
+	 */
+
+	if (addr == 0) {
+	    /*
+	     * There better be data to read;
+	     */
+	    uint32_t mb_data;
+	    if(qemu_in_data.tail == qemu_in_data.head)
+		return 0;
+
+	    mb_data = qemu_in_data.data[qemu_in_data.tail++];
+	    qemu_in_data.tail %= 32;
+	    return mb_data;
+	} else if (addr == 8) {
+	    uint32_t mstat = ISD_MAILBOX_STATUS_OUT_EMPTY;
+
+	    if (qemu_in_data.tail == qemu_in_data.head) {
+		mstat |= ISD_MAILBOX_STATUS_IN_EMPTY;
+	    }
+
+	    return mstat;
+	}
+}
+
+static void ubicom32_ocp_mailbox_write (void *opaque, target_phys_addr_t addr,
+			      uint32_t val)
+{
+    struct ocp_info *ocp = opaque;
+
+	/*
+	 * Write to mailbox output queue. Capture the data and send it to qemu.
+	 */
+	const uint8_t output = val & 0xff;
+
+	(void) qemu_chr_fe_write(ocp->chr, &output, 1);
+	return;
+}
+
 static const MemoryRegionOps ubicom32_ocp_ops = {
     .read = ubicom32_ocp_read,
     .write = ubicom32_ocp_write,
+    .endianness = DEVICE_NATIVE_ENDIAN,
+};
+
+static const MemoryRegionOps ubicom32_ocp_mailbox_ops = {
+    .read = ubicom32_ocp_mailbox_read,
+    .write = ubicom32_ocp_mailbox_write,
     .endianness = DEVICE_NATIVE_ENDIAN,
 };
 
@@ -1272,8 +1331,13 @@ void ubicom32_ocp_init (MemoryRegion *address_space, CPUUBICOM32State *env,
 #endif
 
     if (!ubicom32_ocp_qemu_iomemtype) {
+#if 0
       memory_region_init_io (&ubicom32_ocp_mem, &ubicom32_ocp_ops, &ubicom32_ocp_info, "OCP", def->ocp_size);
       memory_region_add_subregion(address_space, def->ocp_base, &ubicom32_ocp_mem);
+#else
+      memory_region_init_io (&ubicom32_ocp_mailbox, &ubicom32_ocp_mailbox_ops, &ubicom32_ocp_info, "OCP_MBX", 0x100);
+      memory_region_add_subregion(address_space, def->ocp_base + def->mailbox_offset, &ubicom32_ocp_mailbox);
+#endif
       ubicom32_ocp_qemu_iomemtype = 1;
     }
 
