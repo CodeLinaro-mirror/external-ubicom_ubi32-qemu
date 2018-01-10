@@ -624,6 +624,8 @@ int cpu_exec(CPUArchState *env)
                     next_tb = tcg_qemu_tb_exec(env, tc_ptr);
 		    if (qemu_debug & DEBUG_CPU_EXEC) printf("cpu_exec end blk: CPU #%d execute @ %8.8x\n",
 			env->cpu_index, env->current_pc);
+		    if (singleblock)
+			env->exit_request = 1;
                     if ((next_tb & 3) == 2) {
                         /* Instruction counter expired.  */
                         int insns_left;

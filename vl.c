@@ -212,6 +212,7 @@ CharDriverState *virtcon_hds[MAX_VIRTIO_CONSOLES];
 int win2k_install_hack = 0;
 int usb_enabled = 0;
 int singlestep = 0;
+int singleblock = 0;
 int smp_cpus = 1;
 int max_cpus = 0;
 int smp_cores = 1;
@@ -2774,6 +2775,9 @@ int vl_main(int ignore_sigint, int no_sdl, int no_gui_timer,
                 break;
             case QEMU_OPTION_bios:
                 bios_name = optarg;
+                break;
+            case QEMU_OPTION_singleblock:
+                singleblock = 1;
                 break;
             case QEMU_OPTION_singlestep:
                 singlestep = 1;

@@ -2327,6 +2327,15 @@ STEXI
 Run the emulation in single step mode.
 ETEXI
 
+DEF("singleblock", 0, QEMU_OPTION_singleblock, \
+    "-singleblock     always run in singleblock mode\n", QEMU_ARCH_ALL)
+STEXI
+@item -singleblock
+@findex -singleblock
+Run the emulation in single block mode.  A new vCPU will be dispatched 
+after every basic block is executed.
+ETEXI
+
 DEF("S", 0, QEMU_OPTION_S, \
     "-S              freeze CPU at startup (use 'c' to start execution)\n",
     QEMU_ARCH_ALL)
