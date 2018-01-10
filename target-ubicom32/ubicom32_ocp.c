@@ -26,7 +26,6 @@
  *    pll
  *    mailbox interface
  *    MMU block.
- *    hash blocks
  *
  * We will make this 4k block look like a piece of memory on the IO bus. We will set up read and write interfaces
  * to this block.
@@ -89,9 +88,11 @@ struct serial_in_data {
 uint32_t ocp_general[0x40];
 
 
+#if 0
 /* Hash blocks -- currently modeled as plain memory areas.  */
 uint32_t ocp_hash0[0x40];
 uint32_t ocp_hash1[0x40];
+#endif
 
 
 /*
@@ -969,9 +970,7 @@ static void ubicom32_ocp_write (void *opaque, target_phys_addr_t addr,
     if ((addr >= ocp->def->timer_offset) && (addr < (ocp->def->timer_offset + 0x100))) {
 	ubicom32_ocp_timer_write (opaque, addr - ocp->def->timer_offset, val, size);
 	return;
-    } else 
-#endif
-    if ((addr >= ocp->def->hash0_offset) && addr < ocp->def->hash0_offset + 0x100) {
+    } else if ((addr >= ocp->def->hash0_offset) && addr < ocp->def->hash0_offset + 0x100) {
 	addr -= ocp->def->hash0_offset;
 	ubicom32_ocp_hash_write (ocp, 0, addr, val, size);
 	return;
@@ -980,6 +979,7 @@ static void ubicom32_ocp_write (void *opaque, target_phys_addr_t addr,
 	ubicom32_ocp_hash_write (ocp, 1, addr, val, size);
 	return;
     }
+#endif
 
    if (size == 1)
      ubicom32_ocp_qemu_writeb (opaque, addr, val);
@@ -1092,12 +1092,14 @@ static uint64_t ubicom32_ocp_read (void *opaque, target_phys_addr_t addr, unsign
 	}
 
 	return 0;
+#if 0
     } else if ((addr >= ocp->def->hash0_offset) && addr < ocp->def->hash0_offset + 0x100) {
 	addr -= ocp->def->hash0_offset;
 	return ubicom32_ocp_hash_read (ocp, 0, addr, size);
     } else if ((addr >= ocp->def->hash1_offset) && addr < ocp->def->hash1_offset + 0x100) {
 	addr -= ocp->def->hash1_offset;
 	return ubicom32_ocp_hash_read (ocp, 1, addr, size);
+#endif
     } else if (addr == 0x510 || addr == 0x610) {
 	/*
 	 * Read of the cache control registers. Return 1.Fake it as if the done bit is set
@@ -1315,7 +1317,7 @@ void ubicom32_ocp_init (MemoryRegion *address_space, CPUUBICOM32State *env,
     /*
      * Initialize hash blocks.
      */
-    ubicom32_ocp_hash_init(def);
+    ubicom32_ocp_hash_init(address_space, def);
 
     /*
      * Hook up QEMU serial_hds[0] to the qemu_in_data.

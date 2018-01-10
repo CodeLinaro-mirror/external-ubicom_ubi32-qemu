@@ -74,6 +74,9 @@ static struct hash_internal_t {
     uint32_t idx;
 } hash[2];
 
+MemoryRegion ubicom32_ocp_hash0;
+MemoryRegion ubicom32_ocp_hash1;
+
 #if 0
 static uint32_t rot_left (uint32_t in, uint32_t dist)
 {
@@ -101,16 +104,9 @@ static uint32_t hash_finish (struct hash_internal_t *hi, struct ubicom32_hash_t 
     return (hi->hash_fin & uh->mask);
 }
 
-void ubicom32_ocp_hash_init (const struct ubicom32_board_t *def)
-{
-    assert (sizeof (ubicom32_hash) == 2 * 0x100);
-    memset(ubicom32_hash, 0, sizeof (ubicom32_hash));
-    memset(hash, 0, sizeof (hash));
-}
-
 /* FIXME -- ENDIANITY */
 
-uint64_t ubicom32_ocp_hash_read (void *opaque, int block_no, target_phys_addr_t addr, unsigned size)
+static uint64_t ubicom32_ocp_hash_read (void *opaque, int block_no, target_phys_addr_t addr, unsigned size)
 {
     unsigned char *src;
     uint64_t val = 0;
@@ -123,6 +119,16 @@ uint64_t ubicom32_ocp_hash_read (void *opaque, int block_no, target_phys_addr_t 
 
 //printf ("\t -- return 0x%8.8lx\n", val);
     return val;
+}
+
+static uint64_t ubicom32_ocp_hash0_read (void *opaque, target_phys_addr_t addr, unsigned size)
+{
+    return ubicom32_ocp_hash_read (opaque, 0, addr, size);
+}
+
+static uint64_t ubicom32_ocp_hash1_read (void *opaque, target_phys_addr_t addr, unsigned size)
+{
+    return ubicom32_ocp_hash_read (opaque, 1, addr, size);
 }
 
 void ubicom32_ocp_hash_write (void *opaque, int block_no, target_phys_addr_t addr,
@@ -167,3 +173,38 @@ void ubicom32_ocp_hash_write (void *opaque, int block_no, target_phys_addr_t add
 	uh->result = hi->idx;
     }
 }
+
+static void ubicom32_ocp_hash0_write (void *opaque, target_phys_addr_t addr, uint64_t val, unsigned size)
+{
+    ubicom32_ocp_hash_write (opaque, 0, addr, val, size);
+}
+
+static void ubicom32_ocp_hash1_write (void *opaque, target_phys_addr_t addr, uint64_t val, unsigned size)
+{
+    ubicom32_ocp_hash_write (opaque, 1, addr, val, size);
+}
+
+static const MemoryRegionOps ubicom32_ocp_hash0_ops = {
+    .read = ubicom32_ocp_hash0_read,
+    .write = ubicom32_ocp_hash0_write,
+    .endianness = DEVICE_NATIVE_ENDIAN,
+};
+
+static const MemoryRegionOps ubicom32_ocp_hash1_ops = {
+    .read = ubicom32_ocp_hash1_read,
+    .write = ubicom32_ocp_hash1_write,
+    .endianness = DEVICE_NATIVE_ENDIAN,
+};
+
+void ubicom32_ocp_hash_init (MemoryRegion *address_space, const struct ubicom32_board_t *def)
+{
+    memory_region_init_io (&ubicom32_ocp_hash0, &ubicom32_ocp_hash0_ops, &ubicom32_ocp_info, "OCP_HASH0", 0x100);
+    memory_region_add_subregion(address_space, def->ocp_base + def->hash0_offset, &ubicom32_ocp_hash0);
+    memory_region_init_io (&ubicom32_ocp_hash1, &ubicom32_ocp_hash1_ops, &ubicom32_ocp_info, "OCP_HASH1", 0x100);
+    memory_region_add_subregion(address_space, def->ocp_base + def->hash1_offset, &ubicom32_ocp_hash1);
+
+    assert (sizeof (ubicom32_hash) == 2 * 0x100);
+    memset(ubicom32_hash, 0, sizeof (ubicom32_hash));
+    memset(hash, 0, sizeof (hash));
+}
+
