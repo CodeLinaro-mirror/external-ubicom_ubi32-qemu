@@ -41,10 +41,7 @@ extern uint32_t tlb_check_no_serror(CPUUBICOM32State *env, uint32_t *vpn, uint32
 				    uint32_t is_ifetch);
 void ubicom32_ocp_init (MemoryRegion *address_space, CPUUBICOM32State *env,
 		        const struct ubicom32_board_t *def);
-void ubicom32_ocp_timer_init (const struct ubicom32_board_t *def);
-uint64_t ubicom32_ocp_timer_read (void *opaque, target_phys_addr_t addr, unsigned size);
-void ubicom32_ocp_timer_write (void *opaque, target_phys_addr_t addr,
-			      uint64_t val, unsigned size);
+void ubicom32_ocp_timer_init (MemoryRegion *address_space, const struct ubicom32_board_t *def);
 void ubicom32_ocp_hash_init (const struct ubicom32_board_t *def);
 uint64_t ubicom32_ocp_hash_read (void *opaque, int block_no, target_phys_addr_t addr, unsigned size);
 void ubicom32_ocp_hash_write (void *opaque, int block_no, target_phys_addr_t addr,

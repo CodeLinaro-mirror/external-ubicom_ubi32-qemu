@@ -25,7 +25,6 @@
  *
  *    pll
  *    mailbox interface
- *    timer block
  *    MMU block.
  *    hash blocks
  *
@@ -41,7 +40,9 @@
 #include "sysemu.h"
 #include "hw/boards.h"
 #include "monitor.h"
+#if 0
 #include "qemu-timer.h"
+#endif
 #include "qemu-char.h"
 #include "qemu-log.h"
 #include "memory.h"
@@ -964,10 +965,13 @@ static void ubicom32_ocp_write (void *opaque, target_phys_addr_t addr,
 {
     struct ocp_info *ocp = opaque;
 
+#if 0
     if ((addr >= ocp->def->timer_offset) && (addr < (ocp->def->timer_offset + 0x100))) {
 	ubicom32_ocp_timer_write (opaque, addr - ocp->def->timer_offset, val, size);
 	return;
-    } else if ((addr >= ocp->def->hash0_offset) && addr < ocp->def->hash0_offset + 0x100) {
+    } else 
+#endif
+    if ((addr >= ocp->def->hash0_offset) && addr < ocp->def->hash0_offset + 0x100) {
 	addr -= ocp->def->hash0_offset;
 	ubicom32_ocp_hash_write (ocp, 0, addr, val, size);
 	return;
@@ -997,8 +1001,10 @@ static uint64_t ubicom32_ocp_read (void *opaque, target_phys_addr_t addr, unsign
 	addr -= ocp->def->pll_offset;
 	addr /= 4;
 	return ocp_general[addr];
+#if 0
     } else if ((addr >= ocp->def->timer_offset) && (addr < (ocp->def->timer_offset + 0x100))) {
         return ubicom32_ocp_timer_read (opaque, addr - ocp->def->timer_offset, size);
+#endif
     } else if ((addr >= ocp->def->mailbox_offset) && addr < ocp->def->mailbox_offset + 0x100) {
 	/*
 	 * Read from mailbox. 0 is data from the qemu_in_data. 8 is mail stat.
@@ -1303,7 +1309,7 @@ void ubicom32_ocp_init (MemoryRegion *address_space, CPUUBICOM32State *env,
     qemu_mod_timer(ubicom32_ocp_info.mptval_timer, next);
     qemu_mod_timer(ubicom32_ocp_info.sysval_timer, next);
 #else
-    ubicom32_ocp_timer_init(def);
+    ubicom32_ocp_timer_init(address_space, def);
 #endif
 
     /*

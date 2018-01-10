@@ -47,6 +47,7 @@ struct ubicom32_io_timer {
 static struct QEMUTimer *sysval_timer;
 static int next_syscom;
 static int sys_clock_divisor = 1;
+static MemoryRegion ubicom32_ocp_timer;
 
 /* Set QEMU timer to next SYS_COM timer value.  */
 static void
@@ -86,7 +87,7 @@ ubicom32_sysval_timer_cb (void *opaque)
 }
 
 
-uint64_t 
+static uint64_t 
 ubicom32_ocp_timer_read (void *opaque, target_phys_addr_t addr, unsigned size)
 {
     struct ocp_info *ocp = opaque;
@@ -139,7 +140,8 @@ static void put_bytes (uint32_t *target, uint64_t val, unsigned offset, unsigned
 #endif
 }
 
-void ubicom32_ocp_timer_write (void *opaque, target_phys_addr_t addr,
+static void
+ubicom32_ocp_timer_write (void *opaque, target_phys_addr_t addr,
 			      uint64_t val, unsigned size)
 {
     struct ocp_info *ocp = opaque;
@@ -174,8 +176,17 @@ void ubicom32_ocp_timer_write (void *opaque, target_phys_addr_t addr,
     }
 }
 
-void ubicom32_ocp_timer_init (const struct ubicom32_board_t *def)
+static const MemoryRegionOps ubicom32_ocp_timer_ops = {
+    .read = ubicom32_ocp_timer_read,
+    .write = ubicom32_ocp_timer_write,
+    .endianness = DEVICE_NATIVE_ENDIAN,
+};
+
+void ubicom32_ocp_timer_init (MemoryRegion *address_space, const struct ubicom32_board_t *def)
 {
+    memory_region_init_io (&ubicom32_ocp_timer, &ubicom32_ocp_timer_ops, &ubicom32_ocp_info, "OCP_TIMER", 0x100);
+    memory_region_add_subregion(address_space, def->ocp_base + def->timer_offset, &ubicom32_ocp_timer);
+
     memset(&ubicom32_timer, 0, sizeof(ubicom32_timer));
     ubicom32_timer.sys_com = calloc (def->num_timers, sizeof (uint32_t));
     sysval_timer = qemu_new_timer_ns (vm_clock, &ubicom32_sysval_timer_cb, &ubicom32_ocp_info);
