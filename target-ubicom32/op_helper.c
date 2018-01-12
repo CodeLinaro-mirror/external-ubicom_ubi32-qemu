@@ -312,11 +312,43 @@ void HELPER(dest_direct)(CPUUBICOM32State *env, uint32_t register_index)
 	    ubicom32_update_all_cpu_enable();
             if (!ubicom32_cpu_has_work (env))
 	      bale_out(env);
+	    break;
+	case 0x6b: /* mt_i_blocked_set */
+	    env->global_regs[GLOBAL_REG(0x69)] |= env->dest_data;
+	    ubicom32_update_all_cpu_enable();
+	    break;
+	case 0x6c: /* mt_d_blocked_set */
+	    env->global_regs[GLOBAL_REG(0x6a)] |= env->dest_data;
+	    ubicom32_update_all_cpu_enable();
+	    break;
+	case 0x6d: /* mt_blocked_clr */
+	    env->global_regs[GLOBAL_REG(0x69)] &= ~env->dest_data;
+	    env->global_regs[GLOBAL_REG(0x6a)] &= ~env->dest_data;
+	    ubicom32_update_all_cpu_enable();
+	    break;
 	case 0x61: /* sp1 */
 	    {
 		env->global_regs[r_index] = env->dest_data;
 		break;
 	    }
+
+	/* Don't write read-only registers. */
+	case 0x40: /* chip_id */
+	case 0x41: /* int_stat0 */
+	case 0x42: /* int_stat1 */
+	case 0x43: /* int_stat2 */
+	case 0x44: /* int_stat3 */
+	case 0x4e: /* mt_active */
+	case 0x51: /* mt_dbg_active */
+	case 0x56: /* mt_break */
+	case 0x5b: /* perr_addr */
+	case 0x5d: /* dcapt_tnum */
+	case 0x5e: /* dcapt_pc */
+	case 0x69: /* mt_i_blocked */
+	case 0x6a: /* mt_d_blocked */
+	case 0x6f: /* mt_trap */
+	case 0x75: /* tnum */
+	    return;
 
 	default:
 	    /*
@@ -325,6 +357,14 @@ void HELPER(dest_direct)(CPUUBICOM32State *env, uint32_t register_index)
 	    env->global_regs[r_index] = env->dest_data;
 	}
 	return;
+    }
+
+    /* Ignore writes to read-only registers. */
+    switch (register_index) {
+	case 0x2c: /* inst_cnt */
+	case 0x2e: /* rosr */
+	case 0x38: /* previous pc */
+	    return;
     }
 
     /*

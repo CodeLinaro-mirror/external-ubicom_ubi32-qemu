@@ -332,8 +332,14 @@ bool ubicom32_cpu_has_work(CPUUBICOM32State *env)
     int mt_active = ubicom32_global_registers[0x4e - 0x40];
     int mt_dbg_active = ubicom32_global_registers[0x51 - 0x40];
     int mt_en = ubicom32_global_registers[0x53 - 0x40];
-    /* A thread can be dispatched if all flags are one.  */
+    int mt_i_blocked = ubicom32_global_registers[0x69 - 0x40];
+    int mt_d_blocked = ubicom32_global_registers[0x6a - 0x40];
+
+    /* A thread can be dispatched if all active flags are one.  */
     int enabled = mt_active & mt_dbg_active & mt_en;
+
+    /* A thread can not be dispatched if blocked.  */
+    enabled &= ~(mt_i_blocked | mt_d_blocked);
 
     enabled &= (1 << env->cpu_index);
     enabled = (enabled != 0);
