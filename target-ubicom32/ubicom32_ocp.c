@@ -39,9 +39,6 @@
 #include "sysemu.h"
 #include "hw/boards.h"
 #include "monitor.h"
-#if 0
-#include "qemu-timer.h"
-#endif
 #include "qemu-char.h"
 #include "qemu-log.h"
 #include "memory.h"
@@ -88,13 +85,6 @@ struct serial_in_data {
 } qemu_in_data;
 
 uint32_t ocp_general[0x40];
-
-
-#if 0
-/* Hash blocks -- currently modeled as plain memory areas.  */
-uint32_t ocp_hash0[0x40];
-uint32_t ocp_hash1[0x40];
-#endif
 
 
 /*
@@ -238,9 +228,6 @@ static int select_ASID(uint32_t current_thread_num, uint32_t vaddr, uint32_t *as
 uint32_t tlb_check(CPUUBICOM32State *env, uint32_t *vpn, uint32_t *asid, uint32_t vaddr, uint32_t *return_ptec_entry, uint32_t is_read, uint32_t is_ifetch)
 {
     uint32_t ptec_index = 0;
-#if 0
-    uint32_t thread_mask = 1 << env->cpu_index;
-#endif
     uint32_t match;
     uint32_t asid_mask;
     uint32_t atag, rtag;
@@ -734,11 +721,6 @@ static void ubicom32_ocp_cfg_writew (void *opaque, target_phys_addr_t addr,
 	    /*
 	     * Readjust the sysval timer to the new frequency.
 	     */
-#if 0
-	    now = qemu_get_clock_ms(vm_clock);
-	    next = now + muldiv64(1, get_ticks_per_sec(), ocp->sysval_frequency);
-	    qemu_mod_timer(ocp->sysval_timer, next);
-#endif
 	    return;
 	}
     }
@@ -796,194 +778,12 @@ static void ubicom32_ocp_cfg_writel (void *opaque, target_phys_addr_t addr,
 	addr /= 4;
 	ocp_general[addr] = val;
 	return;
-#if 0
-    } else if (addr == (ocp->def->mailbox_offset + 4)) {
-	/*
-	 * Write to mailbox output queue. Capture the data and send it to qemu.
-	 */
-	const uint8_t output = val & 0xff;
-
-	(void) qemu_chr_fe_write(ocp->chr, &output, 1);
-	return;
-#endif
-#if 0
-    } else if ((addr >= ocp->def->mmu_offset) && addr < ocp->def->mmu_offset + 0x200) {
-	uint32_t tnum;
-	addr -= ocp->def->mmu_offset;
-
-	/*
-	 * Write to MMU block. Convert address into an index.
-	 */
-	addr >>= 2;
-
-	switch (addr) {
-	case CONFIG:
-	    ocp_mmu[CONFIG] = val;
-	    if (PTEC_ENABLED) {
-		ubicom32_mmu.ptec_enabled = 1;
-		ubicom32_mmu.extra_asid_bits = (ubicom32_mmu.ptec_entries_log2 > 10) ? (ubicom32_mmu.ptec_entries_log2 - 10) : 0;
-		ubicom32_mmu.ptec_index_mask = (1 << ubicom32_mmu.ptec_entries_log2) -1;
-	    } else {
-		ubicom32_mmu.ptec_enabled = 0;
-	    }
-
-	    if (PAGE_MASK == 1) {
-		ubicom32_mmu.vpn_bits = 19;
-	    } else if (PAGE_MASK == 3) {
-		ubicom32_mmu.vpn_bits = 18;
-	    } else {
-		ubicom32_mmu.vpn_bits = 20;
-	    }
-		
-	    return;
-	    break;
-	case PTEC_CFG0:
-	    ocp_mmu[addr] = val;
-	    ubicom32_mmu.ptec_entries_log2 = PTEC_ENTRIES_LOG2;
-	    ubicom32_mmu.rtag_mask = RTAG_MASK;
-
-	    /*
-	     * Set the extra_asid_bits since we know the ptec_entries_log2.
-	     */
-	    ubicom32_mmu.extra_asid_bits = (ubicom32_mmu.ptec_entries_log2 > 10) ? (ubicom32_mmu.ptec_entries_log2 - 10) : 0;
-	    ubicom32_mmu.ptec_index_mask = (1 << ubicom32_mmu.ptec_entries_log2) -1;
-	    return;
-	    break;
-	case PTEC_CFG1:
-	    ocp_mmu[addr] = val;
-	    ubicom32_mmu.atag_base = ATAG_BASE;
-	    return;
-	    break;
-	case PTEC_CFG2:
-	    ocp_mmu[addr] = val;
-	    ubicom32_mmu.entry_base = ENTRY_BASE;
-	    return;
-	    break;
-	case RESTART:
-	    /*
-	     * Grab the tnum from the sent value and convert it to a mask.
-	     */
-	    tnum = 1 << (val & 0x1f);
-
-	    /*
-	     * Clear the bit in BUS_ST0
-	     */
-	    ocp_mmu[BUS_ST0] &= ~tnum;
-	    return;
-	    break;
-	case INSERTW0:
-	    //printf("INSERTw0 0x%x\n", val);
-	    return;
-	    break;
-	case INSERTW1:
-	    //printf("INSERTw1 0x%x\n", val);
-	    return;
-	    break;
-	case I_PURGE:
-	case D_PURGE:
-	    {
-		/*
-		 * Blow out all the tlb entries.
-		 */
-		uint32_t i;
-		for (i = 0; i < ocp->def->num_threads; i++) {
-		    tlb_flush(threads[i], 1);
-		}
-		break;
-	    }
-	case TLB_IDX:
-	    /*
-	     * Drop the write on the floor. XXXXXX if we write an extensive TLB model then this will have stuff in it.
-	     */
-	    break;
-	    return;
-	case PGD_INDEX(0):
-	    ocp_mmu[addr] = val;
-	    tlb_flush(threads[0], 1);
-	    return;
-	    break;
-	case PGD_INDEX(1):
-	    ocp_mmu[addr] = val;
-	    tlb_flush(threads[1], 1);
-	    return;
-	    break;
-	case PGD_INDEX(2):
-	    ocp_mmu[addr] = val;
-	    tlb_flush(threads[2], 1);
-	    return;
-	    break;
-	case PGD_INDEX(3):
-	    ocp_mmu[addr] = val;
-	    tlb_flush(threads[3], 1);
-	    return;
-	    break;
-	case PGD_INDEX(4):
-	    ocp_mmu[addr] = val;
-	    tlb_flush(threads[4], 1);
-	    return;
-	    break;
-	case PGD_INDEX(5):
-	    ocp_mmu[addr] = val;
-	    tlb_flush(threads[5], 1);
-	    return;
-	    break;
-	case PGD_INDEX(6):
-	    ocp_mmu[addr] = val;
-	    tlb_flush(threads[6], 1);
-	    return;
-	    break;
-	case PGD_INDEX(7):
-	    ocp_mmu[addr] = val;
-	    tlb_flush(threads[7], 1);
-	    return;
-	    break;
-	case PGD_INDEX(8):
-	    ocp_mmu[addr] = val;
-	    tlb_flush(threads[8], 1);
-	    return;
-	    break;
-	case PGD_INDEX(9):
-	    ocp_mmu[addr] = val;
-	    tlb_flush(threads[9], 1);
-	    return;
-	    break;
-	case PGD_INDEX(10):
-	    ocp_mmu[addr] = val;
-	    tlb_flush(threads[10], 1);
-	    return;
-	    break;
-	case PGD_INDEX(11):
-	    ocp_mmu[addr] = val;
-	    tlb_flush(threads[11], 1);
-	    return;
-	    break;
-	default:
-	    //printf("Write to 0x%08x val 0x%08x\n", (ocp->def->mmu_offset + (addr << 2)), val);
-	    fflush(stdout);
-	    ocp_mmu[addr] = val;
-	    return;
-	}
-#endif
     }
 }
 
 static void ubicom32_ocp_cfg_write (void *opaque, target_phys_addr_t addr,
 			      uint64_t val, unsigned size)
 {
-#if 0
-    if ((addr >= ocp->def->timer_offset) && (addr < (ocp->def->timer_offset + 0x100))) {
-	ubicom32_ocp_timer_write (opaque, addr - ocp->def->timer_offset, val, size);
-	return;
-    } else if ((addr >= ocp->def->hash0_offset) && addr < ocp->def->hash0_offset + 0x100) {
-	addr -= ocp->def->hash0_offset;
-	ubicom32_ocp_hash_write (ocp, 0, addr, val, size);
-	return;
-    } else if ((addr >= ocp->def->hash1_offset) && addr < ocp->def->hash1_offset + 0x100) {
-	addr -= ocp->def->hash1_offset;
-	ubicom32_ocp_hash_write (ocp, 1, addr, val, size);
-	return;
-    }
-#endif
 
    if (size == 1)
      ubicom32_ocp_cfg_writeb (opaque, addr, val);
@@ -999,122 +799,8 @@ static uint64_t ubicom32_ocp_cfg_read (void *opaque, target_phys_addr_t addr, un
 {
     addr &= 0xfff;
 
-#if 0
-    if ((addr >= ocp->def->pll_offset) && addr < ocp->def->pll_offset + 0x100) {
-	addr -= ocp->def->pll_offset;
-#endif
 	addr /= 4;
 	return ocp_general[addr];
-#if 0
-    } else if ((addr >= ocp->def->timer_offset) && (addr < (ocp->def->timer_offset + 0x100))) {
-        return ubicom32_ocp_timer_read (opaque, addr - ocp->def->timer_offset, size);
-#endif
-#if 0
-    } else if ((addr >= ocp->def->mailbox_offset) && addr < ocp->def->mailbox_offset + 0x100) {
-	/*
-	 * Read from mailbox. 0 is data from the qemu_in_data. 8 is mail stat.
-	 */
-	addr -= ocp->def->mailbox_offset;
-
-	if (addr == 0) {
-	    /*
-	     * There better be data to read;
-	     */
-	    uint32_t mb_data;
-	    if(qemu_in_data.tail == qemu_in_data.head)
-		return 0;
-
-	    mb_data = qemu_in_data.data[qemu_in_data.tail++];
-	    qemu_in_data.tail %= 32;
-	    return mb_data;
-	} else if (addr == 8) {
-	    uint32_t mstat = ISD_MAILBOX_STATUS_OUT_EMPTY;
-
-	    if (qemu_in_data.tail == qemu_in_data.head) {
-		mstat |= ISD_MAILBOX_STATUS_IN_EMPTY;
-	    }
-
-	    return mstat;
-	}
-#endif
-#if 0
-    } else if ((addr >= ocp->def->mmu_offset) && addr < ocp->def->mmu_offset + 0x200) {
-	/*
-	 * Convert to an index.
-	 */
-	addr -= ocp->def->mmu_offset;
-	addr >>= 2;
-	val = ocp_mmu[addr];
-
-	if ((/* CONFIG <= addr && */ addr < MISSQW0) || (PTEC_ERR <= addr && addr < 0x80)) {
-	    return val;
-	}
-
-	if (addr == MISSQW0) {
-	    uint32_t tnum = m_t_ix_queue.miss_thread_index[m_t_ix_queue.tail];
-	    if (m_t_ix_queue.tail != m_t_ix_queue.head) {
-		/*
-		 * There is a valid entry. Read the w0 from slot 0
-		 */
-		return m_queue.m_q_entries[tnum].slot[0].w0;
-	    } else {
-		return 0;
-	    }
-	}
-
-	if (addr == MISSQW1) {
-	    uint32_t tnum = m_t_ix_queue.miss_thread_index[m_t_ix_queue.tail];
-	    if (m_t_ix_queue.tail != m_t_ix_queue.head) {
-		/*
-		 * There is a valid entry. Read the w1 from slot 0
-		 */
-		uint32_t w1 = m_queue.m_q_entries[tnum].slot[0].w1;
-
-		/*
-		 * Test the multiple bit in W1
-		 */
-		if (w1 & (1 << 11)) {
-		    /*
-		     * We have to copy slot 1 to slot 0
-		     */
-		    m_queue.m_q_entries[tnum].slot[0] = m_queue.m_q_entries[tnum].slot[1];
-		} else {
-		    /*
-		     * Take the entry off the ring buffer.
-		     */
-		    m_t_ix_queue.tail++;
-		    m_t_ix_queue.tail %= 13;
-
-		    if (m_t_ix_queue.tail == m_t_ix_queue.head) {
-			/*
-			 * The queue is empty lower the interrupt.
-			 */
-			ubicom32_lower_interrupt(29);
-		    }
-		}
-		return w1;
-	    } else {
-		return 0;
-	    }
-	}
-
-	return 0;
-#endif
-#if 0
-    } else if ((addr >= ocp->def->hash0_offset) && addr < ocp->def->hash0_offset + 0x100) {
-	addr -= ocp->def->hash0_offset;
-	return ubicom32_ocp_hash_read (ocp, 0, addr, size);
-    } else if ((addr >= ocp->def->hash1_offset) && addr < ocp->def->hash1_offset + 0x100) {
-	addr -= ocp->def->hash1_offset;
-	return ubicom32_ocp_hash_read (ocp, 1, addr, size);
-    } else if (addr == 0x510 || addr == 0x610) {
-	/*
-	 * Read of the cache control registers. Return 1.Fake it as if the done bit is set
-	 */
-	return 1;
-    }
-    return 0;
-#endif
 }
 
 static uint64_t ubicom32_ocp_mmu_read (void *opaque, target_phys_addr_t addr, unsigned size)
@@ -1387,14 +1073,6 @@ static void ubicom32_ocp_mailbox_write (void *opaque, target_phys_addr_t addr,
 	return;
 }
 
-#if 0
-static const MemoryRegionOps ubicom32_ocp_ops = {
-    .read = ubicom32_ocp_read,
-    .write = ubicom32_ocp_write,
-    .endianness = DEVICE_NATIVE_ENDIAN,
-};
-#endif
-
 static const MemoryRegionOps ubicom32_ocp_cfg_ops = {
     .read = ubicom32_ocp_cfg_read,
     .write = ubicom32_ocp_cfg_write,
@@ -1471,66 +1149,6 @@ static void cpu_ubicom32_irq_request(void *opaque, int irq, int level)
     }
 }
 
-#if 0
-static void ubicom32_mptval_timer_cb (void *opaque)
-{
-    struct ocp_info *ocp = opaque;
-    uint64_t now, next;
-
-    //printf ("ubicom32_mptval_timer_cb called\n");
-    ubicom32_timer.mptval++;
-
-    /*
-     * Restart the timer for another tick.
-     */
-    now = qemu_get_clock_ms(vm_clock);
-    //next = now + muldiv64(1, get_ticks_per_sec(), ubicom32_ocp_info.mptval_frequency);
-    next = now+1;
-    qemu_mod_timer(ocp->mptval_timer, next);
-
-    if ( ubicom32_timer.mptval == ubicom32_timer.rtcom ) {
-	/*
-	 * Fire the real time timer interrupt. (bit 32 in int_stat0)
-	 */
-	qemu_irq_raise(ocp->ubi_irq[30]);
-    }
-}
-
-static void ubicom32_sysval_timer_cb (void *opaque)
-{
-    struct ocp_info *ocp = opaque;
-    uint64_t now, next;
-    uint32_t i;
-    //int32_t old_time = (int32_t) ubicom32_timer.sysval;
-    //uint32_t new_time = ubicom32_timer.sysval + 1000;
-
-    //printf ("ubicom32_sysval_timer_cb called\n");
-
-    /*
-     * Restart the timer for another tick.
-     */
-    now = qemu_get_clock_ms(vm_clock);
-    //next = now + muldiv64(1, get_ticks_per_sec(), ubicom32_ocp_info.sysval_frequency);
-    next = now+1;
-    qemu_mod_timer(ocp->sysval_timer, next);
-
-    /*
-     * Run through all the syscom registers and see if any of them is going to fire.
-     * If it fires then we have to raise the appropriate interrupt.
-     */
-    for (i = 0; i < ocp->def->num_timers; i++) {
-	//if (((int32_t) ubicom32_timer.syscom[i] - old_time ) < 1000) {
-	if ( ubicom32_timer.sysval == ubicom32_timer.syscom[i]) {
-	    /*
-	     * Fire the interrupt.
-	     */
-	    qemu_irq_raise(ocp->ubi_irq[32+i]);
-	}
-    }    
-    ubicom32_timer.sysval++;
-}
-#endif
-
 static int serial_can_receive(void *opaque)
 {
     int ring_data = (qemu_in_data.head < qemu_in_data.tail) ? (qemu_in_data.head + 32 - qemu_in_data.tail) : (qemu_in_data.tail - qemu_in_data.head);
@@ -1565,15 +1183,7 @@ static void serial_event(void *opaque, int event)
 void ubicom32_ocp_init (MemoryRegion *address_space, CPUUBICOM32State *env,
 		        const struct ubicom32_board_t *def)
 {
-#if 0
-    uint64_t now, next;
-#endif
-
     if (!ubicom32_ocp_qemu_iomemtype) {
-#if 0
-      memory_region_init_io (&ubicom32_ocp_mem, &ubicom32_ocp_ops, &ubicom32_ocp_info, "OCP", def->ocp_size);
-      memory_region_add_subregion(address_space, def->ocp_base, &ubicom32_ocp_mem);
-#else
       /* OCP General Configuration -- PLL clocks and reset. */
       memory_region_init_io (&ubicom32_ocp_cfg, &ubicom32_ocp_cfg_ops,
 			     &ubicom32_ocp_info, "OCP_MBX", 0x100);
@@ -1591,7 +1201,7 @@ void ubicom32_ocp_init (MemoryRegion *address_space, CPUUBICOM32State *env,
 			     &ubicom32_ocp_info, "OCP_MMU", 0x200);
       memory_region_add_subregion (address_space, def->ocp_base + def->mmu_offset,
 				   &ubicom32_ocp_mmu);
-#endif
+
       ubicom32_ocp_qemu_iomemtype = 1;
     }
 
@@ -1613,24 +1223,7 @@ void ubicom32_ocp_init (MemoryRegion *address_space, CPUUBICOM32State *env,
     ocp_general[7] = 0x00000000;
     ocp_general[0x21] = 0x00000001; /* External Reset */
 
-#if 0
-    /*
-     * Zero the timer block.
-     */
-    memset(&ubicom32_timer, 0, sizeof(ubicom32_timer));
-    ubicom32_ocp_info.mptval_timer = qemu_new_timer_ms(vm_clock, &ubicom32_mptval_timer_cb, &ubicom32_ocp_info);
-    ubicom32_ocp_info.sysval_timer = qemu_new_timer_ms(vm_clock, &ubicom32_sysval_timer_cb, &ubicom32_ocp_info);
-
-    /*
-     * Get both the timers running.
-     */
-    now = qemu_get_clock_ms(vm_clock);
-    next = now + muldiv64(1, get_ticks_per_sec(), ubicom32_ocp_info.mptval_frequency);
-    qemu_mod_timer(ubicom32_ocp_info.mptval_timer, next);
-    qemu_mod_timer(ubicom32_ocp_info.sysval_timer, next);
-#else
     ubicom32_ocp_timer_init(address_space, def);
-#endif
 
     /*
      * Initialize hash blocks.
