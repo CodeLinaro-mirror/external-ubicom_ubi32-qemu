@@ -56,12 +56,9 @@ typedef uint64_t TLB_ENTRY;
 void irq_info(Monitor *mon);
 void pic_info(Monitor *mon);
 
-#if 0
-MemoryRegion ubicom32_ocp_mem;
-#else
+MemoryRegion ubicom32_ocp_cfg;
 MemoryRegion ubicom32_ocp_mailbox;
 MemoryRegion ubicom32_ocp_mmu;
-#endif
 
 /*
  * ubicom32_mailbox
@@ -616,7 +613,7 @@ void create_fault(uint32_t tnum, uint32_t vpn, uint32_t asid, uint32_t type, uin
     }
 }
 
-static void ubicom32_ocp_qemu_writeb (void *opaque, target_phys_addr_t addr,
+static void ubicom32_ocp_cfg_writeb (void *opaque, target_phys_addr_t addr,
 			      uint32_t val)
 {
     struct ocp_info *ocp = opaque;
@@ -679,7 +676,7 @@ static void ubicom32_ocp_qemu_writeb (void *opaque, target_phys_addr_t addr,
     //printf("Byte access at address 0x%03x val = 0x%08x\n", addr&0xfff, val);
 }
 
-static void ubicom32_ocp_qemu_writew (void *opaque, target_phys_addr_t addr,
+static void ubicom32_ocp_cfg_writew (void *opaque, target_phys_addr_t addr,
 			      uint32_t val)
 {
     //printf("Word access at address 0x%03x val = 0x%08x\n", addr&0xfff, val);
@@ -747,7 +744,7 @@ static void ubicom32_ocp_qemu_writew (void *opaque, target_phys_addr_t addr,
     }
 }
 
-static void ubicom32_ocp_qemu_writel (void *opaque, target_phys_addr_t addr,
+static void ubicom32_ocp_cfg_writel (void *opaque, target_phys_addr_t addr,
 			      uint32_t val)
 {
     struct ocp_info *ocp = opaque;
@@ -970,7 +967,7 @@ static void ubicom32_ocp_qemu_writel (void *opaque, target_phys_addr_t addr,
     }
 }
 
-static void ubicom32_ocp_write (void *opaque, target_phys_addr_t addr,
+static void ubicom32_ocp_cfg_write (void *opaque, target_phys_addr_t addr,
 			      uint64_t val, unsigned size)
 {
 #if 0
@@ -989,22 +986,23 @@ static void ubicom32_ocp_write (void *opaque, target_phys_addr_t addr,
 #endif
 
    if (size == 1)
-     ubicom32_ocp_qemu_writeb (opaque, addr, val);
+     ubicom32_ocp_cfg_writeb (opaque, addr, val);
    else if (size == 2)
-     ubicom32_ocp_qemu_writew (opaque, addr, val);
+     ubicom32_ocp_cfg_writew (opaque, addr, val);
    else if (size == 4)
-     ubicom32_ocp_qemu_writel (opaque, addr, val);
+     ubicom32_ocp_cfg_writel (opaque, addr, val);
    else
      assert (1);
 }
 
-static uint64_t ubicom32_ocp_read (void *opaque, target_phys_addr_t addr, unsigned size)
+static uint64_t ubicom32_ocp_cfg_read (void *opaque, target_phys_addr_t addr, unsigned size)
 {
-    struct ocp_info *ocp = opaque;
     addr &= 0xfff;
 
+#if 0
     if ((addr >= ocp->def->pll_offset) && addr < ocp->def->pll_offset + 0x100) {
 	addr -= ocp->def->pll_offset;
+#endif
 	addr /= 4;
 	return ocp_general[addr];
 #if 0
@@ -1109,7 +1107,6 @@ static uint64_t ubicom32_ocp_read (void *opaque, target_phys_addr_t addr, unsign
     } else if ((addr >= ocp->def->hash1_offset) && addr < ocp->def->hash1_offset + 0x100) {
 	addr -= ocp->def->hash1_offset;
 	return ubicom32_ocp_hash_read (ocp, 1, addr, size);
-#endif
     } else if (addr == 0x510 || addr == 0x610) {
 	/*
 	 * Read of the cache control registers. Return 1.Fake it as if the done bit is set
@@ -1117,6 +1114,7 @@ static uint64_t ubicom32_ocp_read (void *opaque, target_phys_addr_t addr, unsign
 	return 1;
     }
     return 0;
+#endif
 }
 
 static uint64_t ubicom32_ocp_mmu_read (void *opaque, target_phys_addr_t addr, unsigned size)
@@ -1389,9 +1387,17 @@ static void ubicom32_ocp_mailbox_write (void *opaque, target_phys_addr_t addr,
 	return;
 }
 
+#if 0
 static const MemoryRegionOps ubicom32_ocp_ops = {
     .read = ubicom32_ocp_read,
     .write = ubicom32_ocp_write,
+    .endianness = DEVICE_NATIVE_ENDIAN,
+};
+#endif
+
+static const MemoryRegionOps ubicom32_ocp_cfg_ops = {
+    .read = ubicom32_ocp_cfg_read,
+    .write = ubicom32_ocp_cfg_write,
     .endianness = DEVICE_NATIVE_ENDIAN,
 };
 
@@ -1568,11 +1574,23 @@ void ubicom32_ocp_init (MemoryRegion *address_space, CPUUBICOM32State *env,
       memory_region_init_io (&ubicom32_ocp_mem, &ubicom32_ocp_ops, &ubicom32_ocp_info, "OCP", def->ocp_size);
       memory_region_add_subregion(address_space, def->ocp_base, &ubicom32_ocp_mem);
 #else
-      memory_region_init_io (&ubicom32_ocp_mailbox, &ubicom32_ocp_mailbox_ops, &ubicom32_ocp_info, "OCP_MBX",
-			     0x100);
-      memory_region_add_subregion(address_space, def->ocp_base + def->mailbox_offset, &ubicom32_ocp_mailbox);
-      memory_region_init_io (&ubicom32_ocp_mmu, &ubicom32_ocp_mmu_ops, &ubicom32_ocp_info, "OCP_MMU", 0x200);
-      memory_region_add_subregion(address_space, def->ocp_base + def->mmu_offset, &ubicom32_ocp_mmu);
+      /* OCP General Configuration -- PLL clocks and reset. */
+      memory_region_init_io (&ubicom32_ocp_cfg, &ubicom32_ocp_cfg_ops,
+			     &ubicom32_ocp_info, "OCP_MBX", 0x100);
+      memory_region_add_subregion (address_space, def->ocp_base + def->pll_offset,
+				   &ubicom32_ocp_cfg);
+
+      /* OCP Mailbox. */
+      memory_region_init_io (&ubicom32_ocp_mailbox, &ubicom32_ocp_mailbox_ops,
+			     &ubicom32_ocp_info, "OCP_MBX", 0x100);
+      memory_region_add_subregion (address_space, def->ocp_base + def->mailbox_offset,
+				   &ubicom32_ocp_mailbox);
+
+      /* OCP MMU. */
+      memory_region_init_io (&ubicom32_ocp_mmu, &ubicom32_ocp_mmu_ops,
+			     &ubicom32_ocp_info, "OCP_MMU", 0x200);
+      memory_region_add_subregion (address_space, def->ocp_base + def->mmu_offset,
+				   &ubicom32_ocp_mmu);
 #endif
       ubicom32_ocp_qemu_iomemtype = 1;
     }
