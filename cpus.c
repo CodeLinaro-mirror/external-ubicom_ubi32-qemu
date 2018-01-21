@@ -872,6 +872,9 @@ static void *qemu_tcg_cpu_thread_fn(void *arg)
         if (use_icount && qemu_clock_deadline(vm_clock) <= 0) {
             qemu_notify_event();
         }
+#if defined(CONFIG_ARCHREFCOMPARE) & defined(TARGET_UBICOM32)
+        if (!archrefcompare)
+#endif
         qemu_tcg_wait_io_event();
     }
 
