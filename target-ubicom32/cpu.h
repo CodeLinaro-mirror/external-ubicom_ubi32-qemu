@@ -41,9 +41,9 @@
 #define TYPE_UBICOM32_CPU "ubicom32-cpu"
 #define NR_IRQS 128
 
-#define UBICOM32_7K_CHIP_ID 0x0003ffff
-#define UBICOM32_8K_CHIP_ID 0x0004ffff
-#define UBICOM32_AKRONITE_CHIP_ID 0x0005ffff
+#define UBICOM32_7K_CHIP_ID 0x00030000
+#define UBICOM32_8K_CHIP_ID 0x00040000
+#define UBICOM32_AKRONITE_CHIP_ID 0x00050000
 
 /* FIXME -- magic value. */
 #define GLOBAL_REG(x) ((x) - 0x40)

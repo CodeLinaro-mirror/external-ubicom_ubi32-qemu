@@ -121,7 +121,7 @@ static void ubicom32_cpu_reset (CPUState *s)
      * Setup cc_sr_index;
      */
 /* FIXME: Is this the correct chip ID? */
-    if (env->def->chip_id == 0x00030002) {
+    if (env->def->chip_id & 0xffff0000 == 0x00030000) {
 	/*
 	 * 7k. CSR is the cc reg.
 	 */
@@ -274,7 +274,7 @@ static UBICOM32CPU *cpu_ubicom32_init_one (const char *cpu_name)
     cpu->env.global_regs = ubicom32_global_registers;
 
     /* Set number of regs for GDB. */
-    switch (cpu->env.def->chip_id) {
+    switch (cpu->env.def->chip_id & 0xffff0000) {
 /* FIXME: put in correct number of regs. */
       case UBICOM32_7K_CHIP_ID:
       case UBICOM32_8K_CHIP_ID:
