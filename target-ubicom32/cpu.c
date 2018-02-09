@@ -96,8 +96,6 @@ static void ubicom32_cpu_reset (CPUState *s)
 	log_cpu_state(env, 0);
     }
 
-    memset(env, 0, offsetof(CPUUBICOM32State, breakpoints));
-
     tlb_flush(env, 1);
 
     /*
