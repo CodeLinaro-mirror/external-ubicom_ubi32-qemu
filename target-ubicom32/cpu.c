@@ -121,7 +121,7 @@ static void ubicom32_cpu_reset (CPUState *s)
      * Setup cc_sr_index;
      */
 /* FIXME: Is this the correct chip ID? */
-    if (env->def->chip_id & 0xffff0000 == 0x00030000) {
+    if ((env->def->chip_id & 0xffff0000) == 0x00030000) {
 	/*
 	 * 7k. CSR is the cc reg.
 	 */

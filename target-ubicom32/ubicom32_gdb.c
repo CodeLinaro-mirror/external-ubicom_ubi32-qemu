@@ -637,11 +637,11 @@ unsigned int ubicom32_gdb_index_to_address(CPUUBICOM32State *env, int n)
      * Given a gdb index this will return the ubicom32 direct address for that register.
      */
     struct ubicom32_regs *u_regs;
-    if(env->def->chip_id == UBICOM32_7K_CHIP_ID) {
+    if((env->def->chip_id & 0xffff0000) == UBICOM32_7K_CHIP_ID) {
 	u_regs = u32_regs[0];
-    } else if(env->def->chip_id == UBICOM32_8K_CHIP_ID) {
+    } else if((env->def->chip_id & 0xffff0000) == UBICOM32_8K_CHIP_ID) {
 	u_regs = u32_regs[1];
-    } else if(env->def->chip_id == UBICOM32_AKRONITE_CHIP_ID) {
+    } else if((env->def->chip_id & 0xffff0000) == UBICOM32_AKRONITE_CHIP_ID) {
 	u_regs = u32_regs[2];
     } else {
 	assert(0);
