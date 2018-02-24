@@ -27,6 +27,8 @@
  * immediately after write to HASH_DATA_LAST.
  */
 
+#define DEBUG 0
+
 #include <stdint.h>
 #include "memory.h"
 #include "ubicom32_ocp.h"
@@ -111,13 +113,18 @@ static uint64_t ubicom32_ocp_hash_read (void *opaque, int block_no, target_phys_
     unsigned char *src;
     uint64_t val = 0;
 
-//printf ("ubicom32_ocp_hash_read (block = %d, addr = 0x%8.8x, size = %d", block_no, addr, size);
+#if DEBUG
+    printf ("ubicom32_ocp_hash_read (block = %d, addr = 0x%8.8x, size = %d", block_no, addr, size);
+#endif
 
     src = &ubicom32_hash[block_no].bytes[addr];
     while (size--)
         val = (val >> 8) | (*src++ << 24);
 
-//printf ("\t -- return 0x%8.8lx\n", val);
+#if DEBUG
+    printf ("\t -- return 0x%8.8lx\n", val);
+#endif
+
     return val;
 }
 
@@ -138,7 +145,9 @@ void ubicom32_ocp_hash_write (void *opaque, int block_no, target_phys_addr_t add
     struct hash_internal_t *hi = &hash[block_no];
     struct ubicom32_hash_t *uh = &ubicom32_hash[block_no].fld;
 
-//printf ("ubicom32_ocp_hash_write (block = %d, addr = 0x%8.8x, val = 0x%8.8lx, size = %d\n", block_no, addr, val, size);
+#if DEBUG
+    printf ("ubicom32_ocp_hash_write (block = %d, addr = 0x%8.8x, val = 0x%8.8lx, size = %d\n", block_no, addr, val, size);
+#endif
 
     while (size--) {
         *dest++ = val & 0xff;
@@ -203,7 +212,7 @@ void ubicom32_ocp_hash_init (MemoryRegion *address_space, const struct ubicom32_
     memory_region_init_io (&ubicom32_ocp_hash1, &ubicom32_ocp_hash1_ops, &ubicom32_ocp_info, "OCP_HASH1", 0x100);
     memory_region_add_subregion(address_space, def->ocp_base + def->hash1_offset, &ubicom32_ocp_hash1);
 
-    assert (sizeof (ubicom32_hash) == 2 * 0x100);
+    assert (sizeof (ubicom32_hash) == (2 * 0x100));
     memset(ubicom32_hash, 0, sizeof (ubicom32_hash));
     memset(hash, 0, sizeof (hash));
 }
