@@ -1,8 +1,8 @@
 /*
  *  UBICOM32 semihosting routines
  *
- *  Copyright (c) 2013 Qualcomm Atheros, Inc.
- *  Written by Michael Eager <eager@eagercon.com>
+ * Copyright (c) 2017, The Linux Foundation. All rights reserved.
+ * Written by Michael Eager <eager@eagercon.com>
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public

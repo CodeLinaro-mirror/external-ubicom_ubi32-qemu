@@ -1,9 +1,8 @@
 /*
  *  QEMU Ubicom32 CPU
  *
- *  Copyright (c) 2009 Ubicom Inc.
- *  Written by Natarajan Gurumoorthy
- *  Modified by Michael Eager <eager@eagercon.com> based on OpenRISC
+ * Copyright (c) 2017, The Linux Foundation. All rights reserved.
+ * Modified by Michael Eager <eager@eagercon.com> based on OpenRISC
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
