@@ -41,8 +41,6 @@
 
 #define USE_NONCACHEABLE_BIT
 
-typedef uint64_t TLB_ENTRY;
-
 void irq_info(Monitor *mon);
 void pic_info(Monitor *mon);
 
