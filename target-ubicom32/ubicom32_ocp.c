@@ -615,6 +615,8 @@ static void ubicom32_ocp_cfg_writeb (void *opaque, target_phys_addr_t addr,
 	ocp_general[word_address] &= ~mask;
 	ocp_general[word_address] |= val;
 
+#if 0
+/* REMOVED -- Unclear what emulation of PLL config should be done. */
 	if (addr < 4) {
 	    /*
 	     * Write to core PLL.
@@ -650,6 +652,7 @@ static void ubicom32_ocp_cfg_writeb (void *opaque, target_phys_addr_t addr,
 	    qemu_mod_timer(ocp->sysval_timer, next);
 	    return;
 	}
+#endif
     }
     //printf("Byte access at address 0x%03x val = 0x%08x\n", addr&0xfff, val);
 }
@@ -686,6 +689,8 @@ static void ubicom32_ocp_cfg_writew (void *opaque, target_phys_addr_t addr,
 	    ocp_general[word_address] |= (val & 0xffff);
 	}
 
+#if 0
+/* REMOVED -- Unclear what emulation of PLL config should be done. */
 	if (addr == 0 || addr == 2) {
 	    uint32_t pll_val = ocp_general[word_address];
 	    /*
@@ -714,6 +719,7 @@ static void ubicom32_ocp_cfg_writew (void *opaque, target_phys_addr_t addr,
 	     */
 	    return;
 	}
+#endif
     }
 }
 
@@ -726,6 +732,8 @@ static void ubicom32_ocp_cfg_writel (void *opaque, target_phys_addr_t addr,
 
     if ((addr >= ocp->def->pll_offset) && addr < ocp->def->pll_offset + 0x100) {
 	addr -= ocp->def->pll_offset;
+#if 0
+/* REMOVED -- Unclear what emulation of PLL config should be done. */
 	if (addr == 0) {
 	    uint64_t now, next;
 	    /*
@@ -762,6 +770,7 @@ static void ubicom32_ocp_cfg_writel (void *opaque, target_phys_addr_t addr,
 	    qemu_mod_timer(ocp->sysval_timer, next);
 	    return;
 	} 
+#endif
 
 	/*
 	 * Write to a general OCP block. Convert to an index and note the value.
