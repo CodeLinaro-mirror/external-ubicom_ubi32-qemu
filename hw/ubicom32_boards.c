@@ -398,13 +398,11 @@ void ubicom32_board_common_init (ram_addr_t ram_size,
     }
 
     /*
-     * Load a verilog image it the user has provided it.
+     * Load a verilog image if the user has provided it.
      */
-    machine_opts = qemu_opts_find(qemu_find_opts("machine"), 0);
-    verilog_filename = qemu_opt_get(machine_opts, "verilog");
-    if (verilog_filename) {
+    if ((machine_opts = qemu_opts_find(qemu_find_opts("machine"), 0)))
+      if ((verilog_filename = qemu_opt_get(machine_opts, "verilog")))
 	load_verilog(verilog_filename);
-    }
 }
 
 static
